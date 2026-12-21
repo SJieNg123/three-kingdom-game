@@ -23,6 +23,7 @@
       "scripts/pages.mjs": "線上遊戲與閱讀器建置",
       "scripts/reader.mjs": "原始碼閱讀器建置",
       "tests/run.mjs": "測試執行器",
+      "tests/combat.js": "戰鬥核心測試",
       "tests/terrain.js": "原野與城門測試",
       "tests/siege.js": "攻城測試",
       "tests/morale.js": "士氣測試",
