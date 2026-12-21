@@ -336,8 +336,8 @@ function release12() {
   p.dir = atan2(p.x - g.x, p.z - g.z);
   fighter.invul = max(fighter.invul, 1.8);
   release16();
-  war19.stun = war19.down = 0;
-  war19.fall = false;
+  fighter.stun = fighter.down = 0;
+  fighter.fall = false;
   keys.clear();
   fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = blown = 0;
   if (ult >= 0) {
@@ -431,7 +431,8 @@ function face12(dt) {
   border12(p);
   border12(g);
   b.axis = atan2(p.x - g.x, p.z - g.z);
-  if (ult < 0 && (automatic || (!fighter.attack && !art16.hold && !art16.roll))) p.dir = b.axis;
+  if (ult < 0 && (automatic || (!fighter.attack && !fighter.charge && !fighter.roll)))
+    p.dir = b.axis;
 }
 function steer12(x, z) {
   let b = bout,

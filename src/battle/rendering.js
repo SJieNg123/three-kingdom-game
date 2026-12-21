@@ -19,7 +19,7 @@ import {
   dirDistance,
 } from '../core/math.js';
 import { rng, rand, pick, reseed } from '../core/random.js';
-import { fighter } from '../combat/fighter.js';
+import { fighter, resetTechnique, resetHurt } from '../combat/fighter.js';
 const $ = (n) => document.getElementById(n),
   V = T.Vector3,
   M = T.Matrix4,

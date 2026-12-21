@@ -179,7 +179,7 @@ function fight(dt) {
       }
     }
   }
-  if (bomb && ult < 0 && canCast17() && !art16.roll) {
+  if (bomb && ult < 0 && canCast17() && !fighter.roll) {
     cast17();
     cancel16();
     interruptRun();
@@ -236,13 +236,13 @@ function fight(dt) {
       fighter.invul = 0.42;
     }
   }
-  if (art16.dodge) tumble16(x, z);
+  if (fighter.rollQueued) tumble16(x, z);
   if (
     !roundEnd &&
     !cutTime &&
     !blown &&
     !hurtState19() &&
-    !art16.roll &&
+    !fighter.roll &&
     ult < 0 &&
     fighter.attack <= 0
   )
@@ -255,7 +255,7 @@ function fight(dt) {
       knock(false);
       fighter.hit = true;
     }
-    let m = art16.move;
+    let m = fighter.move;
     if (
       guan &&
       m?.type === 2 &&
@@ -274,8 +274,8 @@ function fight(dt) {
   fighter.running = !!(
     moving &&
     !fighter.attack &&
-    !art16.hold &&
-    !art16.roll &&
+    !fighter.charge &&
+    !fighter.roll &&
     !fighter.blocking &&
     !fighter.runLocked &&
     (keys.has('ShiftLeft') || keys.has('ShiftRight'))
@@ -285,7 +285,7 @@ function fight(dt) {
     let angle = atan2(-x, -z),
       v =
         dt *
-        (art16.hold ? 2.85 : fighter.attack > 0 ? 4.24 : 7.68) *
+        (fighter.charge ? 2.85 : fighter.attack > 0 ? 4.24 : 7.68) *
         (fighter.running ? 1.15 : fighter.blocking ? 0.8 : 1) *
         (mounted ? steed21.pace : 1) *
         (haste > 0 ? 1.15 : 1) *

@@ -18,14 +18,14 @@ window.runChecks = () => {
             guardBroken: fighter.guardBroken,
             invul: fighter.invul,
             jumpY: fighter.jumpY,
-            move: art16.move && { type: art16.move.type, charged: art16.move.charged },
-            hold: art16.hold,
-            roll: art16.roll,
-            fade: art16.fade,
-            parry: art16.parry,
-            reply: art16.reply,
-            stun: war19.stun,
-            fall: war19.fall,
+            move: fighter.move && { type: fighter.move.type, charged: fighter.move.charged },
+            hold: fighter.charge,
+            roll: fighter.roll,
+            fade: fighter.evade,
+            parry: fighter.parryWindow,
+            reply: fighter.counterWindow,
+            stun: fighter.stun,
+            fall: fighter.fall,
           }),
       );
     checks.push(tag);
@@ -85,7 +85,7 @@ window.runChecks = () => {
   ok('hero is Lu Bu', guest === 0 && !scholar && !guan);
   tap('KeyJ');
   tick(2);
-  ok('light starts chain', fighter.streak === 1 && fighter.attack > 0 && !art16.move);
+  ok('light starts chain', fighter.streak === 1 && fighter.attack > 0 && !fighter.move);
   seconds(0.25);
   tap('KeyJ');
   tick(2);
@@ -116,18 +116,21 @@ window.runChecks = () => {
   arena();
   key('KeyI', true);
   tick(3);
-  ok('heavy starts charging', !!art16.hold && !art16.hold.released);
+  ok('heavy starts charging', !!fighter.charge && !fighter.charge.released);
   seconds(0.9);
-  ok('charge caps at 0.8 s', abs(art16.hold.t - 0.8) < 1e-9);
+  ok('charge caps at 0.8 s', abs(fighter.charge.t - 0.8) < 1e-9);
   key('KeyI', false);
   tick(2);
-  ok('full charge releases charged heavy', art16.move?.charged === true && art16.move.type === 0);
+  ok(
+    'full charge releases charged heavy',
+    fighter.move?.charged === true && fighter.move.type === 0,
+  );
   arena();
   key('KeyI', true);
   seconds(0.3);
   key('KeyI', false);
   tick(2);
-  ok('short hold releases plain heavy', art16.move && art16.move.charged === false);
+  ok('short hold releases plain heavy', fighter.move && fighter.move.charged === false);
 
   // ---- Light into heavy (C moves) ----
   for (let n = 1; n <= 3; n++) {
@@ -140,7 +143,7 @@ window.runChecks = () => {
     tick(2);
     key('KeyI', false);
     seconds(0.2);
-    ok('C' + (n + 1) + ' after ' + n + ' light', art16.move?.type === n, n);
+    ok('C' + (n + 1) + ' after ' + n + ' light', fighter.move?.type === n, n);
   }
 
   // ---- Soldier guard: light is blocked, heavy breaks it ----
@@ -187,13 +190,16 @@ window.runChecks = () => {
   arena();
   key('KeyN', true);
   tick(3);
-  ok('parry window open on raise', art16.parry > 0 && fighter.blocking);
+  ok('parry window open on raise', fighter.parryWindow > 0 && fighter.blocking);
   hurtHero(20);
-  ok('perfect parry', art16.reply > 0 && art16.parries === 1 && hitStop > 0 && hp === 100);
+  ok(
+    'perfect parry',
+    fighter.counterWindow > 0 && art16.parries === 1 && hitStop > 0 && hp === 100,
+  );
   ok('hit stop slows time', simulate(1 / 60) < 0.1 / 60);
   tap('KeyJ');
   tick(2);
-  ok('counter after parry', art16.move?.type === 7 && art16.reply === 0);
+  ok('counter after parry', fighter.move?.type === 7 && fighter.counterWindow === 0);
   key('KeyN', false);
   arena();
   key('KeyN', true);
@@ -201,11 +207,11 @@ window.runChecks = () => {
   hurtHero(20);
   ok(
     'late block is not a parry',
-    art16.reply === 0 && art16.parries === 0 && fighter.guardLeft === 4,
+    fighter.counterWindow === 0 && art16.parries === 0 && fighter.guardLeft === 4,
   );
   tap('KeyJ');
   tick(2);
-  ok('no counter without parry', art16.move?.type !== 7);
+  ok('no counter without parry', fighter.move?.type !== 7);
   key('KeyN', false);
 
   // ---- Ukemi (recovery from a hit) ----
@@ -216,7 +222,7 @@ window.runChecks = () => {
   tick(2);
   tap('KeyY');
   tick(1);
-  ok('ukemi in window', !hurtState19() && art16.recover === true && art16.roll > 0);
+  ok('ukemi in window', !hurtState19() && fighter.recovered === true && fighter.roll > 0);
   ok('ukemi keeps damage', hp === hurtHP);
   arena();
   hurtHero(20);
@@ -224,7 +230,7 @@ window.runChecks = () => {
   ok('still staggered late', hurtState19() && !timing19());
   tap('KeyY');
   tick(1);
-  ok('late ukemi does nothing', hurtState19() && !art16.recover);
+  ok('late ukemi does nothing', hurtState19() && !fighter.recovered);
   seconds(0.2);
   ok('stagger ends on its own', !hurtState19());
   arena();
@@ -232,17 +238,17 @@ window.runChecks = () => {
   tick(2);
   key('KeyI', true);
   tick(1);
-  ok('heavy key cannot ukemi', hurtState19() && !art16.hold);
+  ok('heavy key cannot ukemi', hurtState19() && !fighter.charge);
   key('KeyI', false);
 
   // ---- Roll ----
   arena();
   tap('KeyY');
   tick(2);
-  ok('roll starts', art16.roll > 0 && art16.fade > 0);
+  ok('roll starts', fighter.roll > 0 && fighter.evade > 0);
   ok('roll avoids damage', hurtHero(20) === false && hp === 100);
   seconds(1.5);
-  ok('roll ends', art16.roll === 0 && art16.fade === 0);
+  ok('roll ends', fighter.roll === 0 && fighter.evade === 0);
 
   // ---- Jump ----
   arena();

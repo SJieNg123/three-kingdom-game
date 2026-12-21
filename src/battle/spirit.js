@@ -95,7 +95,7 @@ function wake17(auto = false) {
     cutTime ||
     climb ||
     blown ||
-    art16.roll ||
+    fighter.roll ||
     ult >= 0 ||
     bout?.done ||
     bout?.intro > 0 ||

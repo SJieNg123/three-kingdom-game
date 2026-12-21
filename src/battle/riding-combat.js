@@ -52,9 +52,9 @@ function jumpStep(dt) {
   if (fighter.jumpY <= 0) {
     fighter.jumpV = fighter.jumpY = 0;
     landTime = 0.17;
-    if (war19.fall) {
-      war19.fall = false;
-      war19.down = 0.7;
+    if (fighter.fall) {
+      fighter.fall = false;
+      fighter.down = 0.7;
       blown = 0;
     }
     note(137, 48, 0.28, 0.31);
@@ -87,7 +87,7 @@ function toggleRide() {
     msg('城牆上無法騎乘', 1.2);
     return;
   }
-  if (art16.roll || art16.hold) return;
+  if (fighter.roll || fighter.charge) return;
   if (cutTime > 0 || roundEnd || ult >= 0 || fighter.jumpY > 0 || phase !== 'play') return;
   mounted = !mounted;
   runClock = 0;

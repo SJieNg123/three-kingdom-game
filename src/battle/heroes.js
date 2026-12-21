@@ -654,13 +654,13 @@ function dress22() {
   if (guest === 6) hero.scale.set(1.18, 1.055, 1.09);
 }
 function motion22() {
-  if (guest < 5 || climb || art16.roll || hurtState19()) return;
+  if (guest < 5 || climb || fighter.roll || hurtState19()) return;
   const t = fighter.attack ? clamp(1 - fighter.attack / fighter.swing) : 0,
     b = ult >= 0 ? sin(PI * clamp(ult / 1.63)) : 0;
   const f = sin(t * PI),
-    swinging = fighter.streak === 4 || art16.move?.span === TAU;
+    swinging = fighter.streak === 4 || fighter.move?.span === TAU;
   if (guest === 7) {
-    let draw = art16.hold
+    let draw = fighter.charge
       ? 0.95
       : fighter.attack
         ? smooth(t / 0.24) * (1 - smooth((t - 0.26) / 0.1))
@@ -686,7 +686,7 @@ function motion22() {
   } else if (guest === 5 && ult >= 0) {
     body.rotation.y = TAU * smooth(ult / 1.53) * 3;
     halberd.rotation.set(0.1, 0.42, 0.18 + 0.31 * cos(ult * 14));
-  } else if (guest === 5 && fighter.attack && !swinging && !art16.move?.type) {
+  } else if (guest === 5 && fighter.attack && !swinging && !fighter.move?.type) {
     body.rotation.y = -0.28 * f;
     const thrust = sin(PI * smooth(t / 0.79));
     arms[1].arm.rotation.set(0.31 + thrust * 0.99, 0, 0.34);

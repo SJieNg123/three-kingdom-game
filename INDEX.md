@@ -16,7 +16,7 @@
 
 ### [fighter.js](src/combat/fighter.js)　玩家武將的戰鬥狀態
 
-`fighter` L4　·　連段、輸入緩衝、跳躍、格擋、無敵時間與奔跑
+`fighter` L4　·　`resetTechnique` L49　·　`resetHurt` L66
 
 ## 戰場
 
@@ -122,7 +122,7 @@
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
-`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`knock` L149　·　`enemyAI` L280
+`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`knock` L149　·　`enemyAI` L286
 
 ### [items.js](src/battle/items.js)　掉落道具與增益效果
 
@@ -206,7 +206,7 @@
 
 ### [duels.js](src/battle/duels.js)　武將單挑、場地與圍觀軍士
 
-`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`within12` L180　·　`silence12` L190　·　`challenge12` L203　·　`resolve12` L282　·　`release12` L316　·　`parry12` L352　·　`counter12` L370　·　`tick12` L379　·　`border12` L409　·　`face12` L418　·　`steer12` L436　·　`duelLens12` L460　·　`duelHint12` L487　·　`hud12` L511　·　`readyGuard12` L556　·　`demoGuard12` L562
+`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`within12` L180　·　`silence12` L190　·　`challenge12` L203　·　`resolve12` L282　·　`release12` L316　·　`parry12` L352　·　`counter12` L370　·　`tick12` L379　·　`border12` L409　·　`face12` L418　·　`steer12` L437　·　`duelLens12` L461　·　`duelHint12` L488　·　`hud12` L512　·　`readyGuard12` L557　·　`demoGuard12` L563
 
 ### [objectives.js](src/battle/objectives.js)　戰場軍令、護送與伏兵
 
@@ -218,7 +218,7 @@
 
 ### [combos.js](src/battle/combos.js)　連招、蓄力攻擊與翻滾
 
-`reset16` L68　·　`release16` L93　·　`cancel16` L98　·　`call16` L103　·　`guard16` L107　·　`parry16` L122　·　`clock16` L151　·　`press16` L171　·　`tumble16` L199　·　`airTarget16` L222　·　`technique16` L243　·　`launch16` L365　·　`start16` L397　·　`motion16` L476　·　`within16` L521　·　`onContact16` L531　·　`impact16` L576　·　`pose16` L606　·　`light16` L697　·　`hud16` L720　·　`manual16` L776
+`reset16` L68　·　`release16` L84　·　`cancel16` L88　·　`call16` L93　·　`guard16` L97　·　`parry16` L111　·　`clock16` L140　·　`press16` L168　·　`tumble16` L195　·　`airTarget16` L217　·　`technique16` L238　·　`launch16` L360　·　`start16` L392　·　`motion16` L471　·　`within16` L515　·　`onContact16` L525　·　`impact16` L570　·　`pose16` L600　·　`light16` L690　·　`hud16` L712　·　`manual16` L768
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 
@@ -234,11 +234,11 @@
 
 ### [relics.js](src/battle/relics.js)　秘武挑戰、裝備與戰利品
 
-`trialSnapshot201` L1　·　`toggleTrial201` L28　·　`drawTrial201` L38　·　`resetTrial201` L75　·　`endTrial201` L92　·　`armed19` L170　·　`updateChest19` L180　·　`chest19` L184　·　`risk19` L210　·　`abandon19` L213　·　`init19` L226　·　`tintBlade19` L244　·　`echo19` L274　·　`detonate19` L290　·　`clock19` L331
+`trialSnapshot201` L1　·　`toggleTrial201` L28　·　`drawTrial201` L38　·　`resetTrial201` L75　·　`endTrial201` L92　·　`armed19` L170　·　`updateChest19` L180　·　`chest19` L184　·　`risk19` L210　·　`abandon19` L213　·　`init19` L226　·　`tintBlade19` L241　·　`echo19` L271　·　`detonate19` L287　·　`clock19` L328
 
 ### [recovery.js](src/battle/recovery.js)　攻擊轉向、受身與敵將閃避
 
-`aim19` L2　·　`facing19` L15　·　`hurtState19` L20　·　`timing19` L23　·　`stagger19` L31　·　`recover19` L44　·　`pose19` L57　·　`officerEvade19` L71
+`aim19` L2　·　`facing19` L14　·　`hurtState19` L19　·　`timing19` L22　·　`stagger19` L29　·　`recover19` L42　·　`pose19` L55　·　`officerEvade19` L69
 
 ### [progression.js](src/battle/progression.js)　武將成長、技能與獎勵
 

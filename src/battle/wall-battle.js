@@ -292,7 +292,7 @@ function powder25(s, k) {
 }
 function strike25(s, r, damage, radial, large) {
   const high = s.top25,
-    m = art16.move;
+    m = fighter.move;
   const reach = (q) =>
     dirDistance(q, p) <= r &&
     (radial || large || (m ? within16(m, q) : scholar ? inFan(p, q, fighter.streak) : facing19(q)));

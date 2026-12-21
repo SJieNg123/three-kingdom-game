@@ -216,7 +216,7 @@ function fieldHUD() {
   if (arrival && !$('invite12').hidden)
     ask.textContent = general.name + '出陣 ・ ' + ask.textContent;
   let line =
-    timing19() || art16.hold || art16.reply || art16.aim
+    timing19() || fighter.charge || fighter.counterWindow || fighter.chaseWindow
       ? $('next16').textContent
       : $('alarm').hidden
         ? ''
