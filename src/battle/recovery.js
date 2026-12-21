@@ -75,7 +75,7 @@ function officerEvade19(g, dt) {
     !hitWindow &&
     (!threatened ||
       (g.kind === BOW && g.champion == null) ||
-      bout?.counter ||
+      (bout && fighter.counterWindow) ||
       fighter.move?.type === 7)
   )
     return false;

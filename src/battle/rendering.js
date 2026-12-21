@@ -34,6 +34,8 @@ import {
   raiseGuard,
   openParry,
   takeParry,
+  useCounter,
+  clearParry,
   guardHit,
   spendGuard,
   startCharge,

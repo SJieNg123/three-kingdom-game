@@ -685,7 +685,7 @@ function officerHit(big, radius, m = null) {
     0,
     g.health -
       dmg(
-        armed19(big, m, false, !big && bout?.counter > 0) *
+        armed19(big, m, false, !big && !!bout && fighter.counterWindow > 0) *
           bonus22(g, m) *
           (!big ? counter12() : 1) *
           (m ? m.power : big ? 4.8 : finale ? 2.92 : 1) *

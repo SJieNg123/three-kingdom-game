@@ -87,12 +87,8 @@ function call16(t, d = 0.72) {
 }
 function guard16() {
   if (ult >= 0 || blown || fighter.roll || cutTime || bout?.intro || bout?.done) return;
-  if (bout) {
-    fighter.charge = null;
-    readyGuard12();
-    return;
-  }
-  openParry();
+  if (bout) readyGuard12();
+  else openParry();
 }
 function parry16() {
   if (bout || !takeParry()) return;
@@ -351,11 +347,10 @@ function start16(strike, x, z) {
   if (
     !strike ||
     (q && !fighter.jbuf) ||
-    (fighter.blocking && !fighter.jbuf && !fighter.counterWindow && !bout?.counter)
+    (fighter.blocking && !fighter.jbuf && !fighter.counterWindow)
   )
     return;
-  if (!bout && fighter.counterWindow) {
-    fighter.counterWindow = 0;
+  if (!bout && useCounter()) {
     launch16(technique16(7));
     return;
   }
@@ -664,7 +659,7 @@ function hud16() {
     t = cap16(),
     w = school16(),
     q = fighter.charge,
-    reply = bout ? bout.counter : fighter.counterWindow;
+    reply = fighter.counterWindow;
   let now = fighter.step > 0 ? min(fighter.streak, t) : 0;
   $('form16').style.setProperty('--lit', demon ? '#d69aff' : w.color);
   $('stage16').textContent = ['四段', '六段', '八段'][t / 2 - 2];
