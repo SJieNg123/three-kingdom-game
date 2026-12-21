@@ -1,6 +1,29 @@
-let item19 = 0,
-  quality19 = false,
-  lastOfficer19 = -1;
+import { ui } from '../state/menu.js';
+import {
+  badge18,
+  book18,
+  collection201,
+  effects19,
+  el,
+  held19,
+  initial19,
+  isRelic,
+  openShop20,
+  owned201,
+  render18,
+  save18,
+  schoolOf,
+  show,
+  tab18,
+  talent201,
+  tiers19,
+  tint19,
+  total20,
+  weaponArt201,
+  weaponLabel19,
+} from './index.js';
+
+let item19 = 0;
 function artwork19(i) {
   if (i >= 5)
     return (
@@ -63,7 +86,7 @@ function card19(w, i, title) {
 }
 function inspect19(elm, w, title) {
   elm.style.setProperty('--metal', tint19(w));
-  elm.innerHTML = card19(w, chosen, title);
+  elm.innerHTML = card19(w, ui.chosen, title);
 }
 function openVault19(id) {
   show('school18');
@@ -73,26 +96,26 @@ function openVault19(id) {
   el('arm19').hidden = false;
   el('talents18').setAttribute('aria-pressed', false);
   el('armTab19').setAttribute('aria-pressed', true);
-  let h = book18.heroes[chosen];
+  let h = book18.heroes[ui.chosen];
   item19 = id ?? (h.gear[30] || h.gear.find((w) => w.fresh) || held19(h)).id;
-  lastOfficer19 = chosen;
+  ui.lastOfficer19 = ui.chosen;
   renderVault19();
   el('list19').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
 function canDeploy19() {
-  if (book18.heroes[chosen].gear.length <= 30) return true;
+  if (book18.heroes[ui.chosen].gear.length <= 30) return true;
   openVault19();
   el('info19').textContent = '武器庫已滿，請先分解多餘武器再出戰。';
   return false;
 }
 function renderVault19(note = '') {
   if (el('arm19').hidden) return;
-  let h = book18.heroes[chosen],
+  let h = book18.heroes[ui.chosen],
     current = held19(h),
     extra = Math.max(0, h.gear.length - 30);
-  if (lastOfficer19 !== chosen) {
+  if (ui.lastOfficer19 !== ui.chosen) {
     item19 = (h.gear[30] || h.gear.find((w) => w.fresh) || current).id;
-    lastOfficer19 = chosen;
+    ui.lastOfficer19 = ui.chosen;
   }
   collection201(h);
   let w = owned201(h).find((w) => w.id === item19) || initial19;
@@ -111,7 +134,7 @@ function renderVault19(note = '') {
     y = list.scrollTop;
   list.replaceChildren();
   let all = [...h.gear].sort((a, b) =>
-    quality19 ? b.tier - a.tier || total20(b) - total20(a) || b.id - a.id : b.id - a.id,
+    ui.quality19 ? b.tier - a.tier || total20(b) - total20(a) || b.id - a.id : b.id - a.id,
   );
   for (let q of [initial19, ...(h.relic ? [h.relic] : []), ...all]) {
     let b = document.createElement('button'),
@@ -122,7 +145,7 @@ function renderVault19(note = '') {
       '<i>' +
       gradeLabel19(q) +
       '</i><div><b>' +
-      weaponLabel19(q, chosen) +
+      weaponLabel19(q, ui.chosen) +
       '</b><small>攻擊 +' +
       total20(q) +
       '%　' +
@@ -189,8 +212,10 @@ function renderVault19(note = '') {
     if (w.id) w.fresh = false;
     save18();
     badge18();
-    renderVault19('已裝備「' + weaponLabel19(w, chosen) + '」。');
+    renderVault19('已裝備「' + weaponLabel19(w, ui.chosen) + '」。');
   };
   el('scrap19').onclick = () => openShop20(2, w.id);
   el('open20').onclick = () => openShop20(isRelic(w) ? 1 : extra ? 2 : w.id ? 1 : 0, w.id);
 }
+
+export { artwork19, canDeploy19, card19, openVault19, renderVault19 };

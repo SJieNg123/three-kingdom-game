@@ -1,3 +1,38 @@
+import { ui } from '../state/menu.js';
+import {
+  archive18,
+  badge21,
+  battlePay20,
+  cards,
+  checkGear19,
+  chooseWarrior,
+  el,
+  grades18,
+  held19,
+  missions,
+  page,
+  paths18,
+  pay21,
+  portraits,
+  prize19,
+  ranks18,
+  readYard21,
+  relicFor,
+  renderVault19,
+  schoolOf,
+  scroll18,
+  seals18,
+  selectStep,
+  show,
+  thresholds18,
+  tint19,
+  titles18,
+  total20,
+  verdict201,
+  weaponLabel19,
+  yard21,
+} from './index.js';
+
 const blank18 = () => ({
   format: 'chixia-7',
   stable: yard21(),
@@ -107,11 +142,11 @@ function storeLabel18() {
 }
 function badge18() {
   badge21();
-  let h = book18.heroes[chosen];
+  let h = book18.heroes[ui.chosen];
   let w = held19(h);
   el('quick19').textContent =
     '武器庫　・　' +
-    weaponLabel19(w, chosen) +
+    weaponLabel19(w, ui.chosen) +
     '　攻擊 +' +
     total20(w) +
     '%' +
@@ -126,8 +161,8 @@ function badge18() {
           '青龍三連掃，傷害提升 30%。',
           '震退敵軍，獲得 10 秒護身。',
           '四輪箭雨，覆蓋半徑擴大 25%。',
-        ][schoolOf(chosen)]
-      : portraits[chosen][3];
+        ][schoolOf(ui.chosen)]
+      : portraits[ui.chosen][3];
   el('profile18').textContent = titles18[grade18(h) - 1] + '　・　戰功 ' + h.xp;
   el('points18').textContent = spare18(h) ? '可用 ' + spare18(h) + ' 點' : '查看天賦';
   for (let i = 0; i < 3; i++) {
@@ -148,20 +183,20 @@ function clock18(n) {
 }
 function render18(message = '') {
   renderVault19();
-  let h = book18.heroes[chosen],
+  let h = book18.heroes[ui.chosen],
     g = grade18(h),
     spare = spare18(h),
     top = thresholds18[g];
   badge18();
   storeLabel18();
-  el('officer18').textContent = portraits[chosen][0];
+  el('officer18').textContent = portraits[ui.chosen][0];
   el('title18').textContent = titles18[g - 1] + '　' + '一二三四五六七'[g - 1] + '階';
   el('total18').textContent = '戰功 ' + h.xp + (top ? ' / ' + top : '　滿階');
   el('merit18').style.width =
     (top ? (100 * (h.xp - thresholds18[g - 1])) / (top - thresholds18[g - 1]) : 100) + '%';
   el('balance18').textContent = spare;
   el('clear18').disabled = spare === g;
-  let list = scroll18(chosen);
+  let list = scroll18(ui.chosen);
   if (!el('branches18').children.length) {
     paths18.forEach((name, i) => {
       let row = document.createElement('div');
@@ -171,14 +206,14 @@ function render18(message = '') {
         let b = document.createElement('button');
         b.innerHTML = '<i></i><b></b><small></small>';
         b.onclick = () => {
-          let h = book18.heroes[chosen];
+          let h = book18.heroes[ui.chosen];
           if (h.tree[i] > j) h.tree[i] = j;
           else if (h.tree[i] < j)
-            return render18('先修習「' + scroll18(chosen)[i][j - 1][0] + '」，再學下一招。');
+            return render18('先修習「' + scroll18(ui.chosen)[i][j - 1][0] + '」，再學下一招。');
           else if (!spare18(h)) return render18('點數不足。可退還其他天賦，或累積戰功晉階。');
           else h.tree[i]++;
           save18();
-          render18((h.tree[i] > j ? '已習得　' : '已退還　') + scroll18(chosen)[i][j][0]);
+          render18((h.tree[i] > j ? '已習得　' : '已退還　') + scroll18(ui.chosen)[i][j][0]);
         };
         row.append(b);
       }
@@ -256,14 +291,14 @@ function enter18() {
   render18();
 }
 el('open18').onclick = enter18;
-el('prev18').onclick = () => chooseWarrior(chosen - 1);
-el('next18').onclick = () => chooseWarrior(chosen + 1);
+el('prev18').onclick = () => chooseWarrior(ui.chosen - 1);
+el('next18').onclick = () => chooseWarrior(ui.chosen + 1);
 el('return18').onclick = () => selectStep(false);
 el('deploy18').onclick = () => show('select');
 el('ledger18').onclick = () => tab18(true);
 el('talents18').onclick = () => tab18(false);
 el('clear18').onclick = () => {
-  book18.heroes[chosen].tree = [0, 0, 0];
+  book18.heroes[ui.chosen].tree = [0, 0, 0];
   save18();
   render18('已退還全部天賦點。');
 };
@@ -286,7 +321,7 @@ el('cancel18').onclick = close18;
 el('accept18').onclick = () => {
   if (!import18) return;
   book18 = import18;
-  lastOfficer19 = -1;
+  ui.lastOfficer19 = -1;
   corrupt18 = false;
   save18();
   close18();
@@ -394,3 +429,5 @@ function settle18(r) {
     stored: local18,
   };
 }
+
+export { badge18, book18, close18, enter18, local18, render18, save18, settle18, tab18 };

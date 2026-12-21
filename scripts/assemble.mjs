@@ -5,22 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-const order = JSON.parse(read('_data/order.json'));
 const mime = { webp: 'image/webp', jpg: 'image/jpeg', woff: 'font/woff' };
-
-// The menu files intentionally share one scope, concatenated in the order of
-// _data/order.json. Do not evaluate a fragment on its own.
-function program(group, debug) {
-  return Object.keys(order[group])
-    .map((name) => {
-      const file = 'src/' + group + '/' + name + '.js';
-      const text = read(file);
-      return (
-        (debug ? '\n// ---- ' + file + ' ----\n' : '') + text + (text.endsWith('\n') ? '' : '\n')
-      );
-    })
-    .join('');
-}
 
 function embedAssets(text) {
   return text.replace(/assets\/[a-z0-9-]+\.(webp|jpg|woff)/g, (file, ext) => {
@@ -86,7 +71,19 @@ const native = "window.mountBattle = () => import('./src/battle/index.js');\n";
 
 export async function assemble({ debug = false, test = '', web = false, strict = false } = {}) {
   const battle = strict ? native : await bundle({ debug, test });
-  const menu = '(()=>{\n' + program('menu', debug) + '})()\n';
+  const menu = strict
+    ? "import './src/menu/index.js';\n"
+    : (
+        await build({
+          entryPoints: ['src/menu/index.js'],
+          absWorkingDir: root,
+          bundle: true,
+          format: 'iife',
+          minify: !debug,
+          write: false,
+          charset: debug ? 'utf8' : 'ascii',
+        })
+      ).outputFiles[0].text;
   const css = read('src/ui/battle.css') + read('src/ui/screens.css');
   const script = (js) => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
   let page = read('src/ui/page.html');

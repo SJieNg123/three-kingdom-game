@@ -1,3 +1,32 @@
+import { ui } from '../state/menu.js';
+import {
+  adjust,
+  badge18,
+  canDeploy19,
+  cards,
+  choice,
+  choose,
+  close18,
+  el,
+  enable,
+  enter18,
+  front,
+  gain,
+  home,
+  keys20,
+  keys21,
+  missions,
+  music,
+  open21,
+  openVault19,
+  page,
+  portraits,
+  render18,
+  show,
+  update,
+} from './index.js';
+
+let loaded = false;
 const realms = [
   { title: '魏', tint: '#164383', members: [3] },
   { title: '蜀', tint: '#126442', members: [1, 2, 5, 6, 7] },
@@ -41,13 +70,13 @@ const flags = realms.map((r, i) => {
   return b;
 });
 function chooseWarrior(index) {
-  chosen = (index + portraits.length) % portraits.length;
-  realm = realms.findIndex((r) => r.members.includes(chosen));
+  ui.chosen = (index + portraits.length) % portraits.length;
+  realm = realms.findIndex((r) => r.members.includes(ui.chosen));
   const r = realms[realm];
-  preferred[realm] = chosen;
-  front.dataset.hero = chosen;
+  preferred[realm] = ui.chosen;
+  front.dataset.hero = ui.chosen;
   el('heroes').style.setProperty('--house', r.tint);
-  el('warlord').dataset.portrait = chosen;
+  el('warlord').dataset.portrait = ui.chosen;
   el('warlord')
     .getAnimations()
     .forEach((a) => a.cancel());
@@ -58,14 +87,14 @@ function chooseWarrior(index) {
     ],
     { duration: 300, easing: 'ease-out' },
   );
-  el('story').textContent = stories[chosen];
+  el('story').textContent = stories[ui.chosen];
   el('badgeHouse').textContent = r.title === '其他' ? '群雄' : r.title + '軍';
   el('sealHouse').textContent = r.title;
   for (let [i, id] of ['heroName', 'epithet', 'ultimateName', 'heroDesc'].entries())
-    el(id).textContent = portraits[chosen][i];
+    el(id).textContent = portraits[ui.chosen][i];
   flags.forEach((b, i) => b.setAttribute('aria-pressed', i === realm));
   tabs.forEach((t, j) => {
-    t.setAttribute('aria-pressed', j === chosen);
+    t.setAttribute('aria-pressed', j === ui.chosen);
     t.hidden = !r.members.includes(j);
   });
   el('heroPrev').hidden = el('heroNext').hidden = r.members.length === 1;
@@ -95,7 +124,7 @@ function stepHouse(dir) {
 }
 function stepWarrior(dir) {
   let list = realms[realm].members;
-  chooseWarrior(list[(list.indexOf(chosen) + dir + list.length) % list.length]);
+  chooseWarrior(list[(list.indexOf(ui.chosen) + dir + list.length) % list.length]);
   document.activeElement?.blur();
 }
 chooseWarrior(preferred[0]);
@@ -142,7 +171,7 @@ function setRank(i) {
 }
 function chooseRank() {
   el('missionName').textContent =
-    portraits[chosen][0] + '　・　' + missions[choice].name + '　・　' + missions[choice].info;
+    portraits[ui.chosen][0] + '　・　' + missions[choice].name + '　・　' + missions[choice].info;
   setRank(difficulty);
   show('difficulty');
 }
@@ -185,7 +214,7 @@ function failure() {
 }
 function deploy() {
   try {
-    window.startMission(choice, missions[choice], difficulty, chosen);
+    window.startMission(choice, missions[choice], difficulty, ui.chosen);
     show('battle');
   } catch (e) {
     console.error(e);
@@ -244,7 +273,7 @@ addEventListener(
       if (k === 'Escape') selectStep(false);
       else if (dir) {
         e.preventDefault();
-        chooseWarrior(chosen + dir);
+        chooseWarrior(ui.chosen + dir);
       } else if (k === 'KeyM') music();
       return;
     }
@@ -289,3 +318,5 @@ update();
 choose(0);
 home();
 enable();
+
+export { chooseRank, chooseWarrior, selectStep, setRank };

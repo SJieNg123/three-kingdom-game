@@ -1,4 +1,6 @@
 // Pedigree is immutable. A horse's entire growth curve can be recovered from its seed.
+import { book18, el, local18, music, page, save18, show } from './index.js';
+
 const coats21 = ['赤', '白', '烏', '金', '栗', '青驄'],
   names21 = ['赤兔', '的盧', '絕影', '飛黃', '燎原', '踏雪'];
 const hues21 = ['#ff9955', '#c9f8ff', '#d8bdff', '#ffdf8c', '#edac82', '#99bcff'];
@@ -496,3 +498,5 @@ function report21(prize) {
   };
 }
 window.mount21.report = report21;
+
+export { badge21, keys21, open21, pay21, readYard21, yard21 };

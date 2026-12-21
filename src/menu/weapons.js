@@ -1,4 +1,20 @@
 // All officers share one portable save. Only the live battle can settle a result.
+import { ui } from '../state/menu.js';
+import {
+  book18,
+  choose,
+  chooseRank,
+  el,
+  local18,
+  marksLabel20,
+  missions,
+  openShop20,
+  openVault19,
+  portraits,
+  schoolOf,
+  setRank,
+} from './index.js';
+
 const archive18 = 'chixia.growth.7',
   thresholds18 = [0, 300, 800, 1500, 2400, 3600, 5000];
 const titles18 = ['校尉', '裨將', '偏將', '中郎將', '前將軍', '驃騎將軍', '大將軍'];
@@ -276,15 +292,15 @@ function verdict201(r) {
   };
 }
 function collection201(h) {
-  const s = secrets[chosen],
+  const s = secrets[ui.chosen],
     w = h.relic,
     box = el('case201');
   box.dataset.owned = +!!w;
-  el('sigil201').innerHTML = weaponArt201(chosen);
-  el('caption201').textContent = w ? weaponLabel19(w, chosen) : '未解封';
+  el('sigil201').innerHTML = weaponArt201(ui.chosen);
+  el('caption201').textContent = w ? weaponLabel19(w, ui.chosen) : '未解封';
   el('inscription201').textContent = w
     ? '秘武珍藏　・　' + s[3]
-    : '秘武線索　・　' + portraits[chosen][0];
+    : '秘武線索　・　' + portraits[ui.chosen][0];
   el('guide201').innerHTML = w
     ? '<strong>攻擊 +' +
       total20(w) +
@@ -294,7 +310,7 @@ function collection201(h) {
       s[4] +
       '</p><small>永久收藏　・　獨立兵器格</small>'
     : '<strong>' +
-      clue201(chosen) +
+      clue201(ui.chosen) +
       '</strong><p>' +
       s[5] +
       '<br>' +
@@ -428,3 +444,34 @@ function prize19(h, r) {
     return { item, source };
   });
 }
+
+export {
+  archive18,
+  battlePay20,
+  checkGear19,
+  collection201,
+  effects19,
+  grades18,
+  held19,
+  initial19,
+  isRelic,
+  owned201,
+  paths18,
+  prize19,
+  ranks18,
+  recipes20,
+  relicFor,
+  salvage20,
+  scroll18,
+  seals18,
+  steps20,
+  talent201,
+  thresholds18,
+  tiers19,
+  tint19,
+  titles18,
+  total20,
+  verdict201,
+  weaponArt201,
+  weaponLabel19,
+};

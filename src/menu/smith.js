@@ -1,5 +1,39 @@
 // Only the confirmation handler changes inventory. The preview and final
 // validation both resolve the selected serial against the current hero.
+import { ui } from '../state/menu.js';
+import {
+  artwork19,
+  audio,
+  badge18,
+  book18,
+  bus,
+  card19,
+  effects19,
+  el,
+  held19,
+  isRelic,
+  local18,
+  music,
+  openVault19,
+  owned201,
+  portraits,
+  recipes20,
+  renderVault19,
+  salvage20,
+  save18,
+  scroll18,
+  settings,
+  settle18,
+  steps20,
+  string,
+  talent201,
+  tiers19,
+  tint19,
+  total20,
+  weaponArt201,
+  weaponLabel19,
+} from './index.js';
+
 const shop20 = el('shop20'),
   smith20 = el('smith20'),
   tabs20 = [...el('tabs20').children];
@@ -8,7 +42,7 @@ let job20 = 0,
   grade20 = 1,
   marks20 = [0],
   ticket20 = null;
-const stock20 = () => book18.heroes[chosen];
+const stock20 = () => book18.heroes[ui.chosen];
 const cash20 = ([a, b], short = false) =>
   [a, b]
     .map(
@@ -25,9 +59,9 @@ const cash20 = ([a, b], short = false) =>
     )
     .join('');
 const marksLabel20 = (w) => w.mods.map((n) => effects19[n][0]).join('、') || '無詞條';
-const tag20 = (w) => weaponLabel19(w, chosen) + (w.id && !isRelic(w) ? '　#' + w.id : '');
+const tag20 = (w) => weaponLabel19(w, ui.chosen) + (w.id && !isRelic(w) ? '　#' + w.id : '');
 const benefit20 = (w) =>
-  w.tier >= 4 ? '<div class="special20">' + talent201(w, chosen) + '</div>' : '';
+  w.tier >= 4 ? '<div class="special20">' + talent201(w, ui.chosen) + '</div>' : '';
 function preview20() {
   const h = stock20(),
     m = book18.stock;
@@ -37,7 +71,7 @@ function preview20() {
   if (job20 === 0) {
     w = {
       id: h.serial + 1,
-      hero: chosen,
+      hero: ui.chosen,
       tier: grade20,
       bonus: grade20 + 2,
       temper: 0,
@@ -74,7 +108,7 @@ function openShop20(mode, id) {
   serial20 = id || h.gear[30]?.id || h.equip || h.gear.at(-1)?.id || 0;
   shop20.hidden = false;
   el('folio18').inert = true;
-  el('owner20').textContent = portraits[chosen][0];
+  el('owner20').textContent = portraits[ui.chosen][0];
   switch20(mode);
   tabs20[job20].focus({ preventScroll: true });
 }
@@ -127,7 +161,7 @@ function render20(note = '') {
       '<i>' +
       tiers19[q.tier] +
       '</i><div><b>' +
-      weaponLabel19(q, chosen) +
+      weaponLabel19(q, ui.chosen) +
       '</b><small>攻擊 +' +
       total20(q) +
       '%　' +
@@ -156,7 +190,7 @@ function render20(note = '') {
     note ||
     reason ||
     [
-      '材料全軍共用，鍛造的武器僅限' + portraits[chosen][0] + '使用。',
+      '材料全軍共用，鍛造的武器僅限' + portraits[ui.chosen][0] + '使用。',
       '每階攻擊加成提高 1 個百分點，保留全部詞條與神兵技。',
       '分解會移除武器，並額外回收一半強化材料。',
     ][job20];
@@ -170,7 +204,7 @@ function render20(note = '') {
   if (job20 === 1 && w.temper < 5) stat += '　 →　+' + (total20(w) + 1) + '%';
   blade.style.setProperty('--metal', tint19(w));
   blade.innerHTML =
-    (isRelic(w) ? weaponArt201(chosen) : artwork19(chosen)) +
+    (isRelic(w) ? weaponArt201(ui.chosen) : artwork19(ui.chosen)) +
     '<div><small>' +
     tiers19[w.tier] +
     (creating
@@ -179,7 +213,7 @@ function render20(note = '') {
         ? '　・　永久收藏'
         : '　・　#' + w.id + (w.id === h.equip ? '　裝備中' : '')) +
     '</small><strong>' +
-    weaponLabel19(w, chosen) +
+    weaponLabel19(w, ui.chosen) +
     '</strong><b>' +
     stat +
     '</b></div>';
@@ -236,7 +270,7 @@ el('cancel20').onclick = dismiss20;
 el('apply20').onclick = () => {
   const { w, fee, reason } = preview20();
   if (reason || ticket20) return;
-  ticket20 = JSON.stringify([chosen, job20, w, fee, book18.stock]);
+  ticket20 = JSON.stringify([ui.chosen, job20, w, fee, book18.stock]);
   const pay = job20 === 2 ? 1 : -1;
   el('title20').textContent = ['開爐鍛造', '強化一階', '分解武器'][job20];
   el('summary20').innerHTML =
@@ -257,7 +291,7 @@ el('apply20').onclick = () => {
     (job20 === 2
       ? '分解後武器將永久消失。'
       : job20 === 0
-        ? '新武器將存入' + portraits[chosen][0] + '的武器庫。'
+        ? '新武器將存入' + portraits[ui.chosen][0] + '的武器庫。'
         : '強化必定成功，保留現有詞條。') +
     '</p>';
   el('accept20').textContent = '確認' + tabs20[job20].textContent;
@@ -270,7 +304,7 @@ el('accept20').onclick = () => {
   const { w, fee, reason } = preview20(),
     h = stock20(),
     m = book18.stock;
-  const valid = !reason && ticket20 === JSON.stringify([chosen, job20, w, fee, m]);
+  const valid = !reason && ticket20 === JSON.stringify([ui.chosen, job20, w, fee, m]);
   dismiss20();
   if (!valid) {
     render20('武器或材料已變更，請重新確認。');
@@ -382,8 +416,8 @@ function strike20() {
 el('armTab19').onclick = () => openVault19();
 el('quick19').onclick = () => openVault19();
 el('sort19').onclick = () => {
-  quality19 = !quality19;
-  el('sort19').textContent = quality19 ? '依品質排列 ⇅' : '依取得順序 ⇅';
+  ui.quality19 = !ui.quality19;
+  el('sort19').textContent = ui.quality19 ? '依品質排列 ⇅' : '依取得順序 ⇅';
   el('list19').scrollTop = 0;
   renderVault19();
 };
@@ -449,3 +483,5 @@ window.career18 = {
   settle: settle18,
   names: (i, tree) => scroll18(i).flatMap((row, k) => row.slice(0, tree[k]).map((x) => x[0])),
 };
+
+export { keys20, marksLabel20, openShop20 };
