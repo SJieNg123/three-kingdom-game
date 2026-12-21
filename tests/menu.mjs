@@ -108,6 +108,23 @@ export async function walk(page) {
   });
   Object.assign(save.heroes[3].stages[1], { medal: 3, time: 300 });
   Object.assign(save.heroes[3].stages[5], { medal: 2, time: 400 });
+  // A full armory: 32 weapons of every grade, two of them waiting for space.
+  const gear = Array.from({ length: 32 }, (_, k) => {
+    const id = k + 1,
+      tier = id % 5;
+    return {
+      id,
+      hero: 3,
+      tier,
+      bonus: 1 + (id % 5),
+      temper: id % 3,
+      mods: Array.from({ length: tier }, (_, m) => (id + m * 3) % 8),
+      power: tier === 4 ? 3 : null,
+      locked: id % 7 === 0,
+      fresh: id > 29,
+    };
+  });
+  Object.assign(save.heroes[3], { gear, serial: 40, equip: 2 });
   // A new horse from a battle, which the stable opens on and marks as seen.
   save.stable.serial = 4;
   save.stable.horses.push({ id: 4, seed: 123456789, xp: 600, lock: false, fresh: true });
@@ -128,5 +145,21 @@ export async function walk(page) {
   await click('#let21');
   await click('#yes21');
   await snap('new horse released');
+  await click('#back21');
+  await click('#return');
+  await click('#open18');
+  await click('#armTab19');
+  await snap('full armory');
+  await click('#sort19');
+  await click('#list19 button >> nth=4');
+  await snap('weapon picked');
+  await click('#lock19');
+  await click('#equip19');
+  await snap('weapon equipped');
+  await click('#list19 button >> nth=6');
+  await click('#scrap19');
+  await snap('scrap in the smithy');
+  await click('#back20');
+  await snap('back in the armory');
   return record;
 }

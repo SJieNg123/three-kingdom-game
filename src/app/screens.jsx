@@ -3,6 +3,8 @@
 // rest of the menu keeps its HTML from src/ui/menu.html.
 import { createRoot } from 'react-dom/client';
 import { createPortal, flushSync } from 'react-dom';
+import { redrawWith } from '../state/menu.js';
+import { Armory } from './Armory.jsx';
 import { Heroes } from './Heroes.jsx';
 import { Home } from './Home.jsx';
 import { Difficulty, Loading, Select } from './Missions.jsx';
@@ -18,6 +20,7 @@ function Screens() {
       {createPortal(<Settings />, section('settings'))}
       {createPortal(<Heroes />, section('heroes'))}
       {createPortal(<Stable />, section('stable21'))}
+      {createPortal(<Armory />, section('arm19'))}
       {createPortal(<Select />, section('select'))}
       {createPortal(<Difficulty />, section('difficulty'))}
       {createPortal(<Loading />, section('loading'))}
@@ -29,4 +32,5 @@ function Screens() {
 export function mountScreens() {
   const root = createRoot(document.createElement('div'));
   flushSync(() => root.render(<Screens />));
+  redrawWith(flushSync);
 }

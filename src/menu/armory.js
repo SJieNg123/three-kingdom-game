@@ -1,13 +1,11 @@
 import {
   badge18,
   book18,
-  collection201,
   effects19,
   el,
   held19,
   initial19,
   isRelic,
-  openShop20,
   owned201,
   render18,
   save18,
@@ -16,14 +14,14 @@ import {
   tab18,
   talent201,
   tiers19,
-  tint19,
   total20,
   weaponArt201,
   weaponLabel19,
 } from './index.js';
-import { ui } from '../state/menu.js';
+import { changed, ui } from '../state/menu.js';
 
-let item19 = 0;
+let item19 = 0,
+  note19 = '';
 function artwork19(i) {
   if (i >= 5)
     return (
@@ -84,10 +82,6 @@ function card19(w, i, title) {
     (w.tier >= 4 ? '<div class="unique19">' + talent201(w, i) + '</div>' : '')
   );
 }
-function inspect19(elm, w, title) {
-  elm.style.setProperty('--metal', tint19(w));
-  elm.innerHTML = card19(w, ui.chosen, title);
-}
 function openVault19(id) {
   show('school18');
   tab18(false);
@@ -105,117 +99,75 @@ function openVault19(id) {
 function canDeploy19() {
   if (book18.heroes[ui.chosen].gear.length <= 30) return true;
   openVault19();
-  el('info19').textContent = '武器庫已滿，請先分解多餘武器再出戰。';
+  renderVault19('武器庫已滿，請先分解多餘武器再出戰。');
   return false;
 }
+// Redraws the armory with an optional note. After the officer changes, it picks
+// that officer's first waiting, new or equipped weapon.
 function renderVault19(note = '') {
   if (el('arm19').hidden) return;
-  let h = book18.heroes[ui.chosen],
-    current = held19(h),
-    extra = Math.max(0, h.gear.length - 30);
+  let h = book18.heroes[ui.chosen];
   if (ui.lastOfficer19 !== ui.chosen) {
-    item19 = (h.gear[30] || h.gear.find((w) => w.fresh) || current).id;
+    item19 = (h.gear[30] || h.gear.find((w) => w.fresh) || held19(h)).id;
     ui.lastOfficer19 = ui.chosen;
   }
-  collection201(h);
-  let w = owned201(h).find((w) => w.id === item19) || initial19;
-  item19 = w.id;
-  let overflow = h.gear.indexOf(w) >= 30;
-  el('space19').textContent =
-    '收藏 ' + Math.min(h.gear.length, 30) + ' / 30' + (extra ? '　待整理 ' + extra : '');
-  el('info19').textContent =
-    note ||
-    (extra
-      ? '待整理的武器已保存。空出位置後會依序入庫。'
-      : h.gear.length
-        ? '裝備將於下次出戰生效。'
-        : '前往鐵匠鋪打造第一把武器。');
-  let list = el('list19'),
-    y = list.scrollTop;
-  list.replaceChildren();
-  let all = [...h.gear].sort((a, b) =>
-    ui.quality19 ? b.tier - a.tier || total20(b) - total20(a) || b.id - a.id : b.id - a.id,
-  );
-  for (let q of [initial19, ...(h.relic ? [h.relic] : []), ...all]) {
-    let b = document.createElement('button'),
-      waiting = h.gear.indexOf(q) >= 30;
-    b.style.setProperty('--metal', tint19(q));
-    b.setAttribute('aria-pressed', q.id === item19);
-    b.innerHTML =
-      '<i>' +
-      gradeLabel19(q) +
-      '</i><div><b>' +
-      weaponLabel19(q, ui.chosen) +
-      '</b><small>攻擊 +' +
-      total20(q) +
-      '%　' +
-      (q.id === h.equip
-        ? '裝備中'
-        : waiting
-          ? '待整理'
-          : isRelic(q)
-            ? '永久收藏'
-            : q.fresh
-              ? '新入手'
-              : q.id
-                ? '#' + q.id
-                : '常備') +
-      (q.locked && q.id && !isRelic(q) ? '　鎖定' : '') +
-      '</small></div>';
-    b.onclick = () => {
-      item19 = q.id;
-      if (q.fresh) {
-        q.fresh = false;
-        save18();
-      }
-      renderVault19();
-      list.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
-    };
-    list.append(b);
+  note19 = note;
+  changed();
+}
+// What the armory shows: the officer, the picked and the equipped weapon.
+function vault19() {
+  const h = book18.heroes[ui.chosen],
+    w = owned201(h).find((w) => w.id === item19) || initial19;
+  return {
+    h,
+    w,
+    current: held19(h),
+    extra: Math.max(0, h.gear.length - 30),
+    overflow: h.gear.indexOf(w) >= 30,
+    note: note19,
+  };
+}
+function pick19(q) {
+  item19 = q.id;
+  if (q.fresh) {
+    q.fresh = false;
+    save18();
   }
-  list.scrollTop = y;
-  inspect19(el('current19'), current, '現正裝備');
-  let same = w.id === h.equip,
-    diff = total20(w) - total20(current);
-  if (same) {
-    el('picked19').innerHTML =
-      '<div class="empty19"><b>試兵</b><p>選取左側武器，即可比較攻擊與詞條。</p><p>首勝單挑、三令全成、攻陷本陣各得一匣。每戰至多三匣。</p><p>鐵匠鋪可鍛造、強化及分解武器。</p></div>';
-  } else inspect19(el('picked19'), w, overflow ? '待整理' : '候選武器');
-  let delta = (a, b) => a.mods.filter((n) => !b.mods.includes(n)).map((n) => effects19[n][0]);
-  let plus = delta(w, current),
-    minus = delta(current, w);
-  if (w.tier >= 4 && current.tier !== w.tier) plus.push(isRelic(w) ? '秘武技' : '神兵技');
-  if (current.tier >= 4 && current.tier !== w.tier)
-    minus.push(isRelic(current) ? '秘武技' : '神兵技');
-  el('delta19').textContent = same
-    ? '已裝備　・　每名武將可收藏 30 件武器'
-    : '攻擊 ' +
-      (diff >= 0 ? '+' : '') +
-      diff +
-      '%　' +
-      (plus.length ? '新增 ' + plus.join('、') + '　' : '') +
-      (minus.length ? '失去 ' + minus.join('、') : '');
-  el('lock19').disabled = !w.id || isRelic(w);
-  el('lock19').textContent = isRelic(w) ? '永久' : !w.id ? '常備' : w.locked ? '解鎖' : '鎖定';
-  el('scrap19').disabled = !w.id || w.locked || same;
-  el('equip19').disabled = same || overflow;
-  el('equip19').textContent = same ? '已裝備' : overflow ? '待入庫' : '裝備';
-  el('lock19').onclick = () => {
-    if (!w.id || isRelic(w)) return;
-    w.locked = !w.locked;
-    save18();
-    renderVault19(w.locked ? '已鎖定，避免誤分解。' : '已解除鎖定。');
-  };
-  el('equip19').onclick = () => {
-    if (overflow) return;
-    h.equip = w.id;
-    if (w.id) w.fresh = false;
-    save18();
-    badge18();
-    renderVault19('已裝備「' + weaponLabel19(w, ui.chosen) + '」。');
-  };
-  el('scrap19').onclick = () => openShop20(2, w.id);
-  el('open20').onclick = () => openShop20(isRelic(w) ? 1 : extra ? 2 : w.id ? 1 : 0, w.id);
+  renderVault19();
+  el('list19').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+}
+function lock19() {
+  const { w } = vault19();
+  if (!w.id || isRelic(w)) return;
+  w.locked = !w.locked;
+  save18();
+  renderVault19(w.locked ? '已鎖定，避免誤分解。' : '已解除鎖定。');
+}
+function equip19() {
+  const { h, w, overflow } = vault19();
+  if (overflow) return;
+  h.equip = w.id;
+  if (w.id) w.fresh = false;
+  save18();
+  badge18();
+  renderVault19('已裝備「' + weaponLabel19(w, ui.chosen) + '」。');
+}
+function sort19() {
+  ui.quality19 = !ui.quality19;
+  el('list19').scrollTop = 0;
+  renderVault19();
 }
 
-export { artwork19, canDeploy19, card19, openVault19, renderVault19 };
+export {
+  artwork19,
+  canDeploy19,
+  card19,
+  equip19,
+  gradeLabel19,
+  lock19,
+  openVault19,
+  pick19,
+  renderVault19,
+  sort19,
+  vault19,
+};

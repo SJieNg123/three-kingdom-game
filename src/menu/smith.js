@@ -17,7 +17,6 @@ import {
   owned201,
   portraits,
   recipes20,
-  renderVault19,
   salvage20,
   save18,
   scroll18,
@@ -414,12 +413,6 @@ function strike20() {
   }
 }
 el('armTab19').onclick = () => openVault19();
-el('sort19').onclick = () => {
-  ui.quality19 = !ui.quality19;
-  el('sort19').textContent = ui.quality19 ? '依品質排列 ⇅' : '依取得順序 ⇅';
-  el('list19').scrollTop = 0;
-  renderVault19();
-};
 function showDrops19(items, i) {
   el('loot19').hidden = true;
   el('drops19').hidden = !items.length;
