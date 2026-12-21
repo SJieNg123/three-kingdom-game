@@ -2,7 +2,7 @@
 // rules only read and write the fighter object.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { fighter, resetTechnique, resetHurt } from '../../src/combat/fighter.js';
+import { fighter, createActor, resetTechnique, resetHurt } from '../../src/combat/fighter.js';
 import * as R from '../../src/combat/rules.js';
 
 const fresh = structuredClone(fighter);
@@ -241,4 +241,22 @@ test('clearing the parry drops the window, cooldown and counter', () => {
   R.clearParry();
   assert.equal(fighter.parryWindow + fighter.parryCool + fighter.counterWindow, 0);
   assert.ok(!R.useCounter());
+});
+
+test('rules apply to any actor with its own profile', () => {
+  const slow = createActor({ ...R.TIMING, roll: 0.8, rollEvade: 0.8, stagger: 0.5, guardSlots: 4 });
+  R.beginRoll(0, slow);
+  assert.equal(slow.roll, 0.8);
+  assert.equal(R.stateOf(slow), 'roll');
+  assert.equal(R.stateOf(), 'idle', 'the hero is untouched');
+  R.tickTechnique(0.5, slow);
+  assert.ok(slow.evade > 0, 'its own i-frames');
+  R.takeHit(false, slow);
+  assert.equal(slow.stun, 0.5);
+  R.raiseGuard(slow);
+  slow.blocking = true;
+  R.spendGuard(false, slow);
+  R.spendGuard(false, slow);
+  assert.ok(slow.guardBroken, 'four slots, two melee blocks');
+  assert.equal(fighter.guardLeft, 0);
 });
