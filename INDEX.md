@@ -44,7 +44,7 @@
 
 ### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態與畫面訂閱
 
-`ui` L3　·　`changed` L22　·　`subscribe` L26　·　`currentVersion` L30
+`ui` L3　·　`changed` L25　·　`subscribe` L35　·　`currentVersion` L39
 
 ## 戰場
 
@@ -288,7 +288,7 @@
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
-`scroll18` L35　·　`salvage20` L105　·　`battlePay20` L112　·　`verdict201` L221　·　`collection201` L294　·　`discover201` L332　·　`held19` L377　·　`checkGear19` L380　·　`forge19` L417　·　`prize19` L435
+`scroll18` L35　·　`salvage20` L105　·　`battlePay20` L112　·　`verdict201` L221　·　`case201` L295　·　`seek201` L309　·　`discover201` L320　·　`held19` L365　·　`checkGear19` L368　·　`forge19` L405　·　`prize19` L423
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
@@ -300,11 +300,11 @@
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
-`artwork19` L27　·　`gradeLabel19` L62　·　`card19` L65　·　`inspect19` L87　·　`openVault19` L91　·　`canDeploy19` L105　·　`renderVault19` L111
+`artwork19` L25　·　`gradeLabel19` L60　·　`card19` L63　·　`openVault19` L85　·　`canDeploy19` L99　·　`renderVault19` L107　·　`vault19` L118　·　`pick19` L130　·　`lock19` L139　·　`equip19` L146　·　`sort19` L155
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L65　·　`openShop20` L104　·　`closeShop20` L115　·　`switch20` L121　·　`render20` L134　·　`dismiss20` L263　·　`keys20` L347　·　`strike20` L374　·　`showDrops19` L423
+`preview20` L64　·　`openShop20` L103　·　`closeShop20` L114　·　`switch20` L120　·　`render20` L133　·　`dismiss20` L262　·　`keys20` L346　·　`strike20` L373　·　`showDrops19` L416
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
@@ -320,7 +320,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L14　·　`mountScreens` L29
+`Screens` L16　·　`mountScreens` L32
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -345,6 +345,10 @@
 ### [Stable.jsx](src/app/Stable.jsx)　軍馬廄
 
 `Coat` L28　·　`Roster` L37　·　`Abilities` L75　·　`Stable` L137
+
+### [Armory.jsx](src/app/Armory.jsx)　武器庫
+
+`Art` L26　·　`RelicCase` L30　·　`WeaponCard` L58　·　`Armory` L82
 
 ### [Missions.jsx](src/app/Missions.jsx)　選關、難度與載入畫面
 

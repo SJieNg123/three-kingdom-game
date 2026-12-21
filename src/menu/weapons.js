@@ -291,43 +291,31 @@ function verdict201(r) {
       (r.won ? '已達成' : '尚須贏得戰役'),
   };
 }
-function collection201(h) {
+// The relic display case: the clue before the relic is won, its stats after.
+function case201(h) {
   const s = secrets[ui.chosen],
-    w = h.relic,
-    box = el('case201');
-  box.dataset.owned = +!!w;
-  el('sigil201').innerHTML = weaponArt201(ui.chosen);
-  el('caption201').textContent = w ? weaponLabel19(w, ui.chosen) : '未解封';
-  el('inscription201').textContent = w
-    ? '秘武珍藏　・　' + s[3]
-    : '秘武線索　・　' + portraits[ui.chosen][0];
-  el('guide201').innerHTML = w
-    ? '<strong>攻擊 +' +
-      total20(w) +
-      '%　' +
-      marksLabel20(w) +
-      '</strong><p>' +
-      s[4] +
-      '</p><small>永久收藏　・　獨立兵器格</small>'
-    : '<strong>' +
-      clue201(ui.chosen) +
-      '</strong><p>' +
-      s[5] +
-      '<br>' +
-      s[6] +
-      '</p><small>同一場手動通關　・　F3 查看進度</small>';
-  let b = el('seek201');
-  b.textContent = w ? (h.equip === RELIC ? '前往強化' : '查看秘武') : '前往挑戰';
-  b.onclick = () => {
-    if (!w) {
-      choose(s[1]);
-      setRank(2);
-      chooseRank();
-      return;
-    }
-    if (h.equip === RELIC) openShop20(1, RELIC);
-    else openVault19(RELIC);
+    w = h.relic;
+  return {
+    w,
+    inscription: w ? '秘武珍藏　・　' + s[3] : '秘武線索　・　' + portraits[ui.chosen][0],
+    caption: w ? weaponLabel19(w, ui.chosen) : '未解封',
+    headline: w ? '攻擊 +' + total20(w) + '%　' + marksLabel20(w) : clue201(ui.chosen),
+    lines: w ? [s[4]] : [s[5], s[6]],
+    footnote: w ? '永久收藏　・　獨立兵器格' : '同一場手動通關　・　F3 查看進度',
+    action: w ? (h.equip === RELIC ? '前往強化' : '查看秘武') : '前往挑戰',
   };
+}
+// Takes the officer to the relic's trial, or to the relic itself once won.
+function seek201() {
+  const h = book18.heroes[ui.chosen];
+  if (!h.relic) {
+    choose(secrets[ui.chosen][1]);
+    setRank(2);
+    chooseRank();
+    return;
+  }
+  if (h.equip === RELIC) openShop20(1, RELIC);
+  else openVault19(RELIC);
 }
 function discover201(i) {
   const s = secrets[i],
@@ -446,10 +434,11 @@ function prize19(h, r) {
 }
 
 export {
+  case201,
+  seek201,
   archive18,
   battlePay20,
   checkGear19,
-  collection201,
   effects19,
   grades18,
   held19,

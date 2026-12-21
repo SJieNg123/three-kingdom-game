@@ -16,12 +16,21 @@ export const ui = {
 
 // React screens re-render when menu code calls changed() after it changes state
 // that a screen shows. Screens read the state directly and subscribe through
-// useMenu() in src/app/store.js.
+// useMenu() in src/app/store.js. Once the screens are mounted, changed() redraws
+// them before it returns, so code after it can use the updated page, for
+// example to move focus.
 const listeners = new Set();
-let version = 0;
+let version = 0,
+  flush = (draw) => draw();
 export function changed() {
   version++;
-  for (const listener of listeners) listener();
+  flush(() => {
+    for (const listener of listeners) listener();
+  });
+}
+// The screens pass React's flushSync here when they mount.
+export function redrawWith(sync) {
+  flush = sync;
 }
 export function subscribe(listener) {
   listeners.add(listener);
