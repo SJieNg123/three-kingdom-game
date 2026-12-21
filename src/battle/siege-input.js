@@ -24,11 +24,11 @@ function requestSiege(k) {
       msg('靠近城門後再攀登', 1.3);
       return;
     }
-    cancel16();
+    cancelTechnique();
     interruptRun();
     fighter.jumpBuffer = fighter.attack = fighter.jbuf = fighter.kbuf = 0;
     fighter.guardLeft = 0;
-    release16();
+    releaseTechnique();
     keys.clear();
     climb = { s, t: 0, u, d, approach: max(0.38, hypot(u - ladderX, d - 4.76 * city252) / 8.4) };
     p.dir = s.port.yaw;

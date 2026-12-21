@@ -81,42 +81,24 @@ function reset16() {
   $('book16').hidden = true;
   hero.rotation.set(0, p.dir, 0, 'YXZ');
 }
-function release16() {
-  fighter.charge = null;
-  fighter.rollQueued = fighter.parryWindow = 0;
-}
-function cancel16() {
-  release16();
-  fighter.move = null;
-  fighter.chaseWindow = fighter.roll = fighter.counterWindow = fighter.evade = 0;
-}
 function call16(t, d = 0.72) {
   art16.tag = t;
   art16.linger = d;
 }
 function guard16() {
   if (ult >= 0 || blown || fighter.roll || cutTime || bout?.intro || bout?.done) return;
-  fighter.charge = null;
   if (bout) {
+    fighter.charge = null;
     readyGuard12();
     return;
   }
-  fighter.attack = fighter.jbuf = 0;
-  fighter.move = null;
-  if (!fighter.parryCool) {
-    fighter.parryWindow = 0.22;
-    fighter.parryCool = 0.48;
-  }
+  openParry();
 }
 function parry16() {
-  let a = art16;
-  if (!fighter.parryWindow || fighter.roll || bout) return;
-  fighter.parryWindow = 0;
-  fighter.counterWindow = 2;
-  a.parries++;
+  if (bout || !takeParry()) return;
+  art16.parries++;
   parry17();
   energy = min(100, energy + 12);
-  fighter.invul = max(fighter.invul, 0.32);
   shake = 0.092;
   hitStop = 0.09;
   call16('完美格擋', 0.56);
@@ -138,35 +120,21 @@ function parry16() {
   gust(p, 2.9, TAU, 'song', 0.45);
 }
 function clock16(dt) {
-  for (let k of [
-    'rollCool',
-    'roll',
-    'evade',
-    'parryWindow',
-    'counterWindow',
-    'parryCool',
-    'chaseWindow',
-  ])
-    fighter[k] = max(0, fighter[k] - dt);
+  tickTechnique(dt);
   art16.linger = max(0, art16.linger - dt);
-  if (!fighter.attack) fighter.move = null;
   if (ult >= 0 || blown > 0 || roundEnd || cutTime) {
-    release16();
+    releaseTechnique();
     fighter.roll = fighter.evade = 0;
   }
-  if (fighter.charge && keys.has('KeyI') && !fighter.charge.released) {
-    let q = fighter.charge,
-      old = q.t;
-    q.t = min(0.8, q.t + dt);
-    if (q.t >= 0.8 && old < 0.8) {
-      note(422, 1280, 0.32, 0.25);
-      note(650, 1920, 0.32, 0.17, 0.05);
-      smallSparks(p, school16().color);
-    }
+  // The charge sounds once, on the step it becomes full.
+  if (fighter.charge && keys.has('KeyI') && !fighter.charge.released && growCharge(dt)) {
+    note(422, 1280, 0.32, 0.25);
+    note(650, 1920, 0.32, 0.17, 0.05);
+    smallSparks(p, school16().color);
   }
 }
 function press16(k) {
-  if (hurtState19()) {
+  if (isHurt()) {
     if (k !== 'KeyI' && !cutTime && !roundEnd && !bout?.done && !bout?.intro && ult < 0 && !climb)
       recover19();
     return;
@@ -174,12 +142,7 @@ function press16(k) {
   if (roundEnd || cutTime || blown > 0 || ult >= 0 || bout?.done || bout?.intro || climb) return;
   if (k === 'KeyI') {
     if (!fighter.roll && !fighter.charge) {
-      fighter.charge = {
-        t: 0,
-        released: false,
-        air: fighter.jumpY > 0 || fighter.jumpBuffer > 0,
-        chain: fighter.step > 0 ? fighter.streak : 0,
-      };
+      startCharge();
       interruptRun();
     }
   } else {
@@ -195,22 +158,9 @@ function press16(k) {
 function tumble16(x, z) {
   fighter.rollQueued = 0;
   if (mounted || fighter.jumpY > 0 || fighter.rollCool) return;
-  fighter.rollDir = hypot(x, z) > 0.01 ? atan2(-x, -z) : p.dir;
+  const dir = hypot(x, z) > 0.01 ? atan2(-x, -z) : p.dir;
   interruptRun();
-  fighter.charge = fighter.move = null;
-  fighter.recovered = false;
-  fighter.roll = 0.47;
-  fighter.evade = 0.3;
-  fighter.rollCool = 1.32;
-  fighter.parryWindow = fighter.chaseWindow = 0;
-  fighter.attack =
-    fighter.step =
-    fighter.jumpBuffer =
-    fighter.jbuf =
-    fighter.kbuf =
-    fighter.streak =
-      0;
-  fighter.guardPose = 0;
+  beginRoll(dir);
   call16('翻滾閃避', 0.42);
   note(430, 65, 0.34, 0.28, 0, 1.6);
 }
@@ -395,7 +345,7 @@ function start16(strike, x, z) {
   if (q && q.air && !fighter.jumpY && !fighter.jumpBuffer) q.air = false;
   if (q && (q.released || q.air) && !(fighter.jbuf > 0 && !fighter.streak && !q.air)) {
     let idx = q.air ? 6 : min(q.chain, 3);
-    launch16(technique16(idx, q.t >= 0.799 && !q.air));
+    launch16(technique16(idx, q.t >= TIMING.chargeFull - 0.001 && !q.air));
     return;
   }
   if (
@@ -437,7 +387,7 @@ function start16(strike, x, z) {
   interruptRun();
   fighter.parryWindow = 0;
   fighter.streak = fighter.step > 0 ? (fighter.streak % cap16()) + 1 : 1;
-  fighter.step = 0.96;
+  fighter.step = TIMING.chainWindow;
   if (q) q.chain = fighter.streak;
   a.peak = max(a.peak, fighter.streak);
   if (fighter.streak === 6 || fighter.streak === 8) {
@@ -745,8 +695,8 @@ function hud16() {
                 : t === 8
                   ? '連斬全開'
                   : (t === 4 ? 20 : 50) + ' 連擊解鎖' + (t === 4 ? '六' : '八') + '段';
-  $('next16').textContent = hurtState19()
-    ? timing19()
+  $('next16').textContent = isHurt()
+    ? canUkemi()
       ? 'Y　立即受身'
       : fighter.fall
         ? '即將落地　準備受身'
@@ -780,7 +730,7 @@ function manual16(open) {
   )
     return;
   a.open = open;
-  release16();
+  releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();

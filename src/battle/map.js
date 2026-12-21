@@ -184,7 +184,7 @@ function toggleChart() {
   $('dispatch').hidden = !mapOpen;
   selected = -1;
   if (mapOpen) {
-    release16();
+    releaseTechnique();
     keys.clear();
     fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
     showOrders();

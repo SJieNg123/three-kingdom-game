@@ -13,7 +13,7 @@ function mode(auto) {
   $('auto').classList.toggle('active', auto);
   if (phase === 'ready') phase = 'play';
   autoClock = 0;
-  release16();
+  releaseTechnique();
   keys.clear();
 }
 function menu(title, info, end) {
@@ -26,7 +26,7 @@ function menu(title, info, end) {
   $('detail').textContent = info;
   $('resume').style.display = end ? 'none' : '';
   $('reset').classList.toggle('active', end);
-  release16();
+  releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
 }
@@ -173,7 +173,7 @@ function restart(auto = false) {
   startField();
   $('overlay').hidden = true;
   resetUI();
-  release16();
+  releaseTechnique();
   keys.clear();
   phase = 'play';
   mode(auto);
@@ -330,7 +330,7 @@ addEventListener('keydown', (e) => {
   unlock();
   if (k === 'KeyT') {
     mode(!automatic);
-    release16();
+    releaseTechnique();
     keys.clear();
     return;
   }
@@ -368,7 +368,7 @@ addEventListener('keydown', (e) => {
   }
   if (k === 'KeyZ') {
     e.preventDefault();
-    if (!bout && !hurtState19() && !fighter.roll) toggleRide();
+    if (!bout && canAct()) toggleRide();
     return;
   }
   if (k === 'KeyU' || k === 'KeyO') {
@@ -394,24 +394,16 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   if (phase === 'ready' || automatic) mode(false);
   if (k === 'KeyN' && !keys.has('KeyN')) {
-    fighter.guardLeft = 6;
-    fighter.guardBroken = false;
+    raiseGuard();
     guard16();
   }
   if (k === 'ShiftLeft' || k === 'ShiftRight') fighter.runLocked = fighter.attack > 0 || ult >= 0;
   keys.add(k);
-  if (
-    k === 'Space' &&
-    !hurtState19() &&
-    fighter.jumpY === 0 &&
-    !cutTime &&
-    !fighter.roll &&
-    !fighter.charge
-  )
-    fighter.jumpBuffer = 0.14;
-  if (k === 'KeyJ') fighter.jbuf = 0.29;
+  if (k === 'Space' && canAct() && fighter.jumpY === 0 && !cutTime && !fighter.charge)
+    fighter.jumpBuffer = TIMING.jumpBuffer;
+  if (k === 'KeyJ') fighter.jbuf = TIMING.lightBuffer;
   if (k === 'KeyK') {
-    fighter.kbuf = 0.26;
+    fighter.kbuf = TIMING.musouBuffer;
     if (demon && !(spirit17.recast && spirit17.awake)) {
       fighter.kbuf = 0;
       msg('魔化中');
@@ -433,7 +425,7 @@ addEventListener('keyup', (e) => {
   }
 });
 addEventListener('blur', () => {
-  release16();
+  releaseTechnique();
   keys.clear();
   if (phase === 'play' && !automatic) pause();
 });
@@ -461,7 +453,7 @@ function leave(to) {
   $('loot19').hidden = true;
   mapOpen = false;
   phase = 'lobby';
-  release16();
+  releaseTechnique();
   keys.clear();
   automatic = false;
   $('overlay').hidden = true;

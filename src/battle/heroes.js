@@ -654,7 +654,7 @@ function dress22() {
   if (guest === 6) hero.scale.set(1.18, 1.055, 1.09);
 }
 function motion22() {
-  if (guest < 5 || climb || fighter.roll || hurtState19()) return;
+  if (guest < 5 || climb || !canAct()) return;
   const t = fighter.attack ? clamp(1 - fighter.attack / fighter.swing) : 0,
     b = ult >= 0 ? sin(PI * clamp(ult / 1.63)) : 0;
   const f = sin(t * PI),

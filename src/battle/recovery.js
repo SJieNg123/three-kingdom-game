@@ -16,44 +16,26 @@ function facing19(o) {
     dz = p.z - o.z;
   return automatic || dx * sin(p.dir) + dz * cos(p.dir) >= hypot(dx, dz) * cos(2.325);
 }
-function hurtState19() {
-  return fighter.stun > 0 || fighter.fall || fighter.down > 0;
-}
-function timing19() {
-  return fighter.fall
-    ? fighter.jumpV < 0 && fighter.jumpY < 1.45
-    : fighter.down > 0
-      ? fighter.down > 0.49
-      : fighter.stun > 0.13;
-}
 function stagger19(air = false) {
-  if (!hp || roundEnd || bout?.done || (!air && (mounted || hurtState19() || fighter.roll))) return;
+  if (!hp || roundEnd || bout?.done || (!air && (mounted || isHurt() || fighter.roll))) return;
   if (air) {
     mounted = charging = false;
     ride = runClock = 0;
-    fighter.fall = true;
-    fighter.down = 0;
   }
-  fighter.stun = air ? 0 : 0.36;
-  cancel16();
-  fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = 0;
-  fighter.blocking = fighter.running = false;
+  takeHit(air);
 }
 function recover19() {
-  if (!timing19() || mounted || fighter.roll) return;
+  if (!canUkemi() || mounted || fighter.roll) return;
   let dir = aim19() ?? p.dir;
-  fighter.fall = false;
-  fighter.down = fighter.stun = blown = 0;
-  fighter.rollCool = fighter.jumpV = fighter.jumpY = 0;
-  tumble16(-sin(dir), -cos(dir));
-  fighter.roll = 0.32;
-  fighter.evade = 0.12;
-  fighter.recovered = true;
+  blown = 0;
+  interruptRun();
+  beginUkemi(atan2(sin(dir), cos(dir)));
+  note(430, 65, 0.34, 0.28, 0, 1.6);
   call16('受身成功', 0.68);
   smallSparks(p, '#9beaff');
 }
 function pose19() {
-  if (!hurtState19()) return;
+  if (!isHurt()) return;
   let f = fighter.fall ? clamp((10 - fighter.jumpV) / 12) : smooth(fighter.down / 0.35),
     s = sin((fighter.stun * PI) / 0.36);
   hero.rotation.x = -1.47 * f;

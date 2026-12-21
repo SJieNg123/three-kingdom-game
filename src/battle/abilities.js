@@ -286,23 +286,11 @@ function interruptRun() {
   fighter.blocking = false;
 }
 function blockHit(ranged) {
-  if (!fighter.blocking) return false;
-  let cost = ranged ? 1 : 2;
-  if (fighter.guardLeft < cost) {
-    fighter.guardBroken = true;
-    fighter.blocking = false;
-    fighter.guardLeft = 0;
-    return false;
-  }
+  if (guardHit(ranged) !== 'blocked') return false;
   if (bout) parry12();
   else parry16();
-  fighter.guardLeft -= cost;
-  fighter.guardGlow = 0.19;
+  spendGuard(ranged);
   clash(p, 1.48 + fighter.jumpY + ride);
-  if (!fighter.guardLeft) {
-    fighter.blocking = false;
-    fighter.guardBroken = true;
-  }
   return true;
 }
 function stance(dt) {
@@ -314,17 +302,7 @@ function stance(dt) {
     fighter.guardLeft = 0;
   }
   if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) fighter.runLocked = false;
-  fighter.blocking =
-    !hurtState19() &&
-    !fighter.roll &&
-    !fighter.charge &&
-    !!guarding &&
-    !fighter.guardBroken &&
-    fighter.guardLeft > 0 &&
-    fighter.attack <= 0 &&
-    ult < 0 &&
-    !cutTime &&
-    !roundEnd;
+  fighter.blocking = canGuard() && !!guarding && ult < 0 && !cutTime && !roundEnd;
   fighter.guardPose = lerp(fighter.guardPose, +fighter.blocking, 1 - Math.exp(-22 * dt));
 }
 function actionHUD() {

@@ -18,11 +18,15 @@
 
 `fighter` L4　·　`resetTechnique` L49　·　`resetHurt` L66
 
+### [rules.js](src/combat/rules.js)　戰鬥狀態與轉換規則
+
+`TIMING` L9　·　`STATES` L36　·　`stateOf` L47　·　`isHurt` L60　·　`canAct` L65　·　`canUkemi` L70　·　`canGuard` L78　·　`tickTechnique` L90　·　`tickHurt` L105　·　`releaseTechnique` L111　·　`cancelTechnique` L117　·　`raiseGuard` L125　·　`openParry` L129　·　`takeParry` L140　·　`guardHit` L151　·　`spendGuard` L162　·　`startCharge` L172　·　`growCharge` L181　·　`beginRoll` L189　·　`takeHit` L208　·　`beginUkemi` L221
+
 ## 戰場
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`fit` L28　·　`canvas` L32　·　`ink` L38　·　`tex` L99　·　`mesh` L105　·　`group` L112　·　`wrapHorizon` L135　·　`armor` L147　·　`rgb` L170　·　`tone` L174　·　`plane` L271
+`fit` L50　·　`canvas` L54　·　`ink` L60　·　`tex` L121　·　`mesh` L127　·　`group` L134　·　`wrapHorizon` L157　·　`armor` L169　·　`rgb` L192　·　`tone` L196　·　`plane` L293
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -118,7 +122,7 @@
 
 ### [abilities.js](src/battle/abilities.js)　扇擊、琴音、格擋與受傷
 
-`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L202　·　`captainDefense` L280　·　`interruptRun` L283　·　`blockHit` L288　·　`stance` L308　·　`actionHUD` L330　·　`resetArts` L346　·　`hurtHero` L363
+`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L202　·　`captainDefense` L280　·　`interruptRun` L283　·　`blockHit` L288　·　`stance` L296　·　`actionHUD` L308　·　`resetArts` L324　·　`hurtHero` L341
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
@@ -218,7 +222,7 @@
 
 ### [combos.js](src/battle/combos.js)　連招、蓄力攻擊與翻滾
 
-`reset16` L68　·　`release16` L84　·　`cancel16` L88　·　`call16` L93　·　`guard16` L97　·　`parry16` L111　·　`clock16` L140　·　`press16` L168　·　`tumble16` L195　·　`airTarget16` L217　·　`technique16` L238　·　`launch16` L360　·　`start16` L392　·　`motion16` L471　·　`within16` L515　·　`onContact16` L525　·　`impact16` L570　·　`pose16` L600　·　`light16` L690　·　`hud16` L712　·　`manual16` L768
+`reset16` L68　·　`call16` L84　·　`guard16` L88　·　`parry16` L97　·　`clock16` L122　·　`press16` L136　·　`tumble16` L158　·　`airTarget16` L167　·　`technique16` L188　·　`launch16` L310　·　`start16` L342　·　`motion16` L421　·　`within16` L465　·　`onContact16` L475　·　`impact16` L520　·　`pose16` L550　·　`light16` L640　·　`hud16` L662　·　`manual16` L718
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 
@@ -226,7 +230,7 @@
 
 ### [loop.js](src/battle/loop.js)　戰鬥主迴圈、模擬與畫質
 
-`fight` L1　·　`hud` L332　·　`graphics` L362　·　`simulate` L386　·　`frame` L424
+`fight` L1　·　`hud` L324　·　`graphics` L354　·　`simulate` L378　·　`frame` L416
 
 ### [hud.js](src/battle/hud.js)　目標血條、據點進度與士氣提示
 
@@ -238,7 +242,7 @@
 
 ### [recovery.js](src/battle/recovery.js)　攻擊轉向、受身與敵將閃避
 
-`aim19` L2　·　`facing19` L14　·　`hurtState19` L19　·　`timing19` L22　·　`stagger19` L29　·　`recover19` L42　·　`pose19` L55　·　`officerEvade19` L69
+`aim19` L2　·　`facing19` L14　·　`stagger19` L19　·　`recover19` L27　·　`pose19` L37　·　`officerEvade19` L51
 
 ### [progression.js](src/battle/progression.js)　武將成長、技能與獎勵
 
@@ -246,7 +250,7 @@
 
 ### [lifecycle.js](src/battle/lifecycle.js)　暫停、重開、鍵盤事件與戰役入口
 
-`mode` L1　·　`menu` L19　·　`finish` L33　·　`pause` L97　·　`restart` L120　·　`toggleAudio` L182　·　`leave` L459
+`mode` L1　·　`menu` L19　·　`finish` L33　·　`pause` L97　·　`restart` L120　·　`toggleAudio` L182　·　`leave` L451
 
 ## 選單與持久化資料
 

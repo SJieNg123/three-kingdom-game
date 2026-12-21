@@ -18,7 +18,8 @@
     "共用模組": {
       "src/core/math.js": "數學工具",
       "src/core/random.js": "可重現的亂數產生器",
-      "src/combat/fighter.js": "玩家武將的戰鬥狀態"
+      "src/combat/fighter.js": "玩家武將的戰鬥狀態",
+      "src/combat/rules.js": "戰鬥狀態與轉換規則"
     },
     "建置與測試": {
       "_data/order.json": "程式組裝順序",
@@ -29,6 +30,7 @@
       "scripts/reader.mjs": "原始碼閱讀器建置",
       ".github/workflows/pages.yml": "自動測試與網站發布",
       "tests/run.mjs": "測試執行器",
+      "tests/unit/rules.test.mjs": "戰鬥規則單元測試",
       "tests/combat.js": "戰鬥核心測試",
       "tests/terrain.js": "原野與城門測試",
       "tests/siege.js": "攻城測試",

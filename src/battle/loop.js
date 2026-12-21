@@ -168,7 +168,7 @@ function fight(dt) {
       [x, z, strike, bomb] = driveAuto14();
     }
   }
-  if (roundEnd || cutTime || blown > 0 || hurtState19()) {
+  if (roundEnd || cutTime || blown > 0 || isHurt()) {
     x = z = 0;
     strike = bomb = false;
     if (roundEnd && !cutTime) {
@@ -181,7 +181,7 @@ function fight(dt) {
   }
   if (bomb && ult < 0 && canCast17() && !fighter.roll) {
     cast17();
-    cancel16();
+    cancelTechnique();
     interruptRun();
     songIndex = 0;
     ult = 0;
@@ -237,15 +237,7 @@ function fight(dt) {
     }
   }
   if (fighter.rollQueued) tumble16(x, z);
-  if (
-    !roundEnd &&
-    !cutTime &&
-    !blown &&
-    !hurtState19() &&
-    !fighter.roll &&
-    ult < 0 &&
-    fighter.attack <= 0
-  )
+  if (!roundEnd && !cutTime && !blown && canAct() && ult < 0 && fighter.attack <= 0)
     start16(strike, x, z);
   [x, z] = motion16(dt, x, z);
   let d = hypot(x, z);

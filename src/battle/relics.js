@@ -327,8 +327,7 @@ function detonate19(q) {
 }
 function clock19(dt) {
   let a = war19;
-  fighter.stun = max(0, fighter.stun - dt);
-  fighter.down = max(0, fighter.down - dt);
+  tickHurt(dt);
   a.thunder = max(0, a.thunder - dt);
   if (a.echo && (a.echo.delay -= dt) <= 0) {
     let q = a.echo;
