@@ -125,7 +125,7 @@ function fight(dt) {
           z = d > 3.24 ? dz : 0;
         }
         strike = strike || d < 4.94;
-        bomb = energy >= 100 && d < 12 && autoClock > 2.1 && general.rollTime <= 0;
+        bomb = energy >= 100 && d < 12 && autoClock > 2.1 && general.body.roll <= 0;
       }
     }
     if (automatic && (scholar || guest >= 5) && !gate && ult < 0) {

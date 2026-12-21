@@ -49,20 +49,22 @@ function pose19() {
   }
 }
 function officerEvade19(g, dt) {
-  if (g.rollTime > 0) {
-    g.rollTime = max(0, g.rollTime - dt);
-    let r = smooth(1 - g.rollTime / 0.55);
+  const b = g.body,
+    rolling = b.roll > 0;
+  tickTechnique(dt, b);
+  if (rolling) {
+    let r = smooth(1 - b.roll / b.profile.roll);
     g.x = lerp(g.startX, g.endX, r);
     g.z = lerp(g.startZ, g.endZ, r);
     if (bout) border12(g);
-    if (!g.rollTime) {
+    if (!b.roll) {
       g.wait = max(0.4, g.wait);
       g.guardWait = max(0.54, g.guardWait);
       g.flinch = 0;
     }
     return true;
   }
-  if (g.rollCD > 0 || g.guard || g.cast >= 0 || g.attack > 0 || g.charge || bout?.intro)
+  if (b.rollCool > 0 || g.guard || g.cast >= 0 || g.attack > 0 || g.charge || bout?.intro)
     return false;
   let hitWindow = g.knockTime > 0 ? g.knockAge >= 0.98 && g.knockAge < 1.35 : g.flinch > 0.65;
   let threatened =

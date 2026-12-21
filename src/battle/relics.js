@@ -294,7 +294,7 @@ function detonate19(q) {
   gust(q, r, span, thunder ? 'dark' : 'fire', thunder ? 0.65 : 0.06);
   note(thunder ? 851 : 149, 38, 0.56, 0.53, 0, 0.93);
   function affect(e) {
-    if (!e || e.health <= 0 || e.escaped || e.rollTime > 0) return;
+    if (!e || e.health <= 0 || e.escaped || e.body?.roll > 0) return;
     let d = dirDistance(q, e),
       boss = e === general;
     if (

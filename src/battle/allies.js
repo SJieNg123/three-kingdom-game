@@ -112,7 +112,7 @@ function hurtFriend(s, value, e = null) {
 function allyStrike(s, e, arrow = false) {
   if (!e || e.health <= 0 || (!arrow && dirDistance(s, e) > 3.55) || (e === general && cutTime > 0))
     return;
-  if (e === general && e.rollTime > 0) return;
+  if (e === general && e.body.roll > 0) return;
   let block = e.guard > 0 && s.kind !== SPEAR && (e.kind !== IRON23 || front23(e, s));
   let hit =
     bonus13(s.army, s.kind) *

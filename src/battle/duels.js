@@ -286,7 +286,6 @@ function challenge12(auto = false) {
     charge: 0,
     attack: 0,
     cast: -1,
-    rollTime: 0,
     knockTime: 0,
     airTime: 0,
     blockPose: 0,
@@ -294,6 +293,7 @@ function challenge12(auto = false) {
     notice: 0,
     contact: false,
   });
+  g.body.roll = g.body.evade = 0;
   Object.assign(p, { x: b.x - 2.91, z: b.z + 2.08, dir: b.axis });
   resetCamera();
   follow.yaw = follow.view = 0;
@@ -469,7 +469,7 @@ function face12(dt) {
   let b = bout,
     g = b.g;
   let d = dirDistance(p, g);
-  if (d < 1.55 && g.rollTime <= 0 && !g.knockTime) {
+  if (d < 1.55 && g.body.roll <= 0 && !g.knockTime) {
     let a = d > 0.01 ? atan2(p.x - g.x, p.z - g.z) : b.axis;
     let dx = sin(a) * (1.55 - d) * 0.52,
       dz = cos(a) * (1.55 - d) * 0.52;
@@ -498,7 +498,7 @@ function steer12(x, z) {
       u,
       w,
       d < (guest === 7 ? 14 : scholar ? 9 : 4.88),
-      d < 11 && canCast17() && g.rollTime <= 0,
+      d < 11 && canCast17() && g.body.roll <= 0,
     ];
   }
   return [
@@ -556,7 +556,7 @@ function duelHint12(b) {
     missiles.some((m) => m.active)
   )
     return '來襲！　按 N 格擋';
-  if (g.rollTime > 0) return '對手閃避中';
+  if (g.body.roll > 0) return '對手閃避中';
   return '命中前按 N 完美格擋，再按 J 反擊';
 }
 function hud12() {

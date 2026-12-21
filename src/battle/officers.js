@@ -203,11 +203,11 @@ function initChampion(g, id) {
     hit: false,
     pulses: 0,
     dark: 0,
-    slots: 6,
     exposed: 0,
     guardWait: 2.3,
     wait: 0.91,
   });
+  g.body = officerBody(g.kind, id);
   return g;
 }
 function championPose(g) {
@@ -228,8 +228,8 @@ function championPose(g) {
   r.hero.visible = (!dead && !gate) || cutTime > 0;
   r.hero.position.set(g.x, 0.27 * falling + h, g.z);
   r.hero.rotation.set(1.54 * falling, g.dir, 0, 'YXZ');
-  if (g.rollTime > 0 && !dead) {
-    let u = 1 - g.rollTime / 0.55,
+  if (g.body.roll > 0 && !dead) {
+    let u = 1 - g.body.roll / g.body.profile.roll,
       spin = g.rollSide * TAU * smooth(u);
     r.hero.rotation.z = spin;
     r.hero.position.y += 0.92 * (1 - cos(spin)) - 0.19 * sin(PI * u);
@@ -358,8 +358,7 @@ function rivalAI(g, dt, d, u, w) {
     sfx('swish');
     return;
   } else if (g.guardWait <= 0 && d < 7.1 && g.wait > 0.3) {
-    g.guard = 0.94;
-    g.slots = 6;
+    raiseOfficerGuard(g, 0.94);
     g.guardWait = 4;
   }
   let radial = clamp((d - (ranged ? 7.6 : 2.62)) * 1.32, -0.76, 1);
@@ -390,7 +389,7 @@ function poseOfficer() {
     { root, pivot, torso, tail, cloak, limbs, weapons } = model;
   let dead = g.health <= 0,
     fall = dead ? smooth((3 - cutTime) / 2.45) : 0;
-  let roll = g.rollTime > 0 ? 1 - g.rollTime / 0.55 : 0,
+  let roll = g.body.roll > 0 ? 1 - g.body.roll / g.body.profile.roll : 0,
     tuck = sin(PI * roll),
     step = sin(g.walk) * g.gait;
   let block = g.blockPose,
@@ -501,11 +500,19 @@ function makeOfficer(rank, female = rand() < 0.5, kind = pick([SPEAR, SWORD, BOW
     guard: 0,
     guardWait: 0.67,
     blockPose: 0,
-    rollTime: 0,
-    rollCD: 0,
     rollSide: 1,
     notice: 4.5,
+    body: officerBody(kind, null),
   };
+}
+// Roll and guard state, run by the shared combat rules.
+function officerBody(kind, champion) {
+  return createActor(officerProfile({ archer: kind === BOW || champion === 2, difficulty }));
+}
+// The AI raises the guard for t seconds with a fresh set of slots.
+function raiseOfficerGuard(g, t) {
+  g.guard = t;
+  raiseGuard(g.body);
 }
 function enterOfficer() {
   general = makeOfficer(difficulty);
@@ -567,7 +574,7 @@ function officerAI(dt) {
     g.guard = max(0, g.guard - dt);
     if (!g.guard) g.guardWait = rand(2.4, 4.45);
   } else if (!g.charge) {
-    if (!bow && g.guardWait <= 0 && d < 6.3) g.guard = rand(0.73, 1.13);
+    if (!bow && g.guardWait <= 0 && d < 6.3) raiseOfficerGuard(g, rand(0.73, 1.13));
     else if (g.wait <= 0 && d <= reach) g.charge = 0.001;
   }
   if (g.charge) {
@@ -627,8 +634,6 @@ function officerAI(dt) {
     }
 }
 function dodge(g) {
-  g.rollCD = g.kind === BOW || g.champion === 2 ? 5 : 5.8 - 0.55 * difficulty;
-  g.rollTime = 0.55;
   g.charge = 0;
   g.wait = 0.44;
   g.guard = 0;
@@ -647,6 +652,7 @@ function dodge(g) {
       best = score;
     }
   }
+  beginRoll(atan2(g.endX - g.x, g.endZ - g.z), g.body);
   for (let i = 0; i < 7; i++)
     emit(2, g.x, 0.14, g.z, rand(-1.2, 1.2), 0.36, rand(-1, 1), 0.45, 1.5, '#e6c8a7');
   note(1303, 175, 0.33, 0.31, 0, 1.4);
@@ -659,28 +665,40 @@ function officerHit(big, radius, m = null) {
     roundEnd ||
     broken ||
     hypot(p.x - g.x, p.z - g.z) > radius ||
-    g.rollTime > 0
+    g.body.evade > 0
   )
     return 0;
-  if (g.champion == null && !g.knockTime && g.kind === BOW && g.rollCD <= 0) {
+  if (g.champion == null && !g.knockTime && g.kind === BOW && g.body.rollCool <= 0) {
     dodge(g);
     return 0;
   }
-  let block = g.guard > 0;
+  let block = (g.body.blocking = g.guard > 0);
   if (block) clash(g, 1.64);
   hitUI(g);
+  // Light-handed heroes take one guard slot per blow, the others two.
+  const light = scholar || guest === 7;
+  // A champion's guard stops a blow outright while it has the slots for it.
   if (g.champion != null && block && !big && !m?.pierce && !powered17()) {
-    let cost = scholar || guest === 7 ? 1 : 2,
-      stopped = g.slots >= cost;
-    g.slots -= cost;
-    if (g.slots <= 0) {
+    const r = guardHit(light, g.body);
+    if (r === 'blocked') spendGuard(light, g.body);
+    if (g.body.guardBroken) {
       g.guard = 0;
       g.guardWait = 4.1;
     }
-    if (stopped) return 1;
+    if (r === 'blocked') return 1;
     block = false;
   }
   let reduced = block && !big && !finale && !powered17();
+  // Any other officer's guard softens a blow and gives way once its slots run out.
+  if (g.champion == null && reduced) {
+    const r = guardHit(light, g.body);
+    if (r === 'blocked') spendGuard(light, g.body);
+    if (g.body.guardBroken) {
+      g.guard = 0;
+      g.guardWait = 2.75;
+    }
+    if (r === 'broken') reduced = false;
+  }
   g.health = max(
     0,
     g.health -

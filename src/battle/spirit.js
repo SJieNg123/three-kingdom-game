@@ -286,7 +286,8 @@ function impact17(e, m, big, blocked, boss) {
     }
     if (boss) {
       e.guard = 0;
-      e.slots = 0;
+      e.body.guardLeft = 0;
+      e.body.guardBroken = true;
       e.guardWait = 3.5;
     }
     smallSparks(e, '#ffffc9');

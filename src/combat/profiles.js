@@ -31,3 +31,23 @@ export const PLAYER = Object.freeze({
   ukemiDown: 0.49, // ukemi works while more than this knockdown is left
   ukemiHeight: 1.45, // a launched hero can ukemi once falling below this height
 });
+
+// Enemy officers. Their AI decides when to roll, guard or recover; these numbers
+// decide what that does. Officers do not use the input buffers, the light chain
+// or the parry, so those values are the player's and go unused.
+export const OFFICER = Object.freeze({
+  ...PLAYER,
+  roll: 0.55, // a side-step of about three steps
+  rollEvade: 0.55, // untouchable for the whole roll
+  rollCool: 5.8, // before difficulty; see officerProfile
+  guardSlots: 6, // three blocked blows, or six from light-handed heroes
+});
+
+// An officer's profile for this battle. Archers dodge more often; on harder
+// difficulties the others do too.
+export function officerProfile({ archer, difficulty }) {
+  return Object.freeze({
+    ...OFFICER,
+    rollCool: archer ? 5 : OFFICER.rollCool - 0.55 * difficulty,
+  });
+}

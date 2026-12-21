@@ -19,7 +19,8 @@ import {
   dirDistance,
 } from '../core/math.js';
 import { rng, rand, pick, reseed } from '../core/random.js';
-import { fighter, resetTechnique, resetHurt } from '../combat/fighter.js';
+import { fighter, createActor, resetTechnique, resetHurt } from '../combat/fighter.js';
+import { officerProfile } from '../combat/profiles.js';
 import {
   TIMING,
   stateOf,

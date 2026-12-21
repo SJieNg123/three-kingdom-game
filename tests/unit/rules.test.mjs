@@ -260,3 +260,19 @@ test('rules apply to any actor with its own profile', () => {
   assert.ok(slow.guardBroken, 'four slots, two melee blocks');
   assert.equal(fighter.guardLeft, 0);
 });
+
+test('officer profiles: archers dodge every 5 s, others sooner on harder settings', async () => {
+  const { officerProfile, OFFICER } = await import('../../src/combat/profiles.js');
+  assert.equal(officerProfile({ archer: true, difficulty: 2 }).rollCool, 5);
+  assert.equal(officerProfile({ archer: false, difficulty: 0 }).rollCool, OFFICER.rollCool);
+  assert.ok(
+    officerProfile({ archer: false, difficulty: 2 }).rollCool <
+      officerProfile({ archer: false, difficulty: 1 }).rollCool,
+  );
+  const g = createActor(officerProfile({ archer: false, difficulty: 1 }));
+  R.beginRoll(0, g);
+  assert.equal(g.roll, 0.55);
+  assert.equal(g.evade, 0.55, 'untouchable for the whole roll');
+  R.raiseGuard(g);
+  assert.equal(g.guardLeft, 6);
+});

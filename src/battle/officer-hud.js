@@ -27,7 +27,7 @@ function officerHUD() {
           ? '防禦 −25%'
           : g.notice > 0
             ? g.name + '武將出現，盡速擊敗'
-            : g.rollTime
+            : g.body.roll
               ? '翻滾受身'
               : g.guard
                 ? '舉兵格擋'
@@ -82,8 +82,6 @@ function officerPan() {
 function officerTimers(dt) {
   for (let c of flashes) c.life = max(0, c.life - dt);
   if (general) {
-    general.rollCD = max(0, general.rollCD - dt);
-    if (general.rollCD < 1e-7) general.rollCD = 0;
     general.notice = max(0, general.notice - dt);
   }
   morale = max(0, morale - dt);
