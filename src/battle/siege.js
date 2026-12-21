@@ -139,7 +139,7 @@ function unseal(c, how) {
     }
     for (let e of enemies) if (e.health > 0) e.wait = max(e.wait, 1.36);
     entryTime = 2.5;
-    invul = max(invul, 1.75);
+    fighter.invul = max(fighter.invul, 1.75);
     msg(
       s.defend
         ? '城門失守　迎擊敵軍'
@@ -221,10 +221,10 @@ function siegeAttack(r, damage, radial = false, large = false) {
   function reaches(l, d, y = 0) {
     let t = outward(g, l, d);
     return (
-      hypot(t.x - p.x, t.z - p.z, y - jumpY - ride) <= r &&
+      hypot(t.x - p.x, t.z - p.z, y - fighter.jumpY - ride) <= r &&
       (guest === 7
         ? large || within16(art16.move || attack22(false), t)
-        : !scholar || radial || inFan(p, t, streak))
+        : !scholar || radial || inFan(p, t, fighter.streak))
     );
   }
   if (s.defend) {
@@ -321,7 +321,7 @@ function bowTick(c, dt) {
     a.t += dt / a.duration;
     if (a.t >= 1) {
       if (a.who === 'hero') {
-        if (!climb && jumpY < 1.21 && hypot(p.x - a.tx, p.z - a.tz) < 1.01)
+        if (!climb && fighter.jumpY < 1.21 && hypot(p.x - a.tx, p.z - a.tz) < 1.01)
           hurtHero(4.45 * multipliers[difficulty] * (incident14(0) ? 0.5 : 1), true, false, true);
       } else hurtMachine(c, a.who, a.focused ? 29.7 : s.defend ? 2.2 : incident14(0) ? 7.5 : 15);
     }

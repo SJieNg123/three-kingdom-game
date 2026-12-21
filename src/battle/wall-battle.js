@@ -44,7 +44,7 @@ function occupy25(s) {
   Object.assign(p, outward(s.port, ladderX, 3.05 * city252));
   p.dir = s.port.yaw - PI / 2;
   speed = 0;
-  invul = 1.26;
+  fighter.invul = 1.26;
   follow.yaw = follow.axis = s.port.yaw;
   follow.manual = 1.8;
   follow.moveKey = 0;
@@ -57,9 +57,9 @@ function leaveWall25(s, inside) {
   climbY = 0;
   Object.assign(p, outward(s.port, inside ? 2.6 : ladderX, (inside ? -3.01 : 6.52) * city252));
   p.dir = s.port.yaw;
-  jumpY = jumpV = jumpBuffer = 0;
+  fighter.jumpY = fighter.jumpV = fighter.jumpBuffer = 0;
   speed = 0;
-  invul = 1.75;
+  fighter.invul = 1.75;
   landTime = 0.19;
   resetCamera();
 }
@@ -74,7 +74,7 @@ function inner25(c, s, how) {
       shake = 0.1;
     }
     msg('外門已開　擊破火藥桶，炸開內門', 2.5);
-    invul = max(invul, 1.5);
+    fighter.invul = max(fighter.invul, 1.5);
   }
   const maxHP = Math.ceil(s.max * (c.boss ? 0.87 : 0.69));
   Object.assign(s, {
@@ -125,7 +125,7 @@ function stepCrew25(s, dt) {
     e.exposed = max(0, e.exposed - dt);
     if (!high && e.health > 0) {
       if (!charging || dirDistance(p, e) > 2.7) e.contact = false;
-      if (charging && !e.contact && jumpY < 0.85 && !e.fall) {
+      if (charging && !e.contact && fighter.jumpY < 0.85 && !e.fall) {
         const dx = e.x - p.x,
           dz = e.z - p.z,
           front = -dx * sin(p.dir) - dz * cos(p.dir);
@@ -172,7 +172,7 @@ function stepCrew25(s, dt) {
       if (e.charge > 0) {
         let old = e.charge;
         e.charge += dt;
-        if (old < 0.46 && e.charge >= 0.46 && r < e.reach + 0.44 && jumpY < 1.17)
+        if (old < 0.46 && e.charge >= 0.46 && r < e.reach + 0.44 && fighter.jumpY < 1.17)
           hurtHero(e.atk * moralePower231(town.red));
         if (e.charge > 0.78) {
           e.charge = 0;
@@ -219,7 +219,7 @@ function stepCrew25(s, dt) {
     high &&
     !vanguard25(s) &&
     abs(x - 8.5 * city252) < 1.85 * city252 &&
-    jumpY < 0.1 &&
+    fighter.jumpY < 0.1 &&
     !roundEnd &&
     ult < 0
   ) {
@@ -295,7 +295,7 @@ function strike25(s, r, damage, radial, large) {
     m = art16.move;
   const reach = (q) =>
     dirDistance(q, p) <= r &&
-    (radial || large || (m ? within16(m, q) : scholar ? inFan(p, q, streak) : facing19(q)));
+    (radial || large || (m ? within16(m, q) : scholar ? inFan(p, q, fighter.streak) : facing19(q)));
   let hits = 0;
   for (let e of s.crew)
     if (e.health > 0 && reach(e)) {

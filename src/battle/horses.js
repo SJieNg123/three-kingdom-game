@@ -275,7 +275,7 @@ function relayHorses() {
 function horsePose() {
   mountRoot.visible = ride > 0.001 && hero.visible;
   if (!mountRoot.visible) return;
-  mountRoot.position.set(p.x, jumpY - 0.07 * (1 - ride), p.z);
+  mountRoot.position.set(p.x, fighter.jumpY - 0.07 * (1 - ride), p.z);
   mountRoot.rotation.y = p.dir;
   mountRoot.scale.setScalar(0.42 + 0.58 * ride);
   horseBack.position.y = rideBob;
@@ -287,7 +287,7 @@ function horsePose() {
     let a = strideClock + (front ? 0 : PI * 0.94) + s * 0.77;
     let lift = max(0, sin(a)),
       bend = front ? -1 : 1;
-    let flex = speed * (0.096 + lift * 0.91) + smooth(jumpY) * 0.57;
+    let flex = speed * (0.096 + lift * 0.91) + smooth(fighter.jumpY) * 0.57;
     thigh.rotation.x = (front ? 0.053 : -0.216) + speed * cos(a) * 0.573 - bend * flex * 0.41;
     shin.rotation.x = (front ? -0.109 : 0.414) + bend * flex;
     foot.rotation.x = -thigh.rotation.x - shin.rotation.x;

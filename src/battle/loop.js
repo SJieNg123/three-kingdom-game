@@ -34,7 +34,7 @@ function fight(dt) {
   if (climb && !roundEnd) {
     if (contested(town)) machineTick(town, dt);
     traverseLadder(dt);
-    invul = max(0.32, invul - dt);
+    fighter.invul = max(0.32, fighter.invul - dt);
     notify -= dt;
     return;
   }
@@ -54,18 +54,18 @@ function fight(dt) {
     blown = max(0, blown - dt);
   }
   autoClock += dt;
-  invul -= dt;
-  step -= dt;
+  fighter.invul -= dt;
+  fighter.step -= dt;
   notify -= dt;
   comboTime -= dt;
   pop -= dt;
-  jbuf -= dt;
-  kbuf -= dt;
+  fighter.jbuf -= dt;
+  fighter.kbuf -= dt;
   if (comboTime <= 0) combo = 0;
   let x = +keys.has('KeyD') - keys.has('KeyA'),
     z = +keys.has('KeyS') - keys.has('KeyW'),
-    strike = jbuf > 0 || keys.has('KeyJ'),
-    bomb = kbuf > 0,
+    strike = fighter.jbuf > 0 || keys.has('KeyJ'),
+    bomb = fighter.kbuf > 0,
     range = 1e3,
     target,
     near = 0,
@@ -87,15 +87,15 @@ function fight(dt) {
       }
     if (automatic && !gate) {
       if (
-        !jumpY &&
+        !fighter.jumpY &&
         ult < 0 &&
         !cutTime &&
-        invul < 0.4 &&
+        fighter.invul < 0.4 &&
         (rocks.some((r) => r.live && r.u > 0.46 && hypot(p.x - r.tx, p.z - r.tz) < 1.96) ||
           missiles.some((a) => a.active && hypot(p.x - a.x, p.z - a.z) < 4.8) ||
           (near > 6 && landTime === 0))
       )
-        jumpBuffer = 0.12;
+        fighter.jumpBuffer = 0.12;
       strike = near > 1 || range < 3.7;
       bomb = energy >= 100 && groupSize >= 22 && autoClock > (kills ? 5.1 : 3.24);
       if (target && range > 3.5) {
@@ -134,7 +134,7 @@ function fight(dt) {
           dz = enemy.z - p.z;
         if (hypot(dx, dz) < (guest === 7 ? 18 : 9.9)) {
           strike = true;
-          if (!attack) p.dir = atan2(-dx, -dz);
+          if (!fighter.attack) p.dir = atan2(-dx, -dz);
         }
       }
     }
@@ -186,10 +186,10 @@ function fight(dt) {
     songIndex = 0;
     ult = 0;
     if (scholar) {
-      jumpBuffer = jumpY = jumpV = landTime = hitStop = 0;
+      fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = landTime = hitStop = 0;
     }
     burst = false;
-    kbuf = attack = jbuf = energy = 0;
+    fighter.kbuf = fighter.attack = fighter.jbuf = energy = 0;
     autoClock = 0;
     wave = -1;
     sfx('charge');
@@ -213,7 +213,7 @@ function fight(dt) {
       qinTail = 0.42;
       ult = -1;
       wave = -1;
-      invul = 0.42;
+      fighter.invul = 0.42;
     }
   } else if (ult >= 0) {
     ult += dt;
@@ -233,22 +233,37 @@ function fight(dt) {
     if (ult > 1.63) {
       ult = -1;
       wave = -1;
-      invul = 0.42;
+      fighter.invul = 0.42;
     }
   }
   if (art16.dodge) tumble16(x, z);
-  if (!roundEnd && !cutTime && !blown && !hurtState19() && !art16.roll && ult < 0 && attack <= 0)
+  if (
+    !roundEnd &&
+    !cutTime &&
+    !blown &&
+    !hurtState19() &&
+    !art16.roll &&
+    ult < 0 &&
+    fighter.attack <= 0
+  )
     start16(strike, x, z);
   [x, z] = motion16(dt, x, z);
   let d = hypot(x, z);
-  if (attack > 0) {
-    attack = max(0, attack - dt);
-    if (!hit && attack < swing * 0.655) {
+  if (fighter.attack > 0) {
+    fighter.attack = max(0, fighter.attack - dt);
+    if (!fighter.hit && fighter.attack < fighter.swing * 0.655) {
       knock(false);
-      hit = true;
+      fighter.hit = true;
     }
     let m = art16.move;
-    if (guan && m?.type === 2 && !m.again && attack < swing * 0.29 && !cutTime && !roundEnd) {
+    if (
+      guan &&
+      m?.type === 2 &&
+      !m.again &&
+      fighter.attack < fighter.swing * 0.29 &&
+      !cutTime &&
+      !roundEnd
+    ) {
       m.again = true;
       knock(false);
     }
@@ -256,13 +271,13 @@ function fight(dt) {
   let ox = p.x,
     oz = p.z,
     moving = d > 0.001 && ult < 0;
-  running = !!(
+  fighter.running = !!(
     moving &&
-    !attack &&
+    !fighter.attack &&
     !art16.hold &&
     !art16.roll &&
-    !blocking &&
-    !runLocked &&
+    !fighter.blocking &&
+    !fighter.runLocked &&
     (keys.has('ShiftLeft') || keys.has('ShiftRight'))
   );
   speed = lerp(speed, +moving, 1 - Math.exp(-13 * dt));
@@ -270,8 +285,8 @@ function fight(dt) {
     let angle = atan2(-x, -z),
       v =
         dt *
-        (art16.hold ? 2.85 : attack > 0 ? 4.24 : 7.68) *
-        (running ? 1.15 : blocking ? 0.8 : 1) *
+        (art16.hold ? 2.85 : fighter.attack > 0 ? 4.24 : 7.68) *
+        (fighter.running ? 1.15 : fighter.blocking ? 0.8 : 1) *
         (mounted ? steed21.pace : 1) *
         (haste > 0 ? 1.15 : 1) *
         playerPace *
@@ -292,7 +307,7 @@ function fight(dt) {
           p.z = obstacle.z + dz * f;
         }
       }
-    walk += dt * 13.7 * (running ? 1.28 : blocking ? 0.8 : 1);
+    walk += dt * 13.7 * (fighter.running ? 1.28 : fighter.blocking ? 0.8 : 1);
   }
   energy = min(100, energy + (ult < 0 ? dt * (3.6 + (mounted && steed21.has(1) ? 2 : 0)) : 0));
   if (hp > 0 && mounted && steed21.has(7)) hp = min(heroBase.health, hp + dt * 1.5);
@@ -338,7 +353,7 @@ function hud() {
   $('fire').classList.toggle('ready', canCast17());
   $('fire').classList.toggle('down', ult >= 0);
   $('move').classList.toggle('down', speed > 0.4);
-  $('normal').classList.toggle('down', attack > 0);
+  $('normal').classList.toggle('down', fighter.attack > 0);
   $('message').style.opacity = clamp(notify * 4);
   fieldHUD();
   drawTrial201();

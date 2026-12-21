@@ -239,8 +239,17 @@ function dispatch15(c, k) {
     pin = null;
     ops14.autoRoute = null;
     ops14.track = false;
-    jumpY = jumpV = jumpBuffer = runClock = attack = step = hitStop = jbuf = kbuf = 0;
-    charging = running = blocking = false;
+    fighter.jumpY =
+      fighter.jumpV =
+      fighter.jumpBuffer =
+      runClock =
+      fighter.attack =
+      fighter.step =
+      hitStop =
+      fighter.jbuf =
+      fighter.kbuf =
+        0;
+    charging = fighter.running = fighter.blocking = false;
     release16();
     keys.clear();
     if (contested(c)) {
@@ -249,7 +258,7 @@ function dispatch15(c, k) {
     } else Object.assign(p, { x: c.x, z: c.z + 8, dir: 0 });
     changeTown(c);
     resetCamera();
-    invul = max(invul, 2.2);
+    fighter.invul = max(fighter.invul, 2.2);
     flash = 0.45;
     report('主將親赴' + c.name + '回援', 2);
     msg('烽火回援　' + c.name, 2.5);
@@ -578,7 +587,7 @@ function panel15(open) {
   d.open = open;
   release16();
   keys.clear();
-  jbuf = kbuf = jumpBuffer = 0;
+  fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();
   $('screen15').hidden = !open;
   if (open) {

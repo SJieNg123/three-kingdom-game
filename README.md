@@ -46,6 +46,7 @@ npm run debug
 ## 檔案與載入順序
 
 - [src/core](src/core) 是逐步抽出的真正 ES 模組，目前有數學工具和可重現的亂數產生器。它們不依賴遊戲狀態，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。亂數種子放在 `rng.seed`，測試以 `rng.fixed` 固定每場戰役的開局種子。
+- [src/combat](src/combat) 存放戰鬥相關的模組。[fighter.js](src/combat/fighter.js) 的 `fighter` 物件集中玩家武將的連段、輸入緩衝、跳躍、格擋、無敵時間與奔跑狀態，以前這些是分散在各檔案的全域變數。之後的戰鬥邏輯模組都透過這個物件讀寫狀態。
 - [_data/order.json](_data/order.json) 列出兩組 JavaScript 的組裝順序。每組內共用作用域和狀態。拆分依功能分界，各檔案仍須組裝後一起執行。新增檔案時須在對應群組加入檔名與說明，留意頂層變數的初始化先後。
 - [scripts/assemble.mjs](scripts/assemble.mjs) 組合選單閉包與延遲初始化的戰場。後者由 esbuild 打包 Three.js 與 src/core。選單在第一次出戰時呼叫 window.mountBattle，戰場準備完成後透過 window.campaign.deploy 啟動關卡。
 - [src/ui](src/ui) 包含頁面模板、選單和樣式。assets 的參照路徑相對於專案根目錄，離線建置時會自動嵌入圖片與字型。請保留模板的佔位註解。模型、音效和多數特效由 JavaScript 產生。字型沿用 V25.2 的 WOFF 子集，新增字元可能會由系統字型補足。

@@ -186,7 +186,7 @@ function toggleChart() {
   if (mapOpen) {
     release16();
     keys.clear();
-    jbuf = kbuf = jumpBuffer = 0;
+    fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
     showOrders();
   }
   paintMap();

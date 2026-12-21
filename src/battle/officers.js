@@ -13,9 +13,6 @@ let general = null,
   entryTime = 0,
   cutTime = 0,
   morale = 0,
-  jumpY = 0,
-  jumpV = 0,
-  jumpBuffer = 0,
   landTime = 0,
   airSlash = 0;
 const officerMat = armor(0.85);
@@ -280,7 +277,7 @@ function blastPlayer(g, force) {
   blowX = ((p.x - g.x) / d) * force;
   blowZ = ((p.z - g.z) / d) * force;
   blown = 0.65;
-  jumpV = 10;
+  fighter.jumpV = 10;
   stagger19(true);
 }
 function enemyPulse(g, i) {
@@ -336,7 +333,7 @@ function rivalAI(g, dt, d, u, w) {
       let r = g.streak === 4 ? 6.37 : 5.13;
       if (ranged) gust(g, windReach[g.streak], windAngle[g.streak], 'wind');
       else gust(g, r, g.streak === 4 ? TAU : PI * 1.32, g.dark ? 'dark' : 'gold');
-      if ((ranged ? inFan(g, p, g.streak) : d <= r) && jumpY < 1.78)
+      if ((ranged ? inFan(g, p, g.streak) : d <= r) && fighter.jumpY < 1.78)
         hurtHero(officerPower231(g) * (g.dark ? 1.3 : 1) * (g.streak === 4 ? 2.92 : 1), ranged);
     }
     if (!g.attack) g.wait = g.streak === 4 ? 1.85 : 0.103;
@@ -579,7 +576,7 @@ function officerAI(dt) {
     g.charge += dt * g.will;
     if (before < contact && g.charge >= contact) {
       if (bow) fireArrow(g);
-      else if (d <= reach + 0.31 && jumpY < 1.48) {
+      else if (d <= reach + 0.31 && fighter.jumpY < 1.48) {
         if (bout) {
           gust(g, reach + 0.32, PI * 0.88, 'fire');
           sfx('swish');

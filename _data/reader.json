@@ -17,7 +17,8 @@
     },
     "共用模組": {
       "src/core/math.js": "數學工具",
-      "src/core/random.js": "可重現的亂數產生器"
+      "src/core/random.js": "可重現的亂數產生器",
+      "src/combat/fighter.js": "玩家武將的戰鬥狀態"
     },
     "建置與測試": {
       "_data/order.json": "程式組裝順序",

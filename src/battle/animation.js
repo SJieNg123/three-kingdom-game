@@ -124,7 +124,7 @@ function drawMen() {
   supportVisual();
 }
 function pose() {
-  hero.position.set(p.x, jumpY + ride * 0.958 + rideBob + (onWall25() ? climbY : 0), p.z);
+  hero.position.set(p.x, fighter.jumpY + ride * 0.958 + rideBob + (onWall25() ? climbY : 0), p.z);
   hero.visible = true;
   if (cutTime > 0 && cutTime < 2.62 && cutTime > 0.47) {
     let xx = camera.position.x - general.x,
@@ -144,16 +144,16 @@ function pose() {
   animateRig(playerRig, {
     scholar,
     ult,
-    attack,
-    streak,
-    swing,
+    attack: fighter.attack,
+    streak: fighter.streak,
+    swing: fighter.swing,
     walk,
     speed,
     ride,
-    guardPose,
+    guardPose: fighter.guardPose,
     landTime,
-    jumpY,
-    running,
+    jumpY: fighter.jumpY,
+    running: fighter.running,
   });
   if (climb) ladderPose();
   else pose16();

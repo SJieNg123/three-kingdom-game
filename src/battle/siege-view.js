@@ -30,7 +30,7 @@ function drawSiege(dt) {
     let g = s.port;
     camera.updateMatrixWorld();
     let screen = heroView.value
-      .set(p.x, 1.39 + climbY + ride + jumpY, p.z)
+      .set(p.x, 1.39 + climbY + ride + fighter.jumpY, p.z)
       .applyMatrix4(camera.matrixWorldInverse);
     let d = -screen.z,
       w = renderer.domElement.width,
@@ -342,7 +342,7 @@ function stepHaste(dt) {
       emit(
         1,
         p.x + 0.63 * sin(a) * i,
-        0.23 + jumpY,
+        0.23 + fighter.jumpY,
         p.z + 0.63 * cos(a) * i,
         0,
         0.49,
@@ -355,7 +355,7 @@ function stepHaste(dt) {
         emit(
           0,
           p.x + cos(p.dir) * 0.22 * i,
-          0.31 + jumpY,
+          0.31 + fighter.jumpY,
           p.z + 0.24 * i,
           4 * sin(p.dir),
           0.58,
@@ -399,6 +399,6 @@ const breeze = (() => {
 })();
 function windVisual() {
   breeze.visible = haste > 0;
-  breeze.position.set(p.x, jumpY, p.z);
+  breeze.position.set(p.x, fighter.jumpY, p.z);
   breeze.rotation.y = time * 5.75;
 }
