@@ -19,7 +19,8 @@
       "src/core/math.js": "數學工具",
       "src/core/random.js": "可重現的亂數產生器",
       "src/combat/fighter.js": "玩家武將的戰鬥狀態",
-      "src/combat/rules.js": "戰鬥狀態與轉換規則"
+      "src/combat/rules.js": "戰鬥狀態與轉換規則",
+      "src/combat/profiles.js": "角色的時間與格擋參數"
     },
     "建置與測試": {
       "_data/order.json": "程式組裝順序",

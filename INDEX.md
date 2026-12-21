@@ -16,11 +16,15 @@
 
 ### [fighter.js](src/combat/fighter.js)　玩家武將的戰鬥狀態
 
-`fighter` L4　·　`resetTechnique` L49　·　`resetHurt` L66
+`createActor` L5　·　`fighter` L56　·　`resetTechnique` L58　·　`resetHurt` L75
+
+### [profiles.js](src/combat/profiles.js)　角色的時間與格擋參數
+
+`PLAYER` L5
 
 ### [rules.js](src/combat/rules.js)　戰鬥狀態與轉換規則
 
-`TIMING` L9　·　`STATES` L41　·　`stateOf` L52　·　`isHurt` L65　·　`canAct` L70　·　`canUkemi` L75　·　`canGuard` L83　·　`tickTechnique` L95　·　`tickHurt` L110　·　`releaseTechnique` L116　·　`cancelTechnique` L122　·　`raiseGuard` L130　·　`openParry` L134　·　`takeParry` L145　·　`useCounter` L155　·　`clearParry` L163　·　`guardHit` L170　·　`spendGuard` L181　·　`startCharge` L191　·　`growCharge` L200　·　`beginRoll` L208　·　`takeHit` L227　·　`beginUkemi` L240
+`TIMING` L12　·　`STATES` L16　·　`stateOf` L27　·　`isHurt` L40　·　`canAct` L45　·　`canUkemi` L50　·　`canGuard` L58　·　`tickTechnique` L63　·　`tickHurt` L78　·　`releaseTechnique` L84　·　`cancelTechnique` L90　·　`raiseGuard` L98　·　`openParry` L102　·　`takeParry` L115　·　`useCounter` L126　·　`clearParry` L134　·　`guardHit` L141　·　`spendGuard` L152　·　`startCharge` L162　·　`growCharge` L171　·　`beginRoll` L179　·　`takeHit` L192　·　`beginUkemi` L205
 
 ## 戰場
 
