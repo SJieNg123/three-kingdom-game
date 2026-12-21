@@ -120,10 +120,6 @@
 
 `initialize13` L89　·　`bonus13` L105　·　`fieldPower13` L111　·　`canRush13` L122　·　`startRush13` L127　·　`muster13` L155　·　`morale13` L177　·　`stance13` L218　·　`order13` L227　·　`lineOrigin13` L262　·　`goal13` L277　·　`leaders13` L286　·　`position13` L338　·　`station13` L344　·　`redManeuver13` L429　·　`redRank13` L448　·　`shoot13` L482　·　`arrowHit13` L507
 
-### [overview.js](src/battle/overview.js)　俯瞰模式與軍團狀態
-
-`canLook13` L25　·　`toggleHigh13` L36　·　`planView13` L50　·　`indicators13` L69　·　`controls13` L130　·　`rankUI13` L178　·　`hud13` L223　·　`map13` L236　·　`createCorps` L241
-
 ### [tactics.js](src/battle/tactics.js)　戰術預估、執行與敵軍反制
 
 `reset24` L70　·　`route24` L82　·　`ticket24` L102　·　`notify24` L130　·　`muster24` L135　·　`finish24` L166　·　`deploy24` L191　·　`close24` L221　·　`release24` L224　·　`stepField24` L262　·　`advance24` L294　·　`schemes24` L340　·　`detachment24` L379　·　`forming24` L382　·　`wing24` L385　·　`position24` L391　·　`maneuver24` L415　·　`zones24` L467
@@ -143,6 +139,10 @@
 ### [campaign.js](src/battle/campaign.js)　派兵、行軍、攻防與戰略時鐘
 
 `armyPath` L1　·　`sendTo` L4　·　`deployRaid` L23　·　`retire` L36　·　`takeLoss` L46　·　`nextBlue` L61　·　`invade` L87　·　`march` L147　·　`warFinish` L206　·　`conquered` L214　·　`loseFort` L250　·　`dealFallen` L266　·　`officerLost` L278　·　`sector` L288　·　`campaignStep` L352
+
+### [overview.js](src/battle/overview.js)　俯瞰模式與軍團狀態
+
+`canLook13` L25　·　`toggleHigh13` L36　·　`planView13` L50　·　`indicators13` L69　·　`controls13` L130　·　`rankUI13` L178　·　`hud13` L223　·　`map13` L236　·　`createCorps` L241
 
 ### [allies.js](src/battle/allies.js)　友軍編隊、攻擊與繪製
 

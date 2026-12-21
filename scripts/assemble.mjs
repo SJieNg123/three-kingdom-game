@@ -44,19 +44,29 @@ export async function assemble({ debug = false, test = '', web = false } = {}) {
     if (!code.includes('seed=42002')) throw Error('Cannot set deterministic test seed');
     code += '\n' + test;
   }
-  mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
-  const entry = test ? 'dist/test-game.js' : debug ? 'dist/debug-game.js' : 'dist/game.js';
-  writeFileSync(new URL('../' + entry, import.meta.url), code);
-  const result = await build({
-    entryPoints: [entry],
-    absWorkingDir: root,
-    bundle: true,
-    minify: !debug,
-    write: false,
-    outfile: 'bundle.js',
-    charset: debug ? 'utf8' : 'ascii',
-  });
-  const battle = result.outputFiles[0].text;
+  let battle;
+  if (web) {
+    // Keep the native module's initialization rules identical to battle.liquid.
+    const imported = "import * as T from 'three';";
+    battle =
+      "import * as T from './lib/three.module.min.js';\nwindow.mountBattle=function(){\n" +
+      insert(code, imported, '') +
+      '\n}';
+  } else {
+    mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
+    const entry = test ? 'dist/test-game.js' : debug ? 'dist/debug-game.js' : 'dist/game.js';
+    writeFileSync(new URL('../' + entry, import.meta.url), code);
+    const result = await build({
+      entryPoints: [entry],
+      absWorkingDir: root,
+      bundle: true,
+      minify: !debug,
+      write: false,
+      outfile: 'bundle.js',
+      charset: debug ? 'utf8' : 'ascii',
+    });
+    battle = 'window.mountBattle=function(){\n' + result.outputFiles[0].text + '\n}';
+  }
   const menu = '(()=>{\n' + program('menu', debug) + '})()\n';
   const css = read('src/ui/battle.css') + read('src/ui/screens.css');
   const script = (js) => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
@@ -69,19 +79,15 @@ export async function assemble({ debug = false, test = '', web = false } = {}) {
     const html = insert(
       page.replace(/<style>[^]*?<\/style>/, '<link rel="stylesheet" href="game.css">'),
       '<!-- SCRIPTS -->',
-      '<script src="battle.js"></script><script src="menu.js"></script>',
+      '<script type="module" src="battle.js"></script><script type="module" src="menu.js"></script>',
     );
     return {
       'index.html': html,
       'game.css': css,
-      'battle.js': 'window.mountBattle=function(){\n' + battle + '\n}',
+      'battle.js': battle,
       'menu.js': menu,
     };
   }
   page = embedAssets(page);
-  return insert(
-    page,
-    '<!-- SCRIPTS -->',
-    script('window.mountBattle=function(){\n' + battle + '\n}') + script(menu),
-  );
+  return insert(page, '<!-- SCRIPTS -->', script(battle) + script(menu));
 }

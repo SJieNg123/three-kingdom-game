@@ -41,7 +41,7 @@ npm run debug
 
 GitHub Pages 從 `main` 根目錄自動發布。修改 [src](src) 後推送即可。Jekyll 使用 [play.html](play.html) 產生網站首頁，並透過 [battle.liquid](battle.liquid)、[menu.liquid](menu.liquid)、[game.liquid](game.liquid) 產生獨立的 JavaScript 和 CSS。[閱讀器模板](review.liquid) 使用相同的檔案順序。[lib](lib) 只存放第三方程式庫，更新 Three.js 或 highlight.js 後請執行 `npm run vendor` 並提交變更。無需提交 `dist`。
 
-本機可執行 `npm run pages`，再執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`。開啟 [遊戲](http://127.0.0.1:8000/) 或 [閱讀器](http://127.0.0.1:8000/reader.html)。本機預覽使用 esbuild 組裝，GitHub Pages 使用 Jekyll。若修改頁面佔位符，請同步檢查兩邊的模板。
+本機可執行 `npm run pages`，再執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`。開啟 [遊戲](http://127.0.0.1:8000/) 或 [閱讀器](http://127.0.0.1:8000/reader.html)。本機預覽和 GitHub Pages 均以原生 JavaScript 模組載入戰場。若修改頁面佔位符，請同步檢查兩邊的模板。
 
 ## 檔案與載入順序
 
@@ -59,7 +59,7 @@ npm test
 
 已有 Chromium 時可省略下載並將環境變數 CHROMIUM 設為瀏覽器執行檔的完整路徑。Linux 會自動檢查 /usr/bin/chromium。
 
-[測試入口](tests/run.mjs) 逐組開啟獨立頁面。四組模擬測試固定亂數並手動推進時間，涵蓋原野及城門 40 項、攻城 73 項、軍團戰術 61 項、士氣 55 項。最後用不含測試程式的發行版確認離線出戰、1920 × 1080 畫布和 WebGL 2。測試不評估實機 FPS。
+[測試入口](tests/run.mjs) 逐組開啟獨立頁面。四組模擬測試固定亂數並手動推進時間，涵蓋原野及城門 40 項、攻城 73 項、軍團戰術 61 項、士氣 55 項。最後分別以離線單檔版和原生模組版確認出戰、1920 × 1080 畫布和 WebGL 2。測試不評估實機 FPS。
 
 ## 版本與授權
 

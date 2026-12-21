@@ -9,14 +9,27 @@ const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-
 const suites = { terrain: 40, siege: 73, tactics: 61, morale: 55 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.
-async function openBattle(html, run) {
+async function openBattle(build, run) {
+  const web = typeof build !== 'string';
+  const html = web ? build['index.html'] : build;
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true });
   const problems = [];
   page.on('pageerror', (err) => problems.push(err.message));
-  const url = 'https://chixia.test/game';
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') problems.push(msg.text());
+  });
+  const url = 'https://chixia.test/game/';
   await page.route('**/*', (route) => {
     if (route.request().url() === url)
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+    if (web && route.request().url().startsWith(url)) {
+      const file = route.request().url().slice(url.length);
+      if (Object.hasOwn(build, file)) {
+        const contentType = file.endsWith('.css') ? 'text/css' : 'text/javascript';
+        return route.fulfill({ contentType, body: build[file] });
+      }
+      if (/^(assets|lib)\/[a-z0-9.-]+$/.test(file)) return route.fulfill({ path: file });
+    }
     problems.push(route.request().url());
     return route.abort();
   });
@@ -25,9 +38,12 @@ async function openBattle(html, run) {
     await page.click('#play');
     await page.locator('#houses button').nth(3).click();
     for (const id of ['chooseHero', 'chooseRank', 'launch']) await page.click('#' + id);
-    await page.waitForFunction(() => document.getElementById('front').hidden, null, {
-      timeout: 90000,
-    });
+    await page.waitForFunction(
+      () => document.getElementById('front').hidden || !document.getElementById('retry').hidden,
+      null,
+      { timeout: 90000 },
+    );
+    assert.equal(await page.locator('#front').isHidden(), true, 'Battle failed to load');
     await run(page);
     assert.deepEqual(problems, []);
   } catch (err) {
@@ -47,8 +63,8 @@ try {
       console.log(name, checks.length, 'passed');
     });
   }
-  // Exercise the actual release HTML separately, without simulation hooks.
-  await openBattle(await assemble(), async (page) => {
+  // Native modules enforce initialization order more strictly than the offline bundle.
+  async function verifyBattle(page) {
     await page.waitForFunction(
       () => document.getElementById('holdName').textContent.includes('外門'),
       null,
@@ -59,8 +75,11 @@ try {
       return [canvas.width, canvas.height, canvas.getContext('webgl2').getError()];
     });
     assert.deepEqual(stats, [1920, 1080, 0]);
-    console.log('Offline WebGL2 smoke test passed');
-  });
+  }
+  await openBattle(await assemble(), verifyBattle);
+  console.log('Offline WebGL2 smoke test passed');
+  await openBattle(await assemble({ web: true }), verifyBattle);
+  console.log('Pages module WebGL2 smoke test passed');
 } finally {
   await browser.close();
 }
