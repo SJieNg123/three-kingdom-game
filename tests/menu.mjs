@@ -61,6 +61,17 @@ export async function walk(page) {
   await snap('armory by quality');
   await click('#shopTab20');
   await snap('smith');
+  await click('#marks20 button >> nth=2');
+  await snap('forge mark');
+  await click('#apply20');
+  await snap('forge receipt');
+  await click('#accept20');
+  await snap('forged');
+  await click('#apply20');
+  await click('#accept20');
+  await snap('tempered');
+  await key('ArrowRight');
+  await snap('salvage tab');
   await click('#back20');
   await click('#tab21');
   await snap('stable');

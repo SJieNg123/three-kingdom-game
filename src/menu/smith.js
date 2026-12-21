@@ -1,7 +1,6 @@
 // Only the confirmation handler changes inventory. The preview and final
 // validation both resolve the selected serial against the current hero.
 import {
-  artwork19,
   audio,
   badge18,
   book18,
@@ -24,43 +23,27 @@ import {
   settle18,
   steps20,
   string,
-  talent201,
-  tiers19,
   tint19,
   total20,
-  weaponArt201,
   weaponLabel19,
 } from './index.js';
-import { ui } from '../state/menu.js';
+import { changed, ui } from '../state/menu.js';
 
 const shop20 = el('shop20'),
-  smith20 = el('smith20'),
-  tabs20 = [...el('tabs20').children];
+  jobs20 = ['鍛造', '強化', '分解'];
+// The smithy's job (forge, temper or salvage), the weapon or grade picked, the
+// chosen marks, and the open confirmation: ticket20 records what was confirmed,
+// receipt20 what the dialog shows.
 let job20 = 0,
   serial20 = 0,
   grade20 = 1,
   marks20 = [0],
-  ticket20 = null;
+  ticket20 = null,
+  receipt20 = null,
+  note20 = '';
 const stock20 = () => book18.heroes[ui.chosen];
-const cash20 = ([a, b], short = false) =>
-  [a, b]
-    .map(
-      (n, k) =>
-        '<span class="' +
-        (short && n > [book18.stock.iron, book18.stock.coal][k] ? 'short20' : '') +
-        '"><svg aria-hidden="true"><use href="#' +
-        (k ? 'coal20' : 'iron20') +
-        '"/></svg>' +
-        (k ? '赤炭' : '玄鐵') +
-        ' <b>' +
-        n +
-        '</b></span>',
-    )
-    .join('');
 const marksLabel20 = (w) => w.mods.map((n) => effects19[n][0]).join('、') || '無詞條';
 const tag20 = (w) => weaponLabel19(w, ui.chosen) + (w.id && !isRelic(w) ? '　#' + w.id : '');
-const benefit20 = (w) =>
-  w.tier >= 4 ? '<div class="special20">' + talent201(w, ui.chosen) + '</div>' : '';
 function preview20() {
   const h = stock20(),
     m = book18.stock;
@@ -107,9 +90,8 @@ function openShop20(mode, id) {
   serial20 = id || h.gear[30]?.id || h.equip || h.gear.at(-1)?.id || 0;
   shop20.hidden = false;
   el('folio18').inert = true;
-  el('owner20').textContent = portraits[ui.chosen][0];
   switch20(mode);
-  tabs20[job20].focus({ preventScroll: true });
+  el('tabs20').children[job20].focus({ preventScroll: true });
 }
 function closeShop20() {
   shop20.hidden = true;
@@ -127,178 +109,64 @@ function switch20(mode) {
   render20();
   el('stock20').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
-tabs20.forEach((b, i) => (b.onclick = () => switch20(i)));
 el('shopTab20').onclick = () => openShop20(0, stock20().equip);
-el('back20').onclick = closeShop20;
 function render20(note = '') {
-  const h = stock20(),
-    m = book18.stock,
-    creating = job20 === 0,
-    breaking = job20 === 2;
-  const { w, fee, reason } = preview20();
-  const menu = el('stock20'),
-    y = menu.scrollTop,
-    blade = el('blade20'),
-    plan = el('plan20');
-  tabs20.forEach((b, i) => b.setAttribute('aria-pressed', i === job20));
-  el('purse20').innerHTML = cash20([m.iron, m.coal]);
-  el('listTitle20').textContent = creating ? '鍛造圖譜' : '武器庫　' + h.gear.length + ' / 30';
-  const pool = creating
-    ? [1, 2, 3].map((tier) => ({ tier, id: -1, bonus: tier + 2, temper: 0 }))
-    : [...(h.relic ? [h.relic] : []), ...h.gear.slice().reverse()];
-  menu.replaceChildren();
-  for (let q of pool) {
-    const b = document.createElement('button'),
-      wait = h.gear.indexOf(q) >= 30;
-    b.style.setProperty('--metal', tint19(q));
-    b.setAttribute('aria-pressed', creating ? grade20 === q.tier : serial20 === q.id);
-    const detail = creating
-      ? q.tier + ' 項詞條'
-      : (q.id === h.equip ? '裝備中' : wait ? '待整理' : isRelic(q) ? '永久收藏' : '#' + q.id) +
-        (q.locked ? '　鎖' : '');
-    b.innerHTML =
-      '<i>' +
-      tiers19[q.tier] +
-      '</i><div><b>' +
-      weaponLabel19(q, ui.chosen) +
-      '</b><small>攻擊 +' +
-      total20(q) +
-      '%　' +
-      detail +
-      '</small></div>';
-    b.onclick = () => {
-      if (creating) {
-        grade20 = q.tier;
-        marks20 = marks20.slice(0, grade20);
-      } else serial20 = q.id;
-      render20();
-      menu.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
-    };
-    menu.append(b);
+  note20 = note;
+  changed();
+}
+// What the smithy shows: the officer, the materials, the job and its preview.
+function forge20() {
+  return {
+    h: stock20(),
+    m: book18.stock,
+    job: job20,
+    serial: serial20,
+    grade: grade20,
+    marks: marks20,
+    receipt: receipt20,
+    note: note20,
+    ...preview20(),
+  };
+}
+function pickStock20(q) {
+  if (job20 === 0) {
+    grade20 = q.tier;
+    marks20 = marks20.slice(0, grade20);
+  } else serial20 = q.id;
+  render20();
+  el('stock20').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+}
+// Picking a fifth mark of four replaces the earliest one; picking it again drops it.
+function mark20(n) {
+  const i = marks20.indexOf(n);
+  if (i !== -1) marks20.splice(i, 1);
+  else {
+    if (marks20.length === grade20) marks20.shift();
+    marks20.push(n);
   }
-  menu.scrollTop = y;
-  if (!pool.length) menu.innerHTML = '<p>尚無收藏武器</p>';
-  if (creating)
-    menu.insertAdjacentHTML('beforeend', '<p>打造後存入武器庫。<br>神兵可從戰場武器匣取得。</p>');
-  el('apply20').disabled = !!reason;
-  el('apply20').textContent = ['開爐鍛造', '強化一階', '分解回收'][job20];
-  el('fee20').innerHTML = w
-    ? '<b>' + (breaking ? '回收材料' : '消耗材料') + '</b>' + cash20(fee, !breaking)
-    : '';
-  el('notice20').textContent =
-    note ||
-    reason ||
-    [
-      '材料全軍共用，鍛造的武器僅限' + portraits[ui.chosen][0] + '使用。',
-      '每階攻擊加成提高 1 個百分點，保留全部詞條與神兵技。',
-      '分解會移除武器，並額外回收一半強化材料。',
-    ][job20];
-  el('notice20').className = note ? 'success20' : reason ? 'warn20' : '';
-  if (!w) {
-    blade.innerHTML = '';
-    plan.innerHTML = '<div class="empty20">初始武器為常備兵器，無法強化或分解。</div>';
-    return;
-  }
-  let stat = '攻擊 +' + total20(w) + '%';
-  if (job20 === 1 && w.temper < 5) stat += '　 →　+' + (total20(w) + 1) + '%';
-  blade.style.setProperty('--metal', tint19(w));
-  blade.innerHTML =
-    (isRelic(w) ? weaponArt201(ui.chosen) : artwork19(ui.chosen)) +
-    '<div><small>' +
-    tiers19[w.tier] +
-    (creating
-      ? '　・　鍛造預覽'
-      : isRelic(w)
-        ? '　・　永久收藏'
-        : '　・　#' + w.id + (w.id === h.equip ? '　裝備中' : '')) +
-    '</small><strong>' +
-    weaponLabel19(w, ui.chosen) +
-    '</strong><b>' +
-    stat +
-    '</b></div>';
-  if (creating) {
-    plan.innerHTML =
-      '<h4>自選詞條　' +
-      marks20.length +
-      ' / ' +
-      grade20 +
-      ' <small>再點取消，選滿後可替換最早一項</small></h4><div id="marks20"></div>';
-    effects19.forEach(([name, effect], n) => {
-      const b = document.createElement('button');
-      b.setAttribute('aria-pressed', marks20.includes(n));
-      b.innerHTML = '<b>' + name + '</b><span>' + effect + '</span>';
-      b.onclick = () => {
-        const i = marks20.indexOf(n);
-        if (i !== -1) marks20.splice(i, 1);
-        else {
-          if (marks20.length === grade20) marks20.shift();
-          marks20.push(n);
-        }
-        render20();
-        el('marks20').children[n].focus({ preventScroll: true });
-      };
-      el('marks20').append(b);
-    });
-  } else {
-    plan.innerHTML =
-      '<h4>強化階級　' +
-      w.temper +
-      ' / 5 <span class="gems20">' +
-      Array.from(
-        { length: 5 },
-        (_, i) =>
-          '<i class="' +
-          (i < w.temper ? 'lit' : i === w.temper && !breaking ? 'next' : '') +
-          '"></i>',
-      ).join('') +
-      '</span></h4><div class="traits20">' +
-      (w.mods
-        .map((n) => '<div><b>' + effects19[n][0] + '</b>' + effects19[n][1] + '</div>')
-        .join('') || '無附加詞條') +
-      '</div>' +
-      benefit20(w);
-  }
+  render20();
+  el('marks20').children[n].focus({ preventScroll: true });
 }
 function dismiss20() {
-  ticket20 = null;
-  el('confirm20').hidden = true;
-  smith20.inert = false;
+  ticket20 = receipt20 = null;
+  changed();
   el('apply20').focus({ preventScroll: true });
 }
-el('cancel20').onclick = dismiss20;
-el('apply20').onclick = () => {
+function apply20() {
   const { w, fee, reason } = preview20();
   if (reason || ticket20) return;
   ticket20 = JSON.stringify([ui.chosen, job20, w, fee, book18.stock]);
   const pay = job20 === 2 ? 1 : -1;
-  el('title20').textContent = ['開爐鍛造', '強化一階', '分解武器'][job20];
-  el('summary20').innerHTML =
-    '<strong>' +
-    tag20(w) +
-    '</strong><p>攻擊 +' +
-    total20(w) +
-    '%' +
-    (job20 === 1 ? ' → +' + (total20(w) + 1) + '%' : '') +
-    '　・　' +
-    marksLabel20(w) +
-    '</p><div>' +
-    (job20 === 2 ? '回收' : '消耗') +
-    cash20(fee) +
-    '</div><div>剩餘' +
-    cash20([book18.stock.iron + pay * fee[0], book18.stock.coal + pay * fee[1]]) +
-    '</div><p>' +
-    (job20 === 2
-      ? '分解後武器將永久消失。'
-      : job20 === 0
-        ? '新武器將存入' + portraits[ui.chosen][0] + '的武器庫。'
-        : '強化必定成功，保留現有詞條。') +
-    '</p>';
-  el('accept20').textContent = '確認' + tabs20[job20].textContent;
-  smith20.inert = true;
-  el('confirm20').hidden = false;
+  receipt20 = {
+    job: job20,
+    w,
+    fee,
+    left: [book18.stock.iron + pay * fee[0], book18.stock.coal + pay * fee[1]],
+  };
+  changed();
   el('cancel20').focus();
-};
-el('accept20').onclick = () => {
+}
+function accept20() {
   if (!ticket20) return;
   const { w, fee, reason } = preview20(),
     h = stock20(),
@@ -342,7 +210,7 @@ el('accept20').onclick = () => {
   );
   strike20();
   el('back20').focus({ preventScroll: true });
-};
+}
 function keys20(e, k, dir) {
   if (k === 'Escape') {
     e.preventDefault();
@@ -358,7 +226,7 @@ function keys20(e, k, dir) {
   if (dir) {
     e.preventDefault();
     switch20((job20 + dir + 3) % 3);
-    tabs20[job20].focus();
+    el('tabs20').children[job20].focus();
     return;
   }
   if (k === 'ArrowUp' || k === 'ArrowDown') {
@@ -476,4 +344,18 @@ window.career18 = {
   names: (i, tree) => scroll18(i).flatMap((row, k) => row.slice(0, tree[k]).map((x) => x[0])),
 };
 
-export { keys20, marksLabel20, openShop20 };
+export {
+  accept20,
+  apply20,
+  closeShop20,
+  dismiss20,
+  forge20,
+  jobs20,
+  keys20,
+  mark20,
+  marksLabel20,
+  openShop20,
+  pickStock20,
+  switch20,
+  tag20,
+};
