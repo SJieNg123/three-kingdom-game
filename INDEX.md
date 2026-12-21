@@ -4,7 +4,7 @@
 
 ## 共用模組
 
-不屬於戰場的 ES 模組，戰場檔案各自匯入用到的名稱。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯，src/render 是 Three.js 工具，src/audio 是音效，src/state 是多個檔案共同改寫的狀態。
+不屬於戰場的 ES 模組，戰場檔案各自匯入用到的名稱。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯，src/render 是 Three.js 工具，src/audio 是音效，src/state 是多個檔案共同改寫的戰場與選單狀態。
 
 ### [math.js](src/core/math.js)　數學工具
 
@@ -41,6 +41,10 @@
 ### [game.js](src/state/game.js)　多個戰場檔案共同改寫的狀態
 
 `game` L11
+
+### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態
+
+`ui` L3
 
 ## 戰場
 
@@ -276,30 +280,32 @@
 
 ## 選單與持久化資料
 
+每個檔案都是 ES 模組，從 [index.js](src/menu/index.js) 匯入其他選單檔案的名稱，並依下列順序執行。
+
 ### [home.js](src/menu/home.js)　主選單、音樂、設定與關卡資料
 
-`resize` L3　·　`save` L50　·　`string` L65　·　`rhythm` L84　·　`gain` L104　·　`enable` L114　·　`update` L132　·　`music` L155　·　`adjust` L162　·　`choose` L207　·　`show` L211　·　`home` L230
+`resize` L5　·　`save` L51　·　`string` L66　·　`rhythm` L85　·　`gain` L105　·　`enable` L115　·　`update` L133　·　`music` L156　·　`adjust` L163　·　`choose` L208　·　`show` L212　·　`home` L231
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
-`scroll18` L19　·　`salvage20` L89　·　`battlePay20` L96　·　`verdict201` L205　·　`collection201` L278　·　`discover201` L316　·　`held19` L361　·　`checkGear19` L364　·　`forge19` L401　·　`prize19` L419
+`scroll18` L35　·　`salvage20` L105　·　`battlePay20` L112　·　`verdict201` L221　·　`collection201` L294　·　`discover201` L332　·　`held19` L377　·　`checkGear19` L380　·　`forge19` L417　·　`prize19` L435
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
-`yard21` L28　·　`readYard21` L36　·　`horse21` L57　·　`lead21` L147　·　`find21` L150　·　`pay21` L166　·　`badge21` L219　·　`open21` L226　·　`draw21` L234　·　`dialog21` L362　·　`keys21` L395　·　`report21` L419
+`yard21` L30　·　`readYard21` L38　·　`horse21` L59　·　`lead21` L149　·　`find21` L152　·　`pay21` L168　·　`badge21` L221　·　`open21` L228　·　`draw21` L236　·　`dialog21` L364　·　`keys21` L397　·　`report21` L421
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
-`parse18` L21　·　`save18` L91　·　`storeLabel18` L101　·　`badge18` L108　·　`clock18` L146　·　`render18` L149　·　`tab18` L245　·　`enter18` L253　·　`close18` L279　·　`settle18` L335
+`parse18` L56　·　`save18` L126　·　`storeLabel18` L136　·　`badge18` L143　·　`clock18` L181　·　`render18` L184　·　`tab18` L280　·　`enter18` L288　·　`close18` L314　·　`settle18` L370
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
-`artwork19` L4　·　`gradeLabel19` L39　·　`card19` L42　·　`inspect19` L64　·　`openVault19` L68　·　`canDeploy19` L82　·　`renderVault19` L88
+`artwork19` L27　·　`gradeLabel19` L62　·　`card19` L65　·　`inspect19` L87　·　`openVault19` L91　·　`canDeploy19` L105　·　`renderVault19` L111
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L31　·　`openShop20` L70　·　`closeShop20` L81　·　`switch20` L87　·　`render20` L100　·　`dismiss20` L229　·　`keys20` L313　·　`strike20` L340　·　`showDrops19` L390
+`preview20` L65　·　`openShop20` L104　·　`closeShop20` L115　·　`switch20` L121　·　`render20` L134　·　`dismiss20` L263　·　`keys20` L347　·　`strike20` L374　·　`showDrops19` L424
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
-`chooseWarrior` L43　·　`pickText` L76　·　`selectStep` L87　·　`stepHouse` L92　·　`stepWarrior` L96　·　`setRank` L139　·　`chooseRank` L143　·　`launch` L158　·　`failure` L182　·　`deploy` L186
+`chooseWarrior` L72　·　`pickText` L105　·　`selectStep` L116　·　`stepHouse` L121　·　`stepWarrior` L125　·　`setRank` L168　·　`chooseRank` L172　·　`launch` L187　·　`failure` L211　·　`deploy` L215

@@ -1,3 +1,5 @@
+import { chooseRank } from './index.js';
+
 const el = (id) => document.getElementById(id),
   front = el('front');
 function resize() {
@@ -34,8 +36,7 @@ const missions = [
 ];
 let settings = { volume: 5, brightness: 3, music: true },
   choice = 0,
-  page = 'home',
-  loaded = false;
+  page = 'home';
 try {
   let s = JSON.parse(localStorage.getItem('chixia.ui.1'));
   if (s) {
@@ -230,7 +231,6 @@ function show(dest) {
 function home() {
   show('home');
 }
-let chosen = 0;
 const portraits = [
   ['呂布', '奉先　・　方天畫戟', '炎爆', '引爆烈焰，震飛周圍敵軍。'],
   ['關羽', '雲長　・　青龍偃月刀', '魔關羽', '化身魔關羽 20 秒，傷害與防禦提升 30%。'],
@@ -246,3 +246,26 @@ portraits.push(
   ['黃忠', '漢升　・　鐵胎弓', '百步穿楊', '引落四輪箭雨，末輪震飛周圍敵軍。'],
 );
 const schoolOf = (i) => [0, 1, 2, 0, 2, 3, 4, 5][i];
+
+export {
+  adjust,
+  audio,
+  bus,
+  cards,
+  choice,
+  choose,
+  el,
+  enable,
+  front,
+  gain,
+  home,
+  missions,
+  music,
+  page,
+  portraits,
+  schoolOf,
+  settings,
+  show,
+  string,
+  update,
+};

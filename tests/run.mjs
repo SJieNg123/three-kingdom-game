@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { assemble } from '../scripts/assemble.mjs';
+import { walk } from './menu.mjs';
 
 const executablePath =
   process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
@@ -18,7 +19,7 @@ const suites = {
 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.
-async function openBattle(build, run) {
+async function open(build, run) {
   const web = typeof build !== 'string';
   const html = web ? build['index.html'] : build;
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true });
@@ -40,7 +41,7 @@ async function openBattle(build, run) {
       // Assets, plus the modules that the unbundled strict build imports.
       if (
         /^assets\/[a-z0-9.-]+$/.test(file) ||
-        /^src\/(core|combat|render|state|audio|battle)\/[a-z0-9-]+\.js$/.test(file) ||
+        /^src\/(core|combat|render|state|audio|battle|menu)\/[a-z0-9-]+\.js$/.test(file) ||
         file === 'node_modules/three/build/three.module.min.js'
       )
         return route.fulfill({
@@ -53,6 +54,19 @@ async function openBattle(build, run) {
   });
   try {
     await page.goto(url);
+    await run(page);
+    assert.deepEqual(problems, []);
+  } catch (err) {
+    if (problems.length) console.error(problems);
+    throw err;
+  } finally {
+    await page.close();
+  }
+}
+
+// Starts the first mission on Wei's officer, then runs the checks.
+function openBattle(build, run) {
+  return open(build, async (page) => {
     await page.click('#play');
     await page.locator('#houses button').nth(3).click();
     for (const id of ['chooseHero', 'chooseRank', 'launch']) await page.click('#' + id);
@@ -63,13 +77,19 @@ async function openBattle(build, run) {
     );
     assert.equal(await page.locator('#front').isHidden(), true, 'Battle failed to load');
     await run(page);
-    assert.deepEqual(problems, []);
-  } catch (err) {
-    if (problems.length) console.error(problems);
-    throw err;
-  } finally {
-    await page.close();
-  }
+  });
+}
+
+// The menu walk must show the same screens as the record in tests/menu.json.
+// After an intended change to what the menu shows, rerun with UPDATE_MENU=1.
+async function checkMenu(build, name) {
+  const file = new URL('menu.json', import.meta.url);
+  await open(build, async (page) => {
+    const record = await walk(page);
+    if (process.env.UPDATE_MENU) writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
+    assert.deepEqual(record, JSON.parse(readFileSync(file, 'utf8')));
+  });
+  console.log(name, 'menu walk matches');
 }
 
 try {
@@ -93,13 +113,19 @@ try {
     });
     assert.deepEqual(stats, [1920, 1080, 0]);
   }
-  await openBattle(await assemble(), verifyBattle);
-  console.log('Offline WebGL2 smoke test passed');
-  await openBattle(await assemble({ web: true }), verifyBattle);
-  console.log('Pages WebGL2 smoke test passed');
+  const offline = await assemble();
+  const pages = await assemble({ web: true });
   // Bundling turns top-level let and const into var. Native modules keep them in
   // their temporal dead zone, so an out-of-order initialization throws here.
-  await openBattle(await assemble({ strict: true }), verifyBattle);
+  const strict = await assemble({ strict: true });
+  await checkMenu(offline, 'Offline');
+  await checkMenu(pages, 'Pages');
+  await checkMenu(strict, 'Native module');
+  await openBattle(offline, verifyBattle);
+  console.log('Offline WebGL2 smoke test passed');
+  await openBattle(pages, verifyBattle);
+  console.log('Pages WebGL2 smoke test passed');
+  await openBattle(strict, verifyBattle);
   console.log('Native module WebGL2 smoke test passed');
 } finally {
   await browser.close();
