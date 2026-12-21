@@ -1,12 +1,16 @@
-// Procedural audio
-let ac,
-  master,
-  noise,
+// Procedural battle audio: sound effects and the war drums, synthesized with the
+// Web Audio API. The audio context starts on the first user gesture (unlock).
+import { min } from '../core/math.js';
+import { game } from '../state/game.js';
+
+// ac and master stay unset until unlock; importers see them once set.
+export let ac, master;
+let noise,
   beat = 0,
   nextDrum = 0,
   lastLand = 0;
 game.muted = false;
-function unlock() {
+export function unlock() {
   if (!ac) {
     let C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
@@ -22,7 +26,7 @@ function unlock() {
   }
   if (ac.state === 'suspended') ac.resume();
 }
-function note(start, end, length, gain, delay = 0, noisy = 0, type = 'sine') {
+export function note(start, end, length, gain, delay = 0, noisy = 0, type = 'sine') {
   if (!ac || game.muted || ac.state !== 'running') return;
   let t = ac.currentTime + delay,
     g = ac.createGain(),
@@ -49,7 +53,7 @@ function note(start, end, length, gain, delay = 0, noisy = 0, type = 'sine') {
   s.start(t);
   s.stop(t + length + 0.02);
 }
-function sfx(name) {
+export function sfx(name) {
   if (name === 'swish') {
     note(510, 5100, 0.22, 0.48, 0, 0.6);
     note(1900, 133, 0.39, 0.69, 0.069, 0.9);
@@ -87,7 +91,7 @@ function sfx(name) {
         'triangle',
       );
 }
-function drums() {
+export function drums() {
   if (!ac || ac.currentTime < nextDrum) return;
   nextDrum = ac.currentTime + 0.224;
   beat = (beat + 1) % 16;
@@ -97,15 +101,4 @@ function drums() {
     note(720, 97, 0.285, 0.33, 0, 0.88);
     note(193, 108, 0.37, 0.11, 0.014);
   }
-}
-const keys = new Set();
-game.autoClock = 0;
-game.roundEnd = 0;
-game.airborne = 0;
-game.gate = false;
-game.broken = false;
-game.doorTime = 0;
-function msg(t, d = 1) {
-  $('message').textContent = t;
-  game.notify = d;
 }

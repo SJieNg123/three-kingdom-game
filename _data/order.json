@@ -20,7 +20,7 @@
     "animation": "士兵繪製與主角動作",
     "camera": "視角、持續橫移與鏡頭避障",
     "effects": "粒子、攻擊光效與震波",
-    "audio": "戰鬥音效與戰鼓",
+    "session": "按鍵、訊息與戰況初值",
     "officers": "敵將生成、決策、武器與傷害",
     "officer-hud": "敵將提示、運鏡與戰鬥重設",
     "riding-combat": "跳躍、騎乘與衝撞",
