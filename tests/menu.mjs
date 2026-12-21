@@ -64,6 +64,17 @@ export async function walk(page) {
   await click('#back20');
   await click('#tab21');
   await snap('stable');
+  await click('#guide21');
+  await snap('stable guide');
+  await key('Escape');
+  await key('ArrowDown');
+  await snap('second horse');
+  await click('#keep21');
+  await click('#let21');
+  await snap('release dialog');
+  await click('#cancel21');
+  await click('#equip21');
+  await snap('second horse leads');
   await click('#back21');
   await snap('back from stable');
   await click('#deploy18');
@@ -97,6 +108,9 @@ export async function walk(page) {
   });
   Object.assign(save.heroes[3].stages[1], { medal: 3, time: 300 });
   Object.assign(save.heroes[3].stages[5], { medal: 2, time: 400 });
+  // A new horse from a battle, which the stable opens on and marks as seen.
+  save.stable.serial = 4;
+  save.stable.horses.push({ id: 4, seed: 123456789, xp: 600, lock: false, fresh: true });
   await page.evaluate(
     (text) => localStorage.setItem('chixia.growth.7', text),
     JSON.stringify(save),
@@ -106,5 +120,13 @@ export async function walk(page) {
   await click('#chooseHero');
   await click('#chooseHero');
   await snap('missions with grades');
+  await click('#go21');
+  await snap('new horse');
+  await key('ArrowUp');
+  await snap('new horse seen');
+  await key('ArrowDown');
+  await click('#let21');
+  await click('#yes21');
+  await snap('new horse released');
   return record;
 }

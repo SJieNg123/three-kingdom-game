@@ -292,7 +292,7 @@
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
-`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L222　·　`open21` L231　·　`draw21` L239　·　`dialog21` L367　·　`keys21` L400　·　`report21` L424　·　`label21` L227
+`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L231　·　`open21` L240　·　`dialog21` L293　·　`keys21` L326　·　`report21` L350　·　`label21` L236　·　`view21` L249　·　`choose21` L261　·　`lock21` L266　·　`equip21` L272　·　`release21` L281　·　`closed21` L302　·　`guide21` L306　·　`leave21` L318　·　`stable21` L323
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
@@ -320,7 +320,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L13　·　`mountScreens` L27
+`Screens` L14　·　`mountScreens` L29
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -341,6 +341,10 @@
 ### [Settings.jsx](src/app/Settings.jsx)　選項畫面
 
 `rows` L6　·　`Settings` L11
+
+### [Stable.jsx](src/app/Stable.jsx)　軍馬廄
+
+`Coat` L28　·　`Roster` L37　·　`Abilities` L75　·　`Stable` L137
 
 ### [Missions.jsx](src/app/Missions.jsx)　選關、難度與載入畫面
 

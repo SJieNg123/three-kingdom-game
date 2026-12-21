@@ -211,8 +211,17 @@ function pay21(r) {
   };
 }
 window.mount21 = { get: () => horse21(lead21()), full: () => book18.stable.horses.length > 8 };
+// The stable screen shows horse pick21 and returns to page origin21. The note
+// replaces the line under the plate after an action. glimpse21 is a new horse
+// seen on this view: it still shows as new until another view.
 let origin21 = 'select',
-  pick21 = 1;
+  pick21 = 1,
+  note21 = '',
+  glimpse21 = null,
+  // The open dialog's title, text and confirmed action.
+  ask21 = { title: '', body: '', action: null },
+  // Set when the picked horse's button should scroll into view, and take focus.
+  reveal21 = null;
 const icon21 = (c) =>
   '<i class="coat21" style="background-position:' +
   (c % 3) * 50 +
@@ -232,156 +241,69 @@ function open21(from = page, text = '', select) {
   origin21 = from;
   const y = book18.stable;
   pick21 = select || y.horses.find((q) => q.fresh)?.id || y.active;
+  reveal21 = { focus: false };
   show('stable21');
-  draw21(text);
-  el('list21').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest' });
+  view21(text);
 }
-function draw21(text = '') {
-  const y = book18.stable,
-    q = y.horses.find((o) => o.id === pick21),
-    h = horse21(q),
-    current = q.id === y.active;
-  const active = horse21(lead21(y)),
-    list = el('list21'),
-    n = y.horses.length;
-  el('lead21').textContent = '出戰　' + active.name + '　・　' + active.lvl + ' 級';
-  el('count21').innerHTML = '軍馬名冊 <span>' + n + ' / 8</span>';
-  const scroll = list.scrollTop;
-  list.innerHTML = y.horses
-    .map((o) => {
-      const f = horse21(o);
-      return (
-        '<button aria-pressed="' +
-        (o.id === pick21) +
-        '" style="--hue:' +
-        hues21[f.c] +
-        '">' +
-        icon21(f.c) +
-        '<div><b>' +
-        f.name +
-        '</b><small>' +
-        coats21[f.c] +
-        '毛 ・ ' +
-        f.lvl +
-        ' 級</small></div><em>' +
-        (o.id === y.active ? '出戰' : o.fresh ? '新獲' : f.king ? '馬王' : o.lock ? '鎖定' : '') +
-        '</em></button>'
-      );
-    })
-    .join('');
-  list.scrollTop = scroll;
-  [...list.children].forEach(
-    (btn, j) =>
-      (btn.onclick = () => {
-        pick21 = y.horses[j].id;
-        draw21();
-        const b = list.children[j];
-        b.focus({ preventScroll: true });
-        b.scrollIntoView({ block: 'nearest' });
-      }),
-  );
-  el('plate21').style.setProperty('--hue', hues21[h.c]);
-  el('type21').textContent =
-    (h.king ? '馬王　・　' : q.fresh ? '新獲軍馬　・　' : '') + coats21[h.c] + '毛';
-  el('picture21').innerHTML = icon21(h.c);
-  el('name21').textContent = h.name;
-  el('exp21').textContent =
-    '等級 ' + h.lvl + '　・　' + (h.lvl === 5 ? '已滿級' : '經驗 ' + q.xp + ' / ' + steps21[h.lvl]);
-  el('gauge21').firstChild.style.width = (q.xp / (steps21[h.lvl] || 1400)) * 100 + '%';
-  el('appraise21').innerHTML =
-    '<span>眼神</span>' + eyes21[h.eye] + '　<i></i>　<span>體軀</span>' + build21[h.body];
-  el('stats21').innerHTML = h.stats
-    .map((num, j) => {
-      const diff = num - active.stats[j];
-      return (
-        '<div>' +
-        stats21[j] +
-        '<i><b style="width:' +
-        num / 5 +
-        '%"></b></i><strong>' +
-        num +
-        '</strong><small style="color:' +
-        (diff > 0 ? '#96f4c1' : '#ff9b7e') +
-        '">' +
-        (diff ? (diff > 0 ? '+' : '') + diff : '') +
-        '</small></div>'
-      );
-    })
-    .join('');
-  const a = elements21[h.affinity];
-  el('affinity21').innerHTML = a
-    ? '<b style="color:' + a[2] + '">' + a[0] + '</b>' + a[1]
-    : '<b>無</b>升至 3 級覺醒炎、冰或雷屬性';
-  el('skillsCount21').textContent = h.learned.length + ' / 4';
-  el('skills21').innerHTML =
-    h.learned.map((k) => '<div><b>' + arts21[k][0] + '</b>' + arts21[k][1] + '</div>').join('') +
-    (h.lvl < 5
-      ? '<p>' +
-        (h.lvl < 4 ? '每升一級習得一招，最多三招。<br>' : '') +
-        '滿級時四項能力皆達 485，可覺醒馬王魂。</p>'
-      : '');
-  el('news21').textContent =
-    n > 8
-      ? '馬廄額滿，出戰前請放歸 ' + (n - 8) + ' 匹。新馬已暫時保留。'
-      : text ||
-        '騎速 ×' +
-          h.pace.toFixed(2) +
-          '　・　減傷 ' +
-          h.guard +
-          '%　・　衝刺需 ' +
-          h.delay +
-          ' 秒　・　衝撞傷害 ' +
-          Math.round(100 * h.impact) +
-          '% 最大生命';
-  el('equip21').textContent = current ? '出戰中' : '選為坐騎';
-  el('equip21').disabled = current;
-  el('keep21').disabled = q.id === 1;
-  el('keep21').textContent = q.id === 1 ? '初始保留' : q.lock ? '解除鎖定' : '鎖定';
-  el('let21').disabled = q.id === 1 || current || q.lock;
-  el('keep21').onclick = () => {
-    q.lock = !q.lock;
-    save18();
-    draw21();
-  };
-  el('equip21').onclick = () => {
-    y.active = q.id;
-    q.fresh = false;
-    save18();
-    badge21();
-    draw21('全軍出戰坐騎已換為「' + h.name + '」。戰場上按 Z 上下馬。');
-  };
-  el('let21').onclick = () =>
-    dialog21('放歸軍馬', '「' + h.name + '」已培育至 ' + h.lvl + ' 級。放歸後無法找回。', () => {
-      y.horses.splice(y.horses.indexOf(q), 1);
-      pick21 = y.active;
-      save18();
-      badge21();
-      draw21('已放歸「' + h.name + '」。');
-    });
+// Shows the picked horse with an optional note. Viewing a new horse marks it seen.
+function view21(text = '') {
+  const q = book18.stable.horses.find((o) => o.id === pick21);
+  note21 = text;
+  glimpse21 = null;
   if (q.fresh) {
+    glimpse21 = q.id;
     q.fresh = false;
     save18();
     badge21();
   }
+  changed();
 }
-function dialog21(title, body, action) {
+function choose21(id) {
+  pick21 = id;
+  reveal21 = { focus: true };
+  view21();
+}
+function lock21() {
+  const q = book18.stable.horses.find((o) => o.id === pick21);
+  q.lock = !q.lock;
+  save18();
+  view21();
+}
+function equip21() {
+  const y = book18.stable,
+    q = y.horses.find((o) => o.id === pick21);
+  y.active = q.id;
+  q.fresh = false;
+  save18();
+  badge21();
+  view21('全軍出戰坐騎已換為「' + horse21(q).name + '」。戰場上按 Z 上下馬。');
+}
+function release21() {
+  const y = book18.stable,
+    q = y.horses.find((o) => o.id === pick21),
+    h = horse21(q);
+  dialog21('放歸軍馬', '「' + h.name + '」已培育至 ' + h.lvl + ' 級。放歸後無法找回。', () => {
+    y.horses.splice(y.horses.indexOf(q), 1);
+    pick21 = y.active;
+    save18();
+    badge21();
+    view21('已放歸「' + h.name + '」。');
+  });
+}
+function dialog21(title, body, action = null) {
+  ask21 = { title, body, action };
+  changed();
   const d = el('dialog21');
-  d.querySelector('h3').textContent = title;
-  d.querySelector('div').textContent = body;
-  el('yes21').hidden = !action;
-  el('yes21').onclick = () => {
-    d.close();
-    action();
-  };
-  el('cancel21').onclick = () => d.close();
   for (const k of d.parentElement.children) if (k !== d) k.inert = true;
-  d.onclose = () => {
-    for (const k of d.parentElement.children) k.inert = false;
-  };
   d.show();
   el('cancel21').focus();
 }
-el('guide21').onclick = () =>
+// Closing the dialog, by a button or Escape, makes the rest of the stable usable.
+function closed21() {
+  const d = el('dialog21');
+  for (const k of d.parentElement.children) k.inert = false;
+}
+function guide21() {
   dialog21(
     '相馬要訣',
     [
@@ -392,11 +314,15 @@ el('guide21').onclick = () =>
       '馬王　5 級時四項皆達 485，按毛色覺醒專屬魂技。馬廄可養八匹，出戰中、鎖定與初始赤兔不可放歸。',
     ].join('\n\n'),
   );
-el('tab21').onclick = () => open21();
-el('back21').onclick = () => {
+}
+function leave21() {
   show(origin21);
   badge21();
-};
+}
+// What the stable screen draws; the screen clears reveal21 once it has scrolled.
+const stable21 = () => ({ pick21, note21, glimpse21, ask21, reveal21 });
+const revealed21 = () => (reveal21 = null);
+el('tab21').onclick = () => open21();
 function keys21(e, k) {
   if (el('dialog21').open) {
     if (k === 'Escape') el('dialog21').close();
@@ -502,4 +428,31 @@ function report21(prize) {
 }
 window.mount21.report = report21;
 
-export { badge21, keys21, label21, open21, pay21, readYard21, yard21 };
+export {
+  arts21,
+  badge21,
+  build21,
+  choose21,
+  closed21,
+  coats21,
+  elements21,
+  equip21,
+  eyes21,
+  guide21,
+  horse21,
+  hues21,
+  keys21,
+  label21,
+  lead21,
+  leave21,
+  lock21,
+  open21,
+  pay21,
+  readYard21,
+  release21,
+  revealed21,
+  stable21,
+  stats21,
+  steps21,
+  yard21,
+};
