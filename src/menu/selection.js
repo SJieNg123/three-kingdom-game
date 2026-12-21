@@ -47,70 +47,20 @@ stories.push(
 let realm = 0,
   pickHouse = true;
 const preferred = realms.map((r) => r.members[0]);
-const tabs = portraits.map(([name], i) => {
-  const b = document.createElement('button');
-  b.innerHTML = '<i class="headShot" data-face="' + i + '"></i><span>' + name + '</span>';
-  b.onclick = () => {
-    chooseWarrior(i);
-    b.blur();
-  };
-  el('heroTabs').append(b);
-  return b;
-});
-const flags = realms.map((r, i) => {
-  const b = document.createElement('button');
-  b.innerHTML = '<span><b>' + r.title + '</b></span>';
-  b.style.setProperty('--color', r.tint);
-  b.onclick = () => {
-    chooseWarrior(preferred[i]);
-    selectStep(false);
-  };
-  el('houses').append(b);
-  return b;
-});
 function chooseWarrior(index) {
   ui.chosen = (index + portraits.length) % portraits.length;
+  ui.picks++;
   realm = realms.findIndex((r) => r.members.includes(ui.chosen));
-  const r = realms[realm];
   preferred[realm] = ui.chosen;
   front.dataset.hero = ui.chosen;
-  el('heroes').style.setProperty('--house', r.tint);
-  el('warlord').dataset.portrait = ui.chosen;
-  el('warlord')
-    .getAnimations()
-    .forEach((a) => a.cancel());
-  el('warlord').animate(
-    [
-      { opacity: 0.56, translate: '18px 0' },
-      { opacity: 1, translate: '0 0' },
-    ],
-    { duration: 300, easing: 'ease-out' },
-  );
-  el('story').textContent = stories[ui.chosen];
-  el('badgeHouse').textContent = r.title === '其他' ? '群雄' : r.title + '軍';
-  el('sealHouse').textContent = r.title;
-  for (let [i, id] of ['heroName', 'epithet', 'ultimateName', 'heroDesc'].entries())
-    el(id).textContent = portraits[ui.chosen][i];
-  flags.forEach((b, i) => b.setAttribute('aria-pressed', i === realm));
-  tabs.forEach((t, j) => {
-    t.setAttribute('aria-pressed', j === ui.chosen);
-    t.hidden = !r.members.includes(j);
-  });
-  el('heroPrev').hidden = el('heroNext').hidden = r.members.length === 1;
+  el('heroes').style.setProperty('--house', realms[realm].tint);
   if (page === 'school18') render18();
   else badge18();
   pickText();
 }
 function pickText() {
   el('heroes').dataset.step = pickHouse ? 'house' : 'hero';
-  el('pickTitle').textContent = pickHouse ? '勢力選擇' : '武將選擇';
-  el('chooseHero').firstElementChild.textContent = pickHouse ? '確認勢力' : '選擇關卡';
-  el('heroBack').lastElementChild.textContent = pickHouse ? '返回選單' : '選擇勢力';
-  el('pickHint').innerHTML = pickHouse
-    ? '<kbd>↑</kbd><kbd>↓</kbd> 切換勢力'
-    : realms[realm].members.length > 1
-      ? '<kbd>←</kbd><kbd>→</kbd> 切換武將'
-      : '<kbd>↑</kbd><kbd>↓</kbd> 切換勢力';
+  changed();
 }
 function selectStep(isHouse) {
   pickHouse = isHouse;
@@ -127,10 +77,6 @@ function stepWarrior(dir) {
   document.activeElement?.blur();
 }
 chooseWarrior(preferred[0]);
-el('heroPrev').onclick = () => stepWarrior(-1);
-el('heroNext').onclick = () => stepWarrior(1);
-el('heroBack').onclick = () => (pickHouse ? home() : selectStep(true));
-el('chooseHero').onclick = () => (pickHouse ? selectStep(false) : show('select'));
 let swipeStart;
 el('heroes').addEventListener('pointerdown', (e) => {
   swipeStart = e.target.closest('button') ? null : [e.clientX, e.clientY];
@@ -288,4 +234,17 @@ choose(0);
 home();
 enable();
 
-export { chooseRank, chooseWarrior, difficulty, launch, selectStep, setRank };
+export {
+  chooseRank,
+  chooseWarrior,
+  difficulty,
+  launch,
+  pickHouse,
+  preferred,
+  realm,
+  realms,
+  selectStep,
+  setRank,
+  stepWarrior,
+  stories,
+};

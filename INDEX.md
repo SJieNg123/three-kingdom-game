@@ -44,7 +44,7 @@
 
 ### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態與畫面訂閱
 
-`ui` L3　·　`changed` L20　·　`subscribe` L24　·　`currentVersion` L28
+`ui` L3　·　`changed` L22　·　`subscribe` L26　·　`currentVersion` L30
 
 ## 戰場
 
@@ -296,7 +296,7 @@
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
-`parse18` L55　·　`save18` L125　·　`storeLabel18` L135　·　`badge18` L142　·　`clock18` L174　·　`render18` L177　·　`tab18` L273　·　`enter18` L281　·　`close18` L307　·　`settle18` L363　·　`medal18` L170
+`parse18` L51　·　`save18` L121　·　`storeLabel18` L131　·　`badge18` L138　·　`clock18` L161　·　`render18` L164　·　`tab18` L260　·　`enter18` L268　·　`close18` L293　·　`settle18` L349　·　`medal18` L157　·　`ultimate18` L144
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
@@ -304,11 +304,11 @@
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L65　·　`openShop20` L104　·　`closeShop20` L115　·　`switch20` L121　·　`render20` L134　·　`dismiss20` L263　·　`keys20` L347　·　`strike20` L374　·　`showDrops19` L424
+`preview20` L65　·　`openShop20` L104　·　`closeShop20` L115　·　`switch20` L121　·　`render20` L134　·　`dismiss20` L263　·　`keys20` L347　·　`strike20` L374　·　`showDrops19` L423
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
-`chooseWarrior` L71　·　`pickText` L104　·　`selectStep` L115　·　`stepHouse` L120　·　`stepWarrior` L124　·　`setRank` L147　·　`chooseRank` L151　·　`launch` L155　·　`failure` L179　·　`deploy` L184
+`chooseWarrior` L50　·　`pickText` L61　·　`selectStep` L65　·　`stepHouse` L70　·　`stepWarrior` L74　·　`setRank` L93　·　`chooseRank` L97　·　`launch` L101　·　`failure` L125　·　`deploy` L130
 
 ### [screens.js](src/menu/screens.js)　React 畫面掛載
 
@@ -320,7 +320,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L12　·　`mountScreens` L25
+`Screens` L13　·　`mountScreens` L27
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -329,6 +329,10 @@
 ### [Icon.jsx](src/app/Icon.jsx)　menu.html 定義的 SVG 圖示
 
 `Icon` L2
+
+### [Heroes.jsx](src/app/Heroes.jsx)　勢力與武將選擇
+
+`Wheel` L32　·　`Warlord` L53　·　`Heroes` L69
 
 ### [Home.jsx](src/app/Home.jsx)　標題畫面的按鈕
 
