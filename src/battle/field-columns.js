@@ -1,0 +1,75 @@
+// Nearby marching formations share the campaign's head count. Intercepting
+// the front rank on open ground removes real troops from that army.
+const columns252=[]
+function fieldRanks252(dt){
+ columns252.length=0
+ if(roundEnd||bout)return
+ for(const f of forces){
+  if(!f.goal||!live(f)||dirDistance(f,p)>88)continue
+  if(!f.screen252){
+   const before=seed
+   f.screen252=Array.from({length:8},(_,k)=>{
+    const e={id:800+f.id*8+k,raider:true,band252:f,size:1,shown:false,run:k}
+    unitStats(e,k%3?SPEAR:SWORD)
+    Object.assign(e,{mode:0,roll:0,tilt:0,charge:0,vx:0,vy:0,vz:0,y:0,clock:0,spin:0,twist:0})
+    return e
+   })
+   seed=before
+  }
+  for(let j=0;j<f.screen252.length;j++){
+   const e=f.screen252[j]
+   if(e.health<=0&&!e.mode)continue
+   if(j>=f.men&&!e.mode)continue
+   const a=f.dir,x=(j%2?1:-1)*(j%4<2?.78:1.18),z=Math.floor(j/2)*1.52+.72
+   let tx=f.x+x*cos(a)+z*sin(a),tz=f.z-x*sin(a)+z*cos(a)
+   if(!e.shown||dirDistance(e,f)>23){
+    e.x=tx;e.z=tz;e.shown=true
+   }
+   const ox=e.x,oz=e.z
+   if(e.mode){
+    e.clock+=dt;e.vy-=dt*21;e.y+=dt*e.vy;e.tilt+=e.spin*dt;e.roll+=e.twist*dt
+    e.x+=dt*e.vx;e.z+=dt*e.vz
+    if(e.y<=0){
+     if(e.mode===1){e.mode=2;e.clock=0;sfx('land')}
+     e.y=0;e.tilt=PI/2;e.vx=e.vz=e.vy=e.roll=0
+     if(e.clock>(e.downFor||.47)){e.mode=0;e.tilt=0;e.wait=.65;e.downFor=0}
+    }
+   }else{
+    e.exposed=max(0,e.exposed-dt)
+    const range=dirDistance(e,p)
+    const fight=!f.blue&&!contested(town)&&range<7&&dirDistance(f,p)<11
+    if(fight){
+     tx=p.x;tz=p.z;e.wait-=dt
+     if(e.charge){
+      const prev=e.charge;e.charge+=dt*e.will
+      if(prev<.47&&e.charge>=.47&&range<e.reach+.42&&jumpY<1.3)hurtHero(e.atk)
+      if(e.charge>.76){e.charge=0;e.wait=1.25}
+     }else if(range<e.reach&&e.wait<=0)e.charge=.001
+    }else e.charge=0
+    const dx=tx-ox,dz=tz-oz,d=hypot(dx,dz)||.0001
+    const step=min(max(0,d-(fight?e.slot:0)),dt*(fight?4.4:12))
+    e.dir=fight?atan2(-dx,-dz):a
+    e.run+=step*2.52;e.x+=dx*step/d;e.z+=dz*step/d
+   }
+   for(const c of atlas.forts){
+    if(abs(e.x-c.x)>edge252+alarm252||abs(e.z-c.z)>edge252+alarm252)continue
+    if(e.health>0&&!e.mode)warn252(c,e,f.blue)
+    collide252(c,e,ox,oz,.47,f.blue)
+   }
+   columns252.push(e)
+  }
+ }
+}
+function drawRanks252(i){
+ for(const e of columns252){
+  if(i>=COUNT+136||dirDistance(e,p)<1.08)continue
+  const color=e.band252.blue?allyBlue:rgb('#ff9273'),step=e.mode?0:.45*sin(e.run)
+  put(shadows,i+1,e.x,.022,e.z,1.55,1.13,1,'#130c06',false,-PI/2)
+  put(parts[0],i,e.x,e.y+.79,e.z,1,1,1,color,false,e.tilt,e.dir,e.roll)
+  for(let j=0;j<2;j++)joint(parts[1],2*i+j,j?.141:-.141,.027,0,j?step:-step,0,j?.105:-.105,color)
+  gear(e,i,color);i++
+ }
+ return i
+}
+function fieldFoes252(){return columns252.some(e=>!e.band252.blue&&e.health>0)}
+

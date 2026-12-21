@@ -1,0 +1,161 @@
+<div id="front" data-page="home">
+ <div id="cover"></div><div id="mist"></div><div id="sparks"></div>
+ <svg style="display:none"><defs>
+ <symbol id="tune" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M14 10L34 5v21c0 6-12 9-12 3 0-4 6-6 9-5V16l-14 3.5V30c0 6-12 9-12 3 0-4 6-6 9-5z"/></symbol>
+ <symbol id="swords" viewBox="0 0 48 48"><path stroke-width="2" d="M6 4l8 3 24 26-5 5L7 12zM25 16l9-9 8-3-1 8-10 10M22 30l-7 8-5-5 7-8M6 29l13 13M42 29L29 42M35 35l7 7M13 35l-7 7M10 9l24 25"/><path d="M5 28l15 15M43 28L28 43" stroke-width="3"/></symbol>
+ <symbol id="cog" viewBox="0 0 48 48"><path stroke-width="2.6" d="M20 5h8l1 5 4 2 5-2 5 7-4 4v6l4 4-5 7-5-2-4 2-1 5h-8l-1-5-4-2-5 2-5-7 4-4v-6l-4-4 5-7 5 2 4-2Z"/><circle cx="24" cy="24" r="7.8" stroke-width="2.6"/></symbol>
+ <symbol id="right" viewBox="0 0 40 40"><path d="M11 4l18 16-18 16 10-16z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="day" viewBox="0 0 40 40"><circle cx="20" cy="20" r="8"/><path d="M20 3v5m0 24v5M3 20h5m24 0h5M8 8l4 4m16 16 4 4M8 32l4-4m16-16 4-4" stroke-width="2.6"/></symbol>
+ </defs></svg>
+ <div id="brand" role="img" aria-label="赤霞關・破城之戰">
+  <div id="script"><span>赤</span><span>霞</span><span>關</span><b>三國</b></div>
+  <div id="legend"><i></i>破城之戰<i></i></div>
+ </div>
+ <button id="music" aria-pressed="true" aria-label="音樂"><svg viewBox="0 0 40 40"><use href="#tune"/><path id="cross" d="M5 5l30 30" stroke-width="3.6"/></svg></button>
+ <div id="edition"><small>V25.2</small>曠野奇襲</div><section id="home">
+  <button class="warBtn primary" id="play"><svg><use href="#swords"/></svg><span>開始遊戲</span></button>
+  <button class="warBtn" id="options"><svg><use href="#cog"/></svg><span>選　項</span></button>
+ </section>
+ <section id="settings" hidden>
+  <h2 class="sectionTitle"><i></i>選項<i></i></h2>
+  <div class="row" id="volume"><div><svg><use href="#tune"/></svg>音樂音量</div><button aria-label="降低音樂音量"><svg><use href="#right"/></svg></button><span class="ticks"></span><output>5</output><button aria-label="提高音樂音量"><svg><use href="#right"/></svg></button></div>
+  <div class="row" id="brightness"><div><svg><use href="#day"/></svg>畫面亮度</div><button aria-label="降低畫面亮度"><svg><use href="#right"/></svg></button><span class="ticks"></span><output>3</output><button aria-label="提高畫面亮度"><svg><use href="#right"/></svg></button></div>
+  <button class="warBtn primary" id="back">返回選單</button>
+ </section>
+ <section id="heroes" hidden>
+ <div id="tapestry"></div><div id="warlord"></div><div id="scrollMist"></div>
+ <svg id="wheel" viewBox="0 0 800 800" aria-hidden="true">
+ <g fill="none" stroke="currentColor"><circle cx="400" cy="400" r="398"/><circle cx="400" cy="400" r="388" stroke-width="8"/><circle cx="400" cy="400" r="336" stroke-width="3"/><circle cx="400" cy="400" r="326"/><circle cx="400" cy="400" r="299" stroke-width="14" stroke-dasharray="2 7.4"/>
+ <defs><path id="meander" stroke-width="7" d="M355 60V27h47v21h-26v-7m31-13h38v34h-22V42h9"/></defs><use href="#meander" transform="rotate(0 400 400)"/><use href="#meander" transform="rotate(15 400 400)"/><use href="#meander" transform="rotate(30 400 400)"/><use href="#meander" transform="rotate(45 400 400)"/><use href="#meander" transform="rotate(60 400 400)"/><use href="#meander" transform="rotate(75 400 400)"/><use href="#meander" transform="rotate(90 400 400)"/><use href="#meander" transform="rotate(105 400 400)"/><use href="#meander" transform="rotate(120 400 400)"/><use href="#meander" transform="rotate(135 400 400)"/><use href="#meander" transform="rotate(150 400 400)"/><use href="#meander" transform="rotate(165 400 400)"/><use href="#meander" transform="rotate(180 400 400)"/><use href="#meander" transform="rotate(195 400 400)"/><use href="#meander" transform="rotate(210 400 400)"/><use href="#meander" transform="rotate(225 400 400)"/><use href="#meander" transform="rotate(240 400 400)"/><use href="#meander" transform="rotate(255 400 400)"/><use href="#meander" transform="rotate(270 400 400)"/><use href="#meander" transform="rotate(285 400 400)"/><use href="#meander" transform="rotate(300 400 400)"/><use href="#meander" transform="rotate(315 400 400)"/><use href="#meander" transform="rotate(330 400 400)"/><use href="#meander" transform="rotate(345 400 400)"/></g></svg>
+ <header id="pickHeading"><i>出陣</i><h2 id="pickTitle"></h2></header>
+ <div id="warBrand">赤霞關 <i>破城之戰</i></div>
+ <nav id="houses" aria-label="勢力"></nav>
+ <div id="sealHouse"></div>
+ <div id="heroFile">
+   <div id="caption"><span id="epithet"></span></div>
+   <div id="calligraphy"><strong id="heroName" aria-live="polite"></strong><i id="badgeHouse"></i></div>
+   <div id="paper">
+    <p id="story"></p>
+    <div id="talentLine"><b id="ultimateName"></b><span id="heroDesc"></span></div>
+    <div id="pickGear"><button id="open18"><b>武將養成</b><span id="profile18"></span><i id="points18"></i></button>
+    <button id="quick19"></button></div>
+   </div>
+ </div>
+ <nav id="lineup" aria-label="武將">
+  <button id="heroPrev" aria-label="上一位武將"><svg><use href="#right"/></svg></button>
+  <div id="heroTabs"></div>
+  <button id="heroNext" aria-label="下一位武將"><svg><use href="#right"/></svg></button>
+ </nav>
+ <footer id="pickFooter">
+ <button id="heroBack"><kbd>Esc</kbd><span>返回選單</span></button>
+ <div id="pickHint"></div>
+ <button id="chooseHero"><span>確認勢力</span><kbd>Enter</kbd><svg><use href="#right"/></svg></button>
+ </footer>
+</section>
+<section id="school18" hidden aria-label="武將養成">
+ <div id="folio18">
+  <header><h2 class="gold">武將養成</h2><nav><button id="talents18" aria-pressed="true">天賦圖</button><button id="armTab19" aria-pressed="false">武器庫</button><button id="shopTab20">鐵匠鋪</button><button id="tab21">馬廄</button><button id="ledger18" aria-pressed="false">征戰錄</button></nav></header>
+  <div id="head18">
+   <div class="step18"><button id="prev18" aria-label="上一位武將"><svg><use href="#right"/></svg></button><strong id="officer18"></strong><button id="next18" aria-label="下一位武將"><svg><use href="#right"/></svg></button></div>
+   <div id="xp18"><div><b id="title18"></b><span id="total18"></span></div><div class="lane18"><i id="merit18"></i></div></div>
+   <div id="spare18">可用天賦點 <b id="balance18"></b></div>
+  </div>
+  <div id="tree18">
+   <div class="caption18"><span>每階獲得一點，沿箭頭依序修習。再點已學招式，退還該招及後續點數。</span><button id="clear18">重配天賦</button></div>
+   <div id="branches18"></div>
+   <div id="status18" role="status"></div>
+  </div>
+  <div id="arm19" hidden>
+ <aside id="case201">
+ <h3 id="inscription201"></h3>
+ <div id="sigil201" class="disc201"></div>
+ <h4 id="caption201"></h4>
+ <div id="guide201"></div>
+ <button id="seek201"></button>
+</aside>
+<div id="bar19"><span id="space19"></span><button id="sort19">依取得順序 ⇅</button><span id="info19" role="status"></span></div>
+ <div id="compare19">
+  <div id="list19" aria-label="武器清單"></div>
+  <article id="current19"></article><article id="picked19"></article>
+ </div>
+ <div id="action19"><span id="delta19"></span><button id="scrap19">分解</button><button id="open20">鐵匠鋪</button><button id="lock19">鎖定</button><button id="equip19">裝備</button></div>
+</div>
+<div id="history18" hidden>
+   <div class="caption18" id="summary18"></div>
+   <div id="entries18"></div>
+   <div class="explain18">手動通關記最高評價與最快時間。丙為起評，450 分乙、650 分甲、850 分神。<br>用過自動展示的戰役不列入紀錄。每將各關各難度首次自動勝利可得 150 戰功。</div>
+  </div>
+  <footer><button class="warBtn" id="return18">返回選將</button><button class="warBtn primary" id="deploy18">選擇關卡<svg><use href="#right"/></svg></button>
+   <div id="tools18"><span id="storage18"></span><div><button id="write18">匯出存檔</button><button id="read18">匯入存檔</button></div></div>
+  </footer>
+ </div>
+ <section id="shop20" hidden aria-label="鐵匠鋪">
+ <svg style="display:none" aria-hidden="true"><defs>
+ <symbol id="iron20" viewBox="0 0 48 44"><g stroke="#ffedb4" stroke-width="1.3" fill="#526479"><path d="M2 27 28 12 39 14 46 25 19 40 3 36Z"/><path d="M2 27 19 31 46 16 30 12Z" fill="#ced6d7"/><path d="M2 27 5 17 30 4 42 7 46 16 19 31Z"/><path d="M5 17 17 20 42 7 30 4Z" fill="#f6efd4"/><path d="M17 20 19 31 46 16 42 7Z" fill="#859ea9"/></g></symbol>
+ <symbol id="coal20" viewBox="0 0 48 44"><path d="M3 31 7 16 22 6 36 7 46 26 33 38 17 40Z" fill="#641e12" stroke="#ffad52" stroke-width="2"/><path d="M8 16 21 19 33 10 43 25 29 30 15 27Z" fill="#c34318"/><path d="M4 31 16 26 22 17 35 8M22 17 30 31 44 26M30 31 32 37M17 26 20 37M8 16 22 17" stroke="#ffd269" stroke-width="2.4"/></symbol>
+ </defs></svg>
+ <div id="smith20">
+  <header><h2 class="gold">鐵匠鋪</h2><b id="owner20"></b><div id="purse20"></div></header>
+  <nav id="tabs20"><button>鍛造</button><button>強化</button><button>分解</button></nav>
+  <main>
+   <aside><h3 id="listTitle20"></h3><div id="stock20"></div></aside>
+   <article>
+    <div id="blade20"></div>
+    <div id="plan20"></div>
+    <div id="fee20"></div>
+   </article>
+  </main>
+  <p id="notice20" role="status"></p>
+  <footer><button id="back20" class="warBtn">返回武器庫</button><button id="apply20" class="warBtn primary"></button></footer>
+ </div>
+ <aside id="sources20">
+  <h4>手動戰役　・　取材</h4>
+  <div><b>玄鐵</b>每擊破 50 人得 1 份，上限 6 份。<br>通關依難度另得 2 至 4 份。</div>
+  <div><b>赤炭</b>單挑首勝、三令全成、通關各得 1 份。</div>
+ </aside>
+ <div id="confirm20" hidden role="dialog" aria-modal="true" aria-labelledby="title20">
+  <div><h3 id="title20"></h3><div id="summary20"></div>
+   <button id="cancel20">取消</button><button id="accept20">確認</button>
+  </div>
+ </div>
+</section>
+<input type="file" id="file18" accept=".json,application/json" hidden>
+ <div id="confirm18" role="dialog" aria-modal="true" hidden><div><h3 id="importTitle18"></h3><p id="preview18"></p><button id="cancel18">取消</button><button id="accept18">確認取代</button></div></div>
+</section>
+<section id="stable21" hidden aria-label="軍馬廄">
+ <header><h2 class="gold">軍馬廄</h2><b id="lead21"></b><span>全軍共用　・　出戰前選擇軍馬</span></header>
+ <div id="field21">
+ <aside><div id="count21"></div><div id="list21"></div></aside>
+ <article id="plate21"><div id="type21"></div><div id="halo21"></div><div id="picture21"></div>
+ <h2 id="name21" class="gold"></h2><div id="exp21"></div><div id="gauge21"><i></i></div>
+ <div id="appraise21"></div></article>
+ <section id="scroll21"><h3>軍馬能力<small>上限 500</small></h3>
+ <div id="stats21"></div><div id="affinity21"></div><h3>習得特技<small id="skillsCount21"></small></h3>
+ <div id="skills21"></div></section>
+ </div>
+ <div id="news21" role="status"></div>
+ <footer><button id="back21" class="warBtn">返回</button><button id="guide21">相馬要訣</button><button id="let21">放歸</button><button id="keep21">鎖定</button><button id="equip21" class="warBtn primary">出戰</button></footer>
+ <dialog id="dialog21"><h3 class="gold"></h3><div></div><button id="cancel21">返回</button><button id="yes21" hidden>確認放歸</button></dialog>
+</section>
+<section id="select" hidden>
+  <h2 class="sectionTitle"><i></i>選擇關卡<i></i></h2>
+  <div id="carousel">
+   <button class="arrow" id="prev" aria-label="上一關"><svg><use href="#right"/></svg></button>
+   <div id="cards"></div>
+   <button class="arrow" id="next" aria-label="下一關"><svg><use href="#right"/></svg></button>
+  </div>
+  <div id="selectionActions"><button class="warBtn" id="return">返回選將</button><button class="warBtn" id="go21">馬廄</button><button class="warBtn primary" id="chooseRank"><svg><use href="#swords"/></svg>選擇難度</button></div>
+ </section>
+ <section id="difficulty" hidden>
+  <h2 class="sectionTitle"><i></i>選擇難度<i></i></h2>
+  <div id="missionName"></div>
+  <div id="ranks" role="group" aria-label="難度">
+   <button><span>簡單</span></button>
+   <button><span>普通</span></button>
+   <button><span>困難</span></button>
+  </div>
+  
+  <div id="rankActions"><button class="warBtn" id="pickAgain">返回選關</button><button class="warBtn" id="rank21">軍馬</button><button class="warBtn primary" id="launch"><svg><use href="#swords"/></svg>開始遊戲</button></div>
+ </section>
+ <section id="loading" hidden><div id="loadingText" role="status">整軍待發</div><button class="warBtn" id="retry" hidden>返回選單</button></section>
+</div>

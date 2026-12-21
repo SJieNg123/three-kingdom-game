@@ -1,0 +1,62 @@
+# 赤霞關・破城之戰　V25.2 曠野奇襲
+
+**原版重建版**　保留 V25.2 發布時的程式文字與順序，將圖片、字型及原始碼拆為獨立檔案。未修改時，以鎖定版本建置的 dist/index.html 與 GitHub 提交 93400f4 的 index.html 逐位元組相同。
+
+[檔案與函式索引](INDEX.md)　·　[開發計畫](PLAN.md)　·　[原始發布提交](https://github.com/SJieNg123/three-kingdom-game/commit/93400f4)
+
+## 從哪裡開始讀
+
+| 想確認的行為 | 入口 | 接著看 |
+|---|---|---|
+| 選角與出戰 | [selection.js](src/menu/selection.js) 的 launch | [lifecycle.js](src/battle/lifecycle.js) 的 startMission、restart |
+| 逐幀執行與輸入 | [loop.js](src/battle/loop.js) 的 frame、simulate、fight | [camera.js](src/battle/camera.js) 的 relativeMove、updateOrbit、lens |
+| 地圖、尺寸與道路 | [layouts.js](src/battle/layouts.js) 的 layouts | [terrain.js](src/battle/terrain.js)、[forts.js](src/battle/forts.js) |
+| 軍團跨野行軍 | [navigation.js](src/battle/navigation.js) 的 openPath252 | [campaign.js](src/battle/campaign.js) 的 march、[field-columns.js](src/battle/field-columns.js) |
+| 搶門與攻城 | [gates.js](src/battle/gates.js) 的 watch252、collide252、rush252 | [siege.js](src/battle/siege.js) 的 unseal、[wall-battle.js](src/battle/wall-battle.js) 的 inner25 |
+| 戰鬥與技能 | [combat.js](src/battle/combat.js) 的 knock | [combos.js](src/battle/combos.js)、[abilities.js](src/battle/abilities.js)、[riding-combat.js](src/battle/riding-combat.js) |
+| 戰功與存檔相容 | [saves.js](src/menu/saves.js) 的 parse18、settle18 | [weapons.js](src/menu/weapons.js)、[stable.js](src/menu/stable.js) |
+
+### 追蹤一次搶門
+
+1. 每個物理步驟由 fight 呼叫 watch252。warn252 比對城池歸屬、單位陣營與距離。每道門用自己的 hold、alert、open、passed 記錄狀態。
+2. [terrain.js](src/battle/terrain.js) 內 alarm252 設定警戒半徑，close252 設定關門秒數。城門動畫在 [siege-view.js](src/battle/siege-view.js) 的 drawSiege。
+3. 移動後 [siege-input.js](src/battle/siege-input.js) 的 frontCollision 交給 collide252 判斷牆面、門縫與移動方向。aperture252 根據開度算出可通行的半寬。
+4. 成功穿過門檻後 rush252 令該門重新開啟。雙門城的 unseal 轉入 inner25，仍需突破內門。測試案例在 [terrain.js](tests/terrain.js) 與 [siege.js](tests/siege.js)。
+
+## 本機建置
+
+使用 Node.js 20 或以上及 npm。已在 Node.js 24 測試。在解壓後包含 package.json 的目錄執行下列指令。
+
+```sh
+npm ci
+npm run build
+npm run debug
+```
+
+用支援 WebGL 2 的瀏覽器直接開啟 **dist/index.html** 即可離線遊玩。**dist/debug.html** 使用未壓縮的戰鬥程式，適合開啟瀏覽器開發者工具下斷點。修改 src 後重新執行對應的建置指令，再重新整理頁面。若在限制本機檔案的瀏覽器測試，可在專案目錄執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` 並開啟 [本機遊戲](http://127.0.0.1:8000/)。
+
+遊戲將進度存在瀏覽器的 localStorage。換檔名、開啟位置或網站時，請先從「武將養成」匯出 JSON 備份。測試程式使用獨立的臨時瀏覽器環境。
+
+## 檔案與載入順序
+
+- [src/order.json](src/order.json) 列出兩組 JavaScript 的組裝順序。每組內共用作用域和狀態。拆分依功能分界，各檔案仍須組裝後一起執行。新增檔案時須在對應群組加入檔名與說明，留意頂層變數的初始化先後。
+- [scripts/assemble.mjs](scripts/assemble.mjs) 組合選單閉包與延遲初始化的戰場。後者由 esbuild 打包 Three.js。選單在第一次出戰時呼叫 window.mountBattle，戰場準備完成後透過 window.campaign.deploy 啟動關卡。
+- [src/ui](src/ui) 包含頁面模板、選單和樣式。assets 的參照路徑相對於專案根目錄，建置時會自動嵌入圖片與字型。請保留模板的佔位註解。模型、音效和多數特效由 JavaScript 產生。字型沿用 V25.2 的 WOFF 子集，新增字元可能會由系統字型補足。
+- 原始函式名稱保留歷版數字後綴，方便比對。例子包括馬匹的 21、士氣的 231、戰術的 24、雙門的 25 和原野的 252。
+
+## 自動測試
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+已有 Chromium 時可省略下載並將環境變數 CHROMIUM 設為瀏覽器執行檔的完整路徑。Linux 會自動檢查 /usr/bin/chromium。
+
+[測試入口](tests/run.mjs) 逐組開啟獨立頁面。四組模擬測試固定亂數並手動推進時間，涵蓋原野及城門 40 項、攻城 73 項、軍團戰術 61 項、士氣 55 項。最後用不含測試程式的發行版確認離線出戰、1920 × 1080 畫布和 WebGL 2。測試不評估實機 FPS。
+
+## 版本與授權
+
+對照版本為 [93400f4](https://github.com/SJieNg123/three-kingdom-game/tree/93400f4)。該版發行檔的 SHA-256 為 `1da231de99c2871525c5da7cafd24d57cb9ae56e18953548e1703861db68b640`。
+
+專案授權見 [LICENSE](LICENSE)，Three.js 和 Yuji Boku 的授權見 [licenses](licenses)。本專案不含個人存檔或登入憑證。

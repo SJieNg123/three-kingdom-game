@@ -1,0 +1,160 @@
+// Same volumes for both warriors and commanders. +Z is behind at yaw zero.
+const windReach=[0,10,10,12,11,12.5,13,14,15],windAngle=[0,PI/2,PI/2,PI*.71,TAU,PI*.81,PI*.9,PI*.95,TAU]
+function inFan(source,target,n){
+ let x=target.x-source.x,z=target.z-source.z,d=hypot(x,z)
+ return d<=windReach[n]&&(n===4||d<.001||-sin(source.dir)*x-cos(source.dir)*z>=d*cos(windAngle[n]*.5))
+}
+const pulseRadius=i=>12.95*1.1**i
+const pulseScale=i=>i===5?0:1.1**i
+const squalls=Array.from({length:8},()=>{
+ let sheet=mesh(new T.PlaneGeometry(1,1,88,5),new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,forceSinglePass:true}),scene,false)
+ let g=sheet.geometry
+ g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*4),4))
+ sheet.frustumCulled=false;sheet.visible=false;sheet.renderOrder=5
+ return {sheet,life:0}
+})
+let gustIndex=0
+function gust(o,r,angle,kind,high=0){
+ if(o===p)high+=climbY
+ let q=squalls[gustIndex++%squalls.length]
+ let colors=kind==='ice'?['#0759dd','#48ddff','#f2ffff']:kind==='fire'?['#f32609','#ff8417','#fff6a6']:kind==='dark'?['#160526','#912cff','#efbdff']:kind==='gold'?['#a45209','#ffae24','#ffefbd']:kind==='song'?['#0c9c96','#59fce0','#fff8b1']:['#036440','#4fff9e','#e6fff6']
+ let ttl=kind==='song'?.5:kind==='fire'?.8:.386
+ Object.assign(q,{x:o.x,z:o.z,dir:o.dir,span:angle,kind,high,r,life:ttl,ttl})
+ let vtx=q.sheet.geometry.attributes.color
+ for(let i=0;i<=88;i++)for(let k=0;k<=5;k++){
+ let c=rgb(colors[[0,0,1,1,2,1][k]]),a=[0,.22,.55,.77,1,0][k]*(angle===TAU?1:clamp(sin(PI*i/88)*4))
+ vtx.setXYZW(k*89+i,c.r,c.g,c.b,a)
+ }
+ vtx.needsUpdate=true
+ let wind=kind==='wind'
+ for(let i=0;i<32;i++){
+ let a=o.dir+angle*(i/31-.5),d=r*(wind?.41:.24)
+ emit(0,o.x-sin(a)*d,.41+high,o.z-cos(a)*d,-sin(a)*r*1.44,rand(1,4),-cos(a)*r*1.44,.41,.031,colors[i%3])
+ }
+ if(wind){note(390,2700,.26,.39,0,1.6);note(1345,199,.39,.25,.02,1.1)}
+}
+const weakenMarks=batch(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:0x83ffee}),COUNT+1)
+const barrier=mesh(new T.SphereGeometry(1,32,16,PI*.22,PI*.56,.25,2.6),new T.MeshBasicMaterial({color:0x52ddff,transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false}),scene,false)
+barrier.visible=false
+function drawArts(dt){
+ for(let q of squalls){
+ let m=q.sheet
+ q.life=max(0,q.life-dt)
+ m.visible=q.life>0
+ if(!m.visible)continue
+ let t=1-q.life/q.ttl,ring=q.span===TAU,pos=m.geometry.attributes.position
+ m.material.opacity=1-t**2
+ for(let i=0;i<=88;i++){
+ let a=q.dir+(i/88-.5)*q.span,s=sin(a),c=cos(a)
+ for(let k=0;k<=5;k++){
+ let f=k/5,r=q.r*(.23+.77*(1-(1-t)**2))*(.68+f*.385)
+ let h=q.kind==='fire'?f*(1.9+.51*sin(a*23+t*8))+.15:q.kind==='song'?.19+f*.37+.14*sin(16*a-9*t):q.high+.55+.58*f+.29*sin(a*3+5*t)+.17*sin(a*7-2*t)
+ pos.setXYZ(k*89+i,q.x-s*r,h,q.z-c*r)
+ }}
+ pos.needsUpdate=true
+ }
+ let count=0
+ if(armyHere&&!gate)for(let e of enemies)if(e.health>0&&e.exposed>0&&!obstruct17(e))put(weakenMarks,count++,e.x,2.19+e.y,e.z,.069,.181,.069,null)
+ if(general?.exposed>0&&general.health>0&&!obstruct17(general))put(weakenMarks,count++,general.x,2.56,general.z,.11,.21,.11,null)
+ flush(weakenMarks,count)
+ barrier.visible=hero.visible&&(blocking||guardGlow>0)
+ if(barrier.visible){
+ barrier.rotation.y=p.dir+PI;barrier.position.set(p.x,jumpY+1.17+.86*ride,p.z)
+ barrier.scale.set(1.08,1.27,1.2+.48*ride)
+ barrier.material.opacity=.125+.33*clamp(guardGlow*6)
+ }
+}
+function pluck(index){
+ const f=[293.66,369.99,440,493.88,587.33,739.99][index]
+ note(f,f*.998,1.31,.29,0,0,'triangle')
+ note(f*2.01,f*2,.7,.105,.014);note(f*3.04,f*3,.44,.051,.01)
+ note(f*4,f*1.68,.067,.118,0,2.7)
+ if(index===5){note(f*.5,f*.5,1.28,.27,.12);note(125,37,.8,.58)}
+}
+function hurl(e,source,force){
+ let dx=e.x-source.x,dz=e.z-source.z,d=hypot(dx,dz)
+ if(d<.01){dx=1;dz=0;d=1}
+ e.guard=e.charge=0
+ if(e===general){
+ Object.assign(e,{knockTime:2.37,knockAge:0,ramX:dx/d*force,ramZ:dz/d*force,rollTime:0,blockPose:0,airTime:1.15})
+ if(e.champion!=null){e.cast=-1;e.attack=0;e.wait=1.5}
+ }else Object.assign(e,{mode:1,y:max(e.y,0),vx:dx/d*force,vz:dz/d*force,vy:rand(12,16),clock:0,spin:rand(-8,8),twist:rand(-4,4),guard:0,rockCharge:0,raising:0,downFor:1.1})
+}
+function songPulse(i){
+ if(i===0)blast17();if(i===5){spirit17.flare=.89;spirit17.cx=p.x;spirit17.cz=p.z}
+ let r=pulseRadius(i)*(powered17()?1.25:1)*(specialWeapon201()&&playerId()===4?1.2:1),hits=0
+ gust(p,r,TAU,'song');pluck(i)
+ if(contested(town)){
+ if(i===5&&(street25()||onWall25()))for(let e of town.siege.crew)if(e.health>0&&dirDistance(e,p)<=r)impact25(town.siege,e,0,true)
+ if(i<5)siegeAttack(r,armed19(true,null,true)*pulseScale(i)*(skill18(0,3)?1.3:1),true,i===4);return}
+ if((gate||!armyHere)&&!enemies14()&&!fieldFoes252())return
+ function affect(e){
+ if(!e||e.health<=0||hypot(e.x-p.x,e.z-p.z)>r)return
+ hits++
+ hitUI(e);if(i===5){if(legendary19()&&(!specialWeapon201()||playerId()===2))e.exposed=max(specialWeapon201()?6:3,e.exposed||0);else if(e.exposed<=.08)e.exposed=0;hurl(e,p,powered17()?rand(19,24):rand(12,17));return}
+ let def=e===general?captainDefense(e):resistance(e)
+ e.health=max(0,e.health-dmg(armed19(true,null)*pulseScale(i)*(skill18(0,3)?1.3:1)*(e.exposed>0?1.25:1),def))
+ if(i===0)e.exposed=max(e.exposed||0,2.51)
+ if(e===general)e.flinch=.86
+ if(e.health===0){
+ if(e===general)onCaptainDeath(e)
+ else{onTroopDeath(e);hurl(e,p,4);e.vy=5}
+ }
+ emit(1,e.x,1.33,e.z,0,.63,0,.28,1.02,'#46e8dc')
+ }
+ if(!gate)affect(general)
+ if(!bout)for(let e of targets14())affect(e)
+ if(hits){combo+=hits;record=max(record,combo);comboTime=3.35;pop=.21}
+ if(i===5){shake=.19;flash=.29;note(2147,84,.65,.5,0,.79)}
+ capture()
+}
+function captainDefense(g){return g.def*(g.exposed>0?.75:1)*(g.dark>0?1.3:1)}
+function interruptRun(){
+ if(keys.has('ShiftLeft')||keys.has('ShiftRight'))runLocked=true
+ running=false;blocking=false
+}
+function blockHit(ranged){
+ if(!blocking)return false
+ let cost=ranged?1:2
+ if(guardLeft<cost){guardBroken=true;blocking=false;guardLeft=0;return false}
+ if(bout)parry12();else parry16();guardLeft-=cost;guardGlow=.19;clash(p,1.48+jumpY+ride)
+ if(!guardLeft){blocking=false;guardBroken=true}
+ return true
+}
+function stance(dt){
+ if(bout)demoGuard12()
+ let guarding=keys.has('KeyN')||bout?.autoGuard
+ guardGlow=max(0,guardGlow-dt)
+ if(!guarding){guardBroken=false;guardLeft=0}
+ if(!keys.has('ShiftLeft')&&!keys.has('ShiftRight'))runLocked=false
+ blocking=!hurtState19()&&!art16.roll&&!art16.hold&&!!guarding&&!guardBroken&&guardLeft>0&&attack<=0&&ult<0&&!cutTime&&!roundEnd
+ guardPose=lerp(guardPose,+blocking,1-Math.exp(-22*dt))
+}
+function actionHUD(){
+ $('runHint').classList.toggle('down',running)
+ $('guardHint').classList.toggle('down',blocking)
+ $('guardMeter').hidden=!(keys.has('KeyN')||bout?.autoGuard)||cutTime>0
+ $('guardMeter').classList.toggle('spent',guardBroken)
+ $('guardText').textContent=guardBroken?'格擋耗盡　鬆開 N':blocking?'防禦':'待防禦'
+ for(let i=0;i<6;i++)$('guardSlots').children[i].classList.toggle('filled',i<guardLeft)
+ $('weak').hidden=exposed<=0
+ $('qinCount').hidden=!scholar||ult<0&&!qinTail
+ $('qinCount').textContent='琴音　'+'◆'.repeat(songIndex)+'◇'.repeat(6-songIndex)
+}
+function resetArts(){
+ running=blocking=guardBroken=runLocked=false
+ guardLeft=guardGlow=guardPose=songIndex=exposed=blown=qinTail=0
+ for(let q of squalls){q.life=0;q.sheet.visible=false}
+ rivalRig.hero.visible=false
+}
+
+function hurtHero(value,ranged=false,pulse=false,projectile=false){
+ if(ult>=0||roundEnd||cutTime>0||art16.fade>0)return false
+ if(!pulse&&blockHit(ranged))return false
+ if(!pulse&&invul>0)return false
+ if(projectile&&mod19(4))value*=.9
+ let oldHP=hp;hp=max(0,hp-dmg(value,heroDefense())*(spirit17.desperate?.65:1)*(spirit17.shield&&!bout?.75:1)*(mounted?1-steed21.guard/100:1)*(activeBuff14(2)&&!bout?.7:1));brink17(oldHP);hurt=.76;if(!pulse)stagger19();invul=bout?.39:1.55;shake=.086;sfx('hit');energy=min(100,energy+8)
+ rescue18()
+ if(hp===0){if(bout)resolve12('loss');warFinish(false,bout?'單挑敗北，主角陣亡':'主角陣亡')}
+ return true
+}

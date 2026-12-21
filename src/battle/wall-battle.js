@@ -1,0 +1,200 @@
+// A single siege keeps the outer approach, defender casualties and inner gate
+// intact when the player leaves. Battle coordinates are relative to its port.
+const layered25=c=>!c.post&&!c.isHome&&(c.boss||c.id===0)
+const onWall25=()=>!!town?.siege?.top25
+const street25=()=>town?.siege?.inner&&contested(town)
+const vanguard25=s=>s.crew.some(e=>e.health>0)
+function crew25(s,count){
+ const high=s.top25
+ s.crew=Array.from({length:count},(_,i)=>{
+  const l=high?(-1.8+i*2)*city252:(i%5-2)*2.45*door251,d=(high?2.05+i%2*1.54:4+Math.floor(i/5)*2.55)*city252
+  const e={id:i,l,d,run:0,dir:s.port.yaw+PI,charge:0,size:1,y:0,spin:0,fall:0}
+  unitStats(e,high?(i%2?SPEAR:SWORD):i%5===2||level===2&&i%4===0?SHIELD:i%3===1?SPEAR:SWORD)
+  Object.assign(e,outward(s.port,l,d))
+  return e
+ })
+}
+function occupy25(s){
+ climb=null;climbY=deck251;s.top25=true
+ Object.assign(p,outward(s.port,ladderX,3.05*city252))
+ p.dir=s.port.yaw-PI/2;speed=0;invul=1.26
+ follow.yaw=follow.axis=s.port.yaw;follow.manual=1.8;follow.moveKey=0
+ if(!s.crew)crew25(s,town.boss?6:5)
+ msg('登上城牆　擊退守衛，奪下絞盤',2.2)
+}
+function leaveWall25(s,inside){
+ s.top25=false;climb=null;climbY=0
+ Object.assign(p,outward(s.port,inside?2.6:ladderX,(inside?-3.01:6.52)*city252))
+ p.dir=s.port.yaw;jumpY=jumpV=jumpBuffer=0;speed=0;invul=1.75;landTime=.19;resetCamera()
+}
+function inner25(c,s,how){
+ let g=s.port
+ if(c===town){
+  if(s.top25||climb)leaveWall25(s,true)
+  if(how!=='梯'&&how!=='搶門')woodBlast(g,0,0,true)
+  else{note(161,45,.85,.42);note(351,750,.5,.25);shake=.1}
+  msg('外門已開　擊破火藥桶，炸開內門',2.5);invul=max(invul,1.5)
+ }
+ const maxHP=Math.ceil(s.max*(c.boss?.87:.69))
+ Object.assign(s,{inner:true,top25:false,exterior:g,port:{...outward(g,0,-innerDepth251),dx:g.dx,dz:g.dz,yaw:g.yaw,name:'內城門'},
+  hp:maxHP,max:maxHP,ram:max(120,s.ram),dist:21*city252,cat:0,rock:-1,reload:0,arrows:[],archers:[],swing:0,boost:0,ramCD:0,rebuild:0,hit:0,clock:0,
+  kegs:[-1,1].map(side=>({l:side*5.87*door251,d:4.58*city252,hp:1}))})
+ crew25(s,c.boss?25:15)
+ changeSpirit(c.red,how==='梯'?-6:-4)
+ report(c.name+'外門已開，守軍退入街巷',1)
+}
+
+function wallWalk25(s){
+ let l=lateral11(s.port,p),d=depth11(s.port,p)
+ if(s.top25){
+  l=clamp(l,-10.24*city252,10.24*city252);d=clamp(d,1.54*city252,4.45*city252)
+ }else{
+  if(d<1.65*city252)d=1.65*city252
+  if(d<21*city252)l=clamp(l,-7.06*door251,7.06*door251)
+  if(d>=21*city252&&d<innerDepth251)l=clamp(l,-5.37*door251,5.37*door251)
+ }
+ Object.assign(p,outward(s.port,l,d))
+}
+function stepCrew25(s,dt){
+ const high=s.top25
+ let x=lateral11(s.port,p),z=depth11(s.port,p)
+ for(let e of s.crew){
+  e.exposed=max(0,e.exposed-dt)
+  if(!high&&e.health>0){
+   if(!charging||dirDistance(p,e)>2.7)e.contact=false
+   if(charging&&!e.contact&&jumpY<.85&&!e.fall){
+    const dx=e.x-p.x,dz=e.z-p.z,front=-dx*sin(p.dir)-dz*cos(p.dir)
+    if(front>-.15&&front<2.18&&abs(dx*cos(p.dir)-dz*sin(p.dir))<steed21.width){
+     e.contact=true
+     impact25(s,e,e.maxHP*steed21.impact*(1+e.def*(e.exposed?.75:1)/100),true)
+     e.downFor=rand(1,3)+(steed21.has(11)?1:0)+(steed21.affinity===1?.7:0)
+     combo++;record=max(record,combo);comboTime=3.35;pop=.21;sfx('hit')
+    }
+   }
+  }
+  if(e.fall>0){
+   e.fall=max(0,e.fall-dt);let u=1-e.fall/.86
+   e.l+=e.kx*dt*e.fall;e.d+=e.kz*dt*e.fall
+   e.y=1.68*sin(PI*min(1,u*1.42))
+   e.spin=PI*1.5*min(1,u*1.7)+(e.health?PI*.5*smooth((u-.71)/.29):0)
+   if(!e.fall&&e.health&&!e.downFor)e.spin=0
+  }else if(e.health<=0)continue
+  else if(e.downFor>0){e.downFor=max(0,e.downFor-dt);e.spin=PI*1.5+PI*.5*smooth(1-e.downFor/.26)}
+  else{
+   let dx=x-e.l,dz=z-e.d,r=hypot(dx,dz)||.001
+   e.dir=atan2(e.x-p.x,e.z-p.z)
+   e.wait-=dt*e.will;e.guardWait-=dt
+   if(e.charge>0){
+    let old=e.charge;e.charge+=dt
+    if(old<.46&&e.charge>=.46&&r<e.reach+.44&&jumpY<1.17)hurtHero(e.atk*moralePower231(town.red))
+    if(e.charge>.78){e.charge=0;e.wait=rand(.81,1.64)}
+   }else if(r<e.reach&&e.wait<=0){
+    e.charge=.001;e.guard=0
+   }else{
+    if(e.kind===SHIELD&&e.guardWait<=0){e.guard=.95;e.guardWait=2.9}
+    e.guard=max(0,e.guard-dt)
+    if(r>e.slot&&z<26*city252){
+     let stride=min(r-e.slot,dt*(high?2.28:3.21)*(e.guard?.5:1))
+     e.l+=dx*stride/r;e.d+=dz*stride/r;e.run+=stride*4.7
+    }
+   }
+   if(r<1.19){e.l-=dx/r*(1.19-r);e.d-=dz/r*(1.19-r)}
+   for(let i=0;i<e.id;i++){
+    let a=s.crew[i];if(a.health<=0)continue
+    let u=e.l-a.l,w=e.d-a.d,h=hypot(u,w)
+    if(h>.001&&h<1.09){e.l+=.65*u/h*(1.09-h);e.d+=.65*w/h*(1.09-h)}
+   }
+  }
+  const width=high?10.24*city252:6.32*door251
+  e.l=clamp(e.l,-width,width);e.d=clamp(e.d,1.49*city252,(high?4.54:21)*city252)
+  Object.assign(e,outward(s.port,e.l,e.d))
+ }
+ if(high&&!vanguard25(s)&&abs(x-8.5*city252)<1.85*city252&&jumpY<.1&&!roundEnd&&ult<0){
+  leaveWall25(s,true);unseal(town,'梯')
+ }
+}
+function finishGuard25(e){
+ if(e.counted)return
+ e.counted=true;kills++;rideKill21();energy=min(100,energy+1.3)
+ if(town.red?.men>COUNT)dealFallen(town,1)
+ if(demon>0)shatter(e)
+}
+function impact25(s,e,damage,large,from=p){
+ let block=e.guard>0&&!large
+ if(block)clash(e,1.18+climbY)
+ e.health=max(0,e.health-dmg(damage*(block?.22:1),e.def*(e.exposed?.75:1)))
+ hitUI(e,{title:ranksUI[e.kind],unit:s.top25?'城樓衛隊':'巷戰守軍',total:e.maxHP})
+ if(!e.health)finishGuard25(e)
+ if(!block||!e.health){
+  e.guard=e.charge=0;e.guardWait=1.56;e.wait=1
+  e.fall=.86;e.spin=0;e.downFor=0
+  const dist=dirDistance(e,from)||1,push=(large?14:7)/dist
+  e.kx=(e.l-lateral11(s.port,from))*push;e.kz=(e.d-depth11(s.port,from))*push
+ }
+ for(let i=0;i<8;i++)emit(0,e.x,climbY+1.25,e.z,rand(-4,4),rand(.5,6),rand(-4,4),.31,.044,i%2?'#ff7726':'#fffab6')
+}
+function powder25(s,k){
+ k.hp=0
+ const center=outward(s.port,k.l,k.d)
+ woodBlast(s.port,k.l,k.d,false)
+ for(let e of s.crew)if(e.health>0&&dirDistance(e,center)<7)impact25(s,e,440,true,center)
+ for(let i=0;i<55;i++)emit(i%2?0:1,center.x,.76,center.z,rand(-5,5),rand(1,8),rand(-5,5),rand(.27,.68),i%2?.11:1.75,i%3?'#ff7a1b':'#ffe391')
+ woundGate(town,s.max*.34,'火藥')
+ if(s.closed)msg('火藥引爆　內門重創',1.5)
+}
+function strike25(s,r,damage,radial,large){
+ const high=s.top25,m=art16.move
+ const reach=q=>dirDistance(q,p)<=r&&(radial||large||(m?within16(m,q):scholar?inFan(p,q,streak):facing19(q)))
+ let hits=0
+ for(let e of s.crew)if(e.health>0&&reach(e)){
+  if(scholar&&ult>=0&&songIndex===1)e.exposed=2.51
+  impact25(s,e,damage,large);hits++
+ }
+ if(high){
+  for(let a of s.archers)if(a.hp&&reach(outward(s.port,a.l,1.22*city252))){
+   a.hp=max(0,a.hp-(large?2:1));hits++
+   if(!a.hp){kills++;portBurst(s.port,a.l,1.12*city252,deck251+.5,.44)}
+   hitUI(a,{title:'弓箭兵',unit:'城樓守軍',key:'hp',total:2})
+  }
+ }else{
+  for(let k of s.kegs)if(k.hp&&s.closed&&reach(outward(s.port,k.l,k.d))){powder25(s,k);hits++}
+  let l=clamp(lateral11(s.port,p),-4.58*door251,4.58*door251)
+  if(s.closed&&reach(outward(s.port,l,.42))){woundGate(town,damage*.72,'兵刃');hits++}
+ }
+ if(hits){
+  build17(min(17,hits+4));energy=min(100,energy+4);combo+=hits;record=max(record,combo);comboTime=3.35;pop=.2
+  sfx('hit');hitStop=max(hitStop,.045);shake=max(shake,.083)
+ }
+ return true
+}
+function auto25(s){
+ let e,range=Infinity
+ for(let a of s.crew)if(a.health>0&&dirDistance(a,p)<range){range=dirDistance(a,p);e=a}
+ let q=e||outward(s.port,8.53*city252,3*city252)
+ let dx=q.x-p.x,dz=q.z-p.z
+ if(e&&range<1.89){p.dir=atan2(-dx,-dz);dx=dz=0}
+ return [dx,dz,!!e&&range<4.1]
+}
+function drawCrew25(s,i){
+ const h=s.top25?deck251:0
+ for(let e of s.crew){
+  if(!e.health&&!e.fall)continue
+  let stride=e.fall?0:.42*sin(e.run),sc=e.health?1:clamp(e.fall*4)
+  const c=e.charge>.21&&e.charge<.51?rgb('#ff9557'):e.color
+  put(shadows,i+1,e.x,h+.021,e.z,1.51*sc,1.13*sc,1,'#201409',false,-PI/2)
+  put(parts[0],i,e.x,h+.79+e.y,e.z,sc,sc,sc,c,false,e.spin,e.dir,0)
+  for(let j=0;j<2;j++)joint(parts[1],2*i+j,j?.141:-.141,.027,0,j?stride:-stride,0,j?.105:-.105,c)
+  gear(e,i,c);i++
+ }
+ return i
+}
+function line25(s){
+ if(s.top25)return vanguard25(s)?'掃清城牆守衛　・　L 撤回':'靠近金色絞盤開門　・　L 撤回'
+ if(s.inner){
+  const l=s.kegs[0].hp,r=s.kegs[1].hp
+  return (l&&r?'擊破兩側火藥桶':l||r?'尚有一處火藥桶':'攻破內門')+'　・　F 催動衝車'
+ }
+ if(!s.defend&&!climb&&s.port.open>.18)return s.port.alert?'關門中　從正中搶入':'Z 上馬　對準門心疾馳搶門'
+ return s.defend?'F  集中射擊　 H  反制':climb?'沿梯登城　・　奪取絞盤':'F 衝車　H 投石　L 登城奪門'
+}
+

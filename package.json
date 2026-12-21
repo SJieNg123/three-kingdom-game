@@ -1,0 +1,14 @@
+{
+  "name": "chixia-pass",
+  "version": "25.2.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "debug": "node scripts/build.mjs --debug",
+    "test": "node tests/run.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "three": "0.160.1", "esbuild": "0.28.2" },
+  "devDependencies": { "playwright": "1.66.0" }
+}

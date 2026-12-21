@@ -1,0 +1,228 @@
+function armyPath(f,c){return openPath252(f,c,f.blue,!!f.safe)}
+function sendTo(f,c,announce=true){
+ if(!live(f)||!c)return
+ if(c===f.at){f.goal=null;f.route=[];return}
+ f.anchor13=null;f.end13=0;f.next13=0
+ if(f.at===town)friendly=friendly.filter(s=>s.army!==f)
+ f.wait252=f.rushed252=f.approachGate=null;f.route=armyPath(f,c);f.last=f.at?.node||f.last;f.goal=c;f.at=null;f.rest=0
+ if(announce)report(f.name+'軍向'+c.name+'進軍',f.blue?1:-1)
+}
+function deployRaid(op){
+ let {f,from,dest}=op
+ if(from.owned){retire(f,'援路遭截斷');return}
+ if(!dest.owned){dest=homeBase}
+ sendTo(f,dest,false)
+ if(f.role==='奇襲'&&dest===homeBase)f.route=legs252(f,layouts[level].raid,false)
+ report(f.name+'軍突襲'+dest.name+'！',-2)
+}
+function retire(f,why){
+ if(!f||f.out)return
+ f.out=true;f.spirit=0;f.goal=null;f.route=[]
+ report(f.name+'軍'+why,f.blue?-1:1)
+ for(let a of forces)if(a!==f&&live(a)&&a.at&&a.at===f.at)changeSpirit(a,f.blue===a.blue?-7:6)
+}
+function takeLoss(f,n){
+ if(!live(f))return
+ f.loss+=n
+ let k=Math.floor(f.loss)
+ if(!k)return
+ f.loss-=k;f.men=max(0,f.men-k)
+ changeSpirit(f,-k*32/f.max);losses231(f,k)
+ if((!f.men||!f.spirit)&&f.blue)retire(f,'潰敗撤離')
+ else if(f.blue&&!f.alert&&(f.men<.37*f.max||f.spirit<=25)){
+ f.alert=true;report(f.name+'軍苦戰，請支援'+(f.at?.name||'前線'),-1)
+ }
+}
+function nextBlue(f){
+ if(serving24(f))return
+ if(f.role==='守備'||f.hold||routing13(f)||grouping13(f))return
+ if(f.order&&f.order!==f.at){sendTo(f,f.order);return}
+ if(f.at?.red)return
+ if(f.at===homeBase&&raidAlarm)return
+ let target
+ if(raidAlarm&&f.role==='右翼')target=homeBase
+ else if(f.role==='右翼'&&!camps()[layouts[level].right].owned)target=camps()[layouts[level].right]
+ else target=camps().filter(c=>!c.owned).sort((a,b)=>{
+ let score=c=>dirDistance(f,c)+(c.boss?185:0)+(connected(c,true)?-40:0)+55*blueArmy.filter(q=>q.goal===c||q.at===c).length
+ return score(a)-score(b)
+ })[0]
+ if(target&&target!==f.at)sendTo(f,target)
+}
+function invade(c,f){
+ if(c.red){
+ // In a contested sector fresh troops reinforce the defending column.
+ let a=c.red
+ a.men+=f.men;a.max+=f.men;c.required+=f.men;changeSpirit(a,9)
+ f.out=true;f.merged=true;f.men=0;report(f.name+'軍增援'+c.name,-1)
+ return
+ }
+ Object.assign(c,{red:f,leaders:[f.name],officers:1,duels:0,fallen:0,entry:1.4,required:f.men,army:null,commander:null,duelWear:0,assist:0,low:0,breach:0})
+ f.at=c;f.goal=null
+ if(c===town){
+ if(pin===c)pin=null
+ route=[];goalTown=null
+ gate=false;armyHere=true;general=null;entryTime=1.4;morale=0
+ for(let e of enemies){
+ spawn(e,true)
+ if(e.id>=f.men)Object.assign(e,{mode:2,escaped:true,health:0,clock:2})
+ }
+ }
+ if(!c.post){
+ let port=f.approachGate||c.entries.find(a=>a.dz===-1)||c.entries[0]
+ let s=newSiege(c,true,port)
+ if(town===c)s.inside=depth11(port,p)<0
+ }
+ if(c.isHome){raidAlarm=true;report('本陣遇襲！請即刻回援',-2);if(town!==c&&(!pin||automatic)){pin=c;planTrip(c)}}
+ else report(c.name+'遭到反攻！',-2)
+ if(gate||pin)planTrip(pin)
+}
+function march(f,dt){
+ if(f.stopUntil>warClock||!f.route.length)return
+ let speed=land251*(f.blue?4.55*(activeBuff14(1)?1.35:1):5.15)*(f.spirit>60?1.1:f.spirit<40?.78:1)*roadRate(knownRoad(f),f.blue)*(f.starving?.8:1)
+ let n=f.route[0],d=dirDistance(f,n),step=min(1,dt*speed/max(d,.00001))
+ step=approach252(f,n,step)
+ f.dir=atan2(f.x-n.x,f.z-n.z);f.x=lerp(f.x,n.x,step);f.z=lerp(f.z,n.z,step)
+ if(step<1)return
+ let fromNode=f.last;f.last=f.route.shift()
+ if(f.wait252)Object.assign(f,outward(f.approachGate,0,f.rushed252?-.3:lip252+.1))
+ let c=camps().find(a=>a.node===n)
+ if(!c)return
+ if(c!==f.goal&&!f.blue&&c.owned&&c.post&&!c.red&&f.men>82){
+ let split=createCorps(c.name,false,c,46,f.spirit,'突擊');split.aux=true
+ f.men-=46
+ invade(c,split);c.officers=0;f.stopUntil=warClock+3;return
+ }
+ if(c!==f.goal&&!(f.blue?c.red:c.owned))return
+ f.at=c;f.goal=null;f.route=[];f.rest=3
+ if(!f.blue){
+  if(!c.post&&fromNode)f.approachGate=sideOf(c,fromNode)
+  invade(c,f)
+  if(f.rushed252&&c.red===f)rush252(c,f.rushed252,false)
+  return
+ }
+ if(f.order===c){f.order=null;f.safe=null;f.hold=c.owned||f.post===c}
+ let allies=onStation(c)
+ const aid=!f.aided231.has(c)
+ if(aid){
+ f.aided231.add(c)
+ for(let a of allies)changeSpirit(a,7)
+ if(c.red)changeSpirit(c.red,-4)
+ }
+ report(f.name+'軍抵達'+c.name+(aid?'，士氣上升':''),1)
+ if(c===town){joinCompany(f);if(!gate)msg(f.name+'軍參戰',2)}
+}
+function warFinish(win,reason){
+ if(roundEnd)return
+ victory=win;warEnd=reason;roundEnd=win?3.6:2.3
+ report(reason,win?2:-2);msg(reason,3)
+}
+function conquered(c){
+ let f=c.red
+ if(!f)return
+ let defend=c.owned
+ f.out=true;f.men=0;f.spirit=0;c.red=null;c.army=c.commander=null;c.breach=0
+ flagColor(c,true);supplyGraph();defend15(c,defend)
+ if(c.post&&!defend)postsTaken++
+ if(pin===c)pin=null
+ if(c.isHome)raidAlarm=false
+ if(!defend)shock231(c,true)
+ else if(!c.defended231){c.defended231=true;for(let a of onStation(c))changeSpirit(a,8)}
+ report(c.name+(defend?'守備成功':'已由我軍攻占'),2)
+ for(let a of onStation(c)){a.rest=4;a.end13=0;a.next13=0}
+ if(c.boss)warFinish(true,'敵方本陣陷落')
+ if(!roundEnd&&(gate||goalTown===c)){if(gate||pin)planTrip(pin);else{route=[];goalTown=null}}
+}
+function loseFort(c){
+ if(c.isHome){c.breach=100;raidAlarm=false;flagColor(c,false);warFinish(false,'我方本陣失守');return}
+ fell15(c);flagColor(c,false);supplyGraph();report(c.name+'失守，敵軍重新駐防',-2);c.breach=0
+ shock231(c,false)
+ if(gate||pin)planTrip(pin)
+}
+function dealFallen(c,n){
+ if(!c.red)return
+ c.fallen=min(c.required,c.fallen+n);c.red.men=max(0,c.required-c.fallen)
+ changeSpirit(c.red,-n*27/c.required);losses231(c.red,n)
+ if(c.red.spirit<=0&&c.fallen<c.required){
+ c.fallen=c.required;c.red.men=0
+ report(c.name+'守兵潰散',1)
+ }
+}
+function officerLost(c,name){
+ c.duels++;c.duelWear=0;c.low=30
+ report(name+'敗退，敵軍士氣下降',1)
+ changeSpirit(c.red,-17)
+ for(let a of onStation(c))changeSpirit(a,12)
+ if(c.duels<c.officers)c.red.name=c.leaders[c.duels]
+ else c.red.disarmed=true
+}
+function sector(c,dt){
+ let enemy=c.red
+ if(!enemy)return
+ if(contested(c)){if(c!==town)distantSiege(c,dt);return}
+ if(!enemy.spirit&&c.fallen>=c.required&&c.duels>=c.officers&&c!==town){conquered(c);return}
+ let blues=onStation(c),here=c===town
+ if(!here)c.low=max(0,c.low-dt)
+ let factor=strength(enemy)*signal(c,false)*(c.low>0?.75:1)
+ if(c.owned){
+ // A siege advances faster when the garrison has been routed.
+ let delta=(blues.length?max(.17,1.03-.39*blues.length):1.78)*[.83,1,1.16][difficulty]
+ delta*=.24+.76*enemy.men/enemy.max
+ if(here)delta*=.32
+ delta*=clamp(1-c.watch.men*.006-(c.watch.tower?.21:0),.3,1)
+ c.breach=min(100,c.breach+dt*delta*(c.post?2:1)*supplyPower(enemy))
+ if(c.breach>=100){loseFort(c);return}
+ }
+ if(here||!blues.length)return
+ let power=signal(c,true)*blues.reduce((v,f)=>v+strength(f)*fieldPower13(f,enemy)*(.36+.64*f.men/f.max),0)
+ let retaliation=(2.21*max(.22,factor)*(.35+.65*enemy.men/enemy.max)+(c.duels<c.officers?.92:0))*multipliers[difficulty]
+ for(let f of blues)takeLoss(f,dt*retaliation*fieldPower13(enemy,f)*(f.form===1?.73:1)/blues.length)
+ c.assist+=dt*power*2.32/(multipliers[difficulty]*(enemy.spirit>80?1.25:1))
+ let losses=min(Math.floor(c.assist),max(0,c.required-c.fallen))
+ if(losses){c.assist-=losses;dealFallen(c,losses);aidKills+=losses;c.army=null}
+ if(c.duels<c.officers&&!c.boss){
+ c.duelWear+=dt*power/(51*multipliers[difficulty])
+ if(c.commander?.health>0)c.commander.health=max(0,c.commander.maxHP*(1-c.duelWear))
+ if(c.duelWear>=1){
+ aidKills++;officerLost(c,enemy.name);c.commander=null;c.entry=1.6
+ }
+ }
+ if(c.fallen>=c.required&&c.duels>=c.officers)conquered(c)
+}
+function campaignStep(dt){
+ if(roundEnd)return
+ warClock+=dt;warStep+=dt
+ if(warStep<.5)return
+ warStep-=.5;supplyTick(.5);tick15()
+ for(let f of forces)morale13(f)
+ for(let op of operations)if(!op.started&&warClock>=op.at){op.started=true;deployRaid(op)}
+ for(let f of forces){
+ if(f.out)continue
+ if(!f.spirit){
+ if(f.blue||f.goal){retire(f,'潰敗撤離');continue}
+ if(f.at?.red===f&&f.men)dealFallen(f.at,0)
+ }
+ if(routing13(f)||grouping13(f))continue
+ if(f.goal)march(f,.5)
+ else if(f.blue){f.rest-=.5;if(f.rest<=0)nextBlue(f)}
+ }
+ schemes24()
+ // When columns meet on a road they clash, lose troops and break through.
+ for(let a of blueArmy)if(a.goal&&live(a)){
+ for(let op of operations){
+ let b=op.f
+ if(!b.goal||!live(b)||dirDistance(a,b)>7*land251||op.met?.has(a))continue
+ ;(op.met??=new Set()).add(a)
+ report(a.name+'軍在途中截擊'+b.name+'軍',1)
+ let lossA=24*strength(b)*multipliers[difficulty]*fieldPower13(b,a),lossB=33*strength(a)*fieldPower13(a,b)
+ takeLoss(a,lossA);takeLoss(b,lossB)
+ if(!b.men||!b.spirit)retire(b,'突圍失敗')
+ a.stopUntil=warClock+2.5;b.stopUntil=warClock+5
+ }}
+ for(let c of camps()){sector(c,.5);if(roundEnd)return}
+ if(town)town.low=morale
+ if(!roundEnd&&gate&&(!goalTown||!goalTown.red&&!pin))planTrip(pin)
+}
+
+const SQUAD=14,FRIENDS=SQUAD*4
+const friendsPool=Array.from({length:FRIENDS},(_,i)=>({id:i,slot:i%SQUAD}))
+const allyBlue=new T.Color(.66,1.88,3.83),allySteel=new T.Color(1.8,2.57,4.38)
