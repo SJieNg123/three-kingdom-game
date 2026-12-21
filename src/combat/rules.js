@@ -18,8 +18,13 @@ export const TIMING = Object.freeze({
   guardGlow: 0.19, // flash after a blocked hit
   parryWindow: 0.22, // a hit this soon after raising the guard is a perfect parry
   parryCool: 0.48, // raising the guard again sooner opens no new window
-  counterWindow: 2, // time to press J for the counter after a perfect parry
+  counterWindow: 2, // time left to use the counter after a perfect parry
   parryInvul: 0.32, // invulnerability a perfect parry grants
+  // A duel is one against one, so its parry is a little more forgiving, can be
+  // tried again at once and grants no invulnerability.
+  duelParryWindow: 0.245,
+  duelParryCool: 0,
+  duelParryInvul: 0,
   roll: 0.47, // length of a roll
   rollEvade: 0.3, // invulnerable part of a roll
   rollCool: 1.32, // time before the next roll
@@ -121,28 +126,42 @@ export function cancelTechnique() {
 }
 
 // Pressing N: a fresh guard, which cancels the swing and opens a parry window
-// unless one opened too recently.
+// unless one opened too recently. Duels pass their own window and cooldown.
 export function raiseGuard() {
   fighter.guardLeft = TIMING.guardSlots;
   fighter.guardBroken = false;
 }
-export function openParry() {
+export function openParry(window = TIMING.parryWindow, cool = TIMING.parryCool) {
   fighter.charge = null;
   fighter.attack = fighter.jbuf = 0;
   fighter.move = null;
   if (!fighter.parryCool) {
-    fighter.parryWindow = TIMING.parryWindow;
-    fighter.parryCool = TIMING.parryCool;
+    fighter.parryWindow = window;
+    fighter.parryCool = cool;
   }
 }
 
 // A blocked hit inside the parry window. Returns false when it was too late.
-export function takeParry() {
+export function takeParry(invul = TIMING.parryInvul) {
   if (!fighter.parryWindow || fighter.roll) return false;
   fighter.parryWindow = 0;
   fighter.counterWindow = TIMING.counterWindow;
-  fighter.invul = Math.max(fighter.invul, TIMING.parryInvul);
+  fighter.invul = Math.max(fighter.invul, invul);
   return true;
+}
+
+// Spend a pending counter. The field turns it into a counter move, a duel into
+// one blow of double damage.
+export function useCounter() {
+  if (!fighter.counterWindow) return false;
+  fighter.counterWindow = 0;
+  return true;
+}
+
+// A parry or counter belongs to the fight it was earned in. Called when a duel
+// starts and ends.
+export function clearParry() {
+  fighter.parryWindow = fighter.parryCool = fighter.counterWindow = 0;
 }
 
 // A hit against the guard. Returns 'open' when the guard is down, 'broken' when

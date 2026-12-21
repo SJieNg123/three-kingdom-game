@@ -258,5 +258,71 @@ window.runChecks = () => {
   seconds(2);
   ok('jump lands', fighter.jumpY === 0);
 
+  // ---- Duel guard ----
+  // The field parry window (0.22 s) is shorter than the duel's (0.245 s), and only
+  // the field has a cooldown before the next window.
+  const parried = () => art16.parries;
+  arena();
+  key('KeyN', true);
+  tick(14);
+  let before16 = parried();
+  hurtHero(10);
+  ok('field: 0.233 s is too late to parry', parried() === before16 && hp === 100);
+  key('KeyN', false);
+  // Open the gate, wait for the defending officer and challenge him with E.
+  function duel() {
+    arena();
+    for (let i = 0; i < 900 && !general; i++) tick(1);
+    p.x = general.x;
+    p.z = general.z + 4;
+    tap('KeyE');
+    seconds(1.4);
+    fighter.invul = 0;
+    return !!bout && !bout.intro && !bout.done;
+  }
+  ok('duel starts', duel());
+  key('KeyN', true);
+  tick(14);
+  before16 = parried();
+  hurtHero(10);
+  ok('duel: 0.233 s still parries', parried() === before16 + 1 && hp === 100);
+  ok('duel counter doubles one blow', counter12() === 2 && counter12() === 1);
+  key('KeyN', false);
+  tick(2);
+  key('KeyN', true);
+  tick(2);
+  hurtHero(10);
+  ok('duel: no cooldown between parries', parried() === before16 + 2);
+  counter12();
+  key('KeyN', false);
+  tick(2);
+  key('KeyN', true);
+  seconds(0.4);
+  hurtHero(10);
+  ok('duel: late block is not a parry', parried() === before16 + 2 && counter12() === 1);
+  key('KeyN', false);
+  // A pending counter belongs to the fight it was earned in.
+  tick(2);
+  key('KeyN', true);
+  tick(2);
+  hurtHero(10);
+  key('KeyN', false);
+  clear12();
+  tap('KeyJ');
+  tick(2);
+  ok('duel counter does not carry into the field', fighter.move?.type !== 7);
+  arena();
+  key('KeyN', true);
+  tick(3);
+  hurtHero(10);
+  key('KeyN', false);
+  ok('field parry before the duel', fighter.counterWindow > 0);
+  for (let i = 0; i < 900 && !general; i++) tick(1);
+  p.x = general.x;
+  p.z = general.z + 4;
+  tap('KeyE');
+  seconds(1.4);
+  ok('field counter does not carry into a duel', !!bout && counter12() === 1);
+
   return checks;
 };

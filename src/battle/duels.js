@@ -173,6 +173,7 @@ function offer12() {
 }
 function clear12() {
   bout = null;
+  clearParry();
   arena12.visible = false;
   $('hud').classList.remove('duelling');
   $('invite12').hidden = $('duel12').hidden = true;
@@ -203,6 +204,7 @@ function silence12() {
 function challenge12(auto = false) {
   if (!within12()) return false;
   cancelTechnique();
+  clearParry();
   let g = general;
   if (!auto && automatic) mode(false);
   let b = (bout = {
@@ -214,8 +216,6 @@ function challenge12(auto = false) {
     intro: 1.32,
     done: '',
     out: 0,
-    parry: 0,
-    counter: 0,
     turn: 0,
     alert: 0,
     drum: 0,
@@ -351,11 +351,9 @@ function release12() {
 }
 function parry12() {
   let b = bout;
-  if (!b || b.done || b.parry <= 0) return;
+  if (!b || b.done || !takeParry(TIMING.duelParryInvul)) return;
   art16.parries++;
   parry17();
-  b.parry = 0;
-  b.counter = 2;
   b.alert = 0.55;
   shake = 0.12;
   hitStop = 0.09;
@@ -368,8 +366,7 @@ function parry12() {
   note(2650, 1160, 0.51, 0.16, 0.045);
 }
 function counter12() {
-  if (!bout || bout.counter <= 0) return 1;
-  bout.counter = 0;
+  if (!bout || !useCounter()) return 1;
   bout.alert = 0;
   shake = 0.17;
   gust(p, 5, TAU, 'gold');
@@ -398,7 +395,7 @@ function tick12(dt) {
     resolve12('time');
     return true;
   }
-  for (let k of ['alert', 'counter', 'parry']) b[k] = max(0, b[k] - dt);
+  b.alert = max(0, b.alert - dt);
   b.drum -= dt;
   if (b.drum <= 0) {
     note(132, 44, 0.35, 0.31);
@@ -492,7 +489,7 @@ function duelHint12(b) {
       ? '我軍士氣上升十點　・　敵軍士氣下降十點'
       : '我軍士氣下降十點　・　敵軍士氣上升十點';
   if (b.intro > 0) return '四十五秒內擊敗對手';
-  if (b.counter > 0) return '完美格擋　按 J 反擊，傷害加倍';
+  if (fighter.counterWindow > 0) return '完美格擋　按 J 反擊，傷害加倍';
   if (g.cast >= 0)
     return g.champion === 1
       ? '魔化！　留意強攻'
@@ -535,7 +532,7 @@ function hud12() {
   $('hpa12').textContent = Math.ceil(hp) + ' / 100';
   $('hpb12').textContent = Math.ceil(b.g.health) + ' / ' + Math.ceil(b.g.maxHP);
   $('hint12').textContent = duelHint12(b);
-  $('hint12').className = b.counter
+  $('hint12').className = fighter.counterWindow
     ? 'parried'
     : $('hint12').textContent.includes('！')
       ? 'incoming'
@@ -557,8 +554,7 @@ $('invite12').onclick = () => {
 function readyGuard12() {
   // A committed swing can be cancelled with a new guard input, never a special.
   if (!bout || bout.done || bout.intro || ult >= 0 || blown > 0) return;
-  bout.parry = 0.245;
-  fighter.attack = fighter.jbuf = 0;
+  openParry(TIMING.duelParryWindow, TIMING.duelParryCool);
 }
 function demoGuard12() {
   let b = bout,
@@ -572,8 +568,7 @@ function demoGuard12() {
     nearbyArrow;
   let defend = automatic && !b.done && !b.intro && ult < 0 && danger;
   if (defend && !b.autoGuard) {
-    fighter.guardBroken = false;
-    fighter.guardLeft = 6;
+    raiseGuard();
     readyGuard12();
   }
   b.autoGuard = defend;

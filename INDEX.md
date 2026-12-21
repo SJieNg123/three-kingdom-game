@@ -20,13 +20,13 @@
 
 ### [rules.js](src/combat/rules.js)　戰鬥狀態與轉換規則
 
-`TIMING` L9　·　`STATES` L36　·　`stateOf` L47　·　`isHurt` L60　·　`canAct` L65　·　`canUkemi` L70　·　`canGuard` L78　·　`tickTechnique` L90　·　`tickHurt` L105　·　`releaseTechnique` L111　·　`cancelTechnique` L117　·　`raiseGuard` L125　·　`openParry` L129　·　`takeParry` L140　·　`guardHit` L151　·　`spendGuard` L162　·　`startCharge` L172　·　`growCharge` L181　·　`beginRoll` L189　·　`takeHit` L208　·　`beginUkemi` L221
+`TIMING` L9　·　`STATES` L41　·　`stateOf` L52　·　`isHurt` L65　·　`canAct` L70　·　`canUkemi` L75　·　`canGuard` L83　·　`tickTechnique` L95　·　`tickHurt` L110　·　`releaseTechnique` L116　·　`cancelTechnique` L122　·　`raiseGuard` L130　·　`openParry` L134　·　`takeParry` L145　·　`useCounter` L155　·　`clearParry` L163　·　`guardHit` L170　·　`spendGuard` L181　·　`startCharge` L191　·　`growCharge` L200　·　`beginRoll` L208　·　`takeHit` L227　·　`beginUkemi` L240
 
 ## 戰場
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`fit` L50　·　`canvas` L54　·　`ink` L60　·　`tex` L121　·　`mesh` L127　·　`group` L134　·　`wrapHorizon` L157　·　`armor` L169　·　`rgb` L192　·　`tone` L196　·　`plane` L293
+`fit` L52　·　`canvas` L56　·　`ink` L62　·　`tex` L123　·　`mesh` L129　·　`group` L136　·　`wrapHorizon` L159　·　`armor` L171　·　`rgb` L194　·　`tone` L198　·　`plane` L295
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -210,7 +210,7 @@
 
 ### [duels.js](src/battle/duels.js)　武將單挑、場地與圍觀軍士
 
-`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`within12` L180　·　`silence12` L190　·　`challenge12` L203　·　`resolve12` L282　·　`release12` L316　·　`parry12` L352　·　`counter12` L370　·　`tick12` L379　·　`border12` L409　·　`face12` L418　·　`steer12` L437　·　`duelLens12` L461　·　`duelHint12` L488　·　`hud12` L512　·　`readyGuard12` L557　·　`demoGuard12` L563
+`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`within12` L181　·　`silence12` L191　·　`challenge12` L204　·　`resolve12` L282　·　`release12` L316　·　`parry12` L352　·　`counter12` L368　·　`tick12` L376　·　`border12` L406　·　`face12` L415　·　`steer12` L434　·　`duelLens12` L458　·　`duelHint12` L485　·　`hud12` L509　·　`readyGuard12` L554　·　`demoGuard12` L559
 
 ### [objectives.js](src/battle/objectives.js)　戰場軍令、護送與伏兵
 
@@ -222,7 +222,7 @@
 
 ### [combos.js](src/battle/combos.js)　連招、蓄力攻擊與翻滾
 
-`reset16` L68　·　`call16` L84　·　`guard16` L88　·　`parry16` L97　·　`clock16` L122　·　`press16` L136　·　`tumble16` L158　·　`airTarget16` L167　·　`technique16` L188　·　`launch16` L310　·　`start16` L342　·　`motion16` L421　·　`within16` L465　·　`onContact16` L475　·　`impact16` L520　·　`pose16` L550　·　`light16` L640　·　`hud16` L662　·　`manual16` L718
+`reset16` L68　·　`call16` L84　·　`guard16` L88　·　`parry16` L93　·　`clock16` L118　·　`press16` L132　·　`tumble16` L154　·　`airTarget16` L163　·　`technique16` L184　·　`launch16` L306　·　`start16` L338　·　`motion16` L416　·　`within16` L460　·　`onContact16` L470　·　`impact16` L515　·　`pose16` L545　·　`light16` L635　·　`hud16` L657　·　`manual16` L713
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 

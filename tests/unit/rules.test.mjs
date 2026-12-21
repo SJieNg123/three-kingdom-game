@@ -217,3 +217,28 @@ test('a finished swing drops its special move', () => {
   R.tickTechnique(1 / 60);
   assert.equal(fighter.move, null);
 });
+
+test('a counter is spent once', () => {
+  R.openParry();
+  R.takeParry();
+  assert.ok(R.useCounter());
+  assert.ok(!R.useCounter());
+});
+
+test('duel parry: longer window, no cooldown, no invulnerability', () => {
+  R.openParry(R.TIMING.duelParryWindow, R.TIMING.duelParryCool);
+  tick(R.TIMING.parryWindow + 0.01);
+  assert.ok(fighter.parryWindow > 0, 'still open after the field window');
+  assert.ok(R.takeParry(R.TIMING.duelParryInvul));
+  assert.equal(fighter.invul, 0);
+  R.openParry(R.TIMING.duelParryWindow, R.TIMING.duelParryCool);
+  assert.equal(fighter.parryWindow, R.TIMING.duelParryWindow, 'reopens at once');
+});
+
+test('clearing the parry drops the window, cooldown and counter', () => {
+  R.openParry();
+  R.takeParry();
+  R.clearParry();
+  assert.equal(fighter.parryWindow + fighter.parryCool + fighter.counterWindow, 0);
+  assert.ok(!R.useCounter());
+});
