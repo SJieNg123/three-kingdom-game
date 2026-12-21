@@ -53,13 +53,11 @@ function chooseWarrior(index) {
   realm = realms.findIndex((r) => r.members.includes(ui.chosen));
   preferred[realm] = ui.chosen;
   front.dataset.hero = ui.chosen;
-  el('heroes').style.setProperty('--house', realms[realm].tint);
   if (page === 'school18') render18();
   else badge18();
   pickText();
 }
 function pickText() {
-  el('heroes').dataset.step = pickHouse ? 'house' : 'hero';
   changed();
 }
 function selectStep(isHouse) {
@@ -77,18 +75,6 @@ function stepWarrior(dir) {
   document.activeElement?.blur();
 }
 chooseWarrior(preferred[0]);
-let swipeStart;
-el('heroes').addEventListener('pointerdown', (e) => {
-  swipeStart = e.target.closest('button') ? null : [e.clientX, e.clientY];
-});
-el('heroes').addEventListener('pointerup', (e) => {
-  if (!swipeStart) return;
-  let x = swipeStart[0] - e.clientX,
-    y = swipeStart[1] - e.clientY;
-  swipeStart = null;
-  if (Math.abs(y) > Math.abs(x) && Math.abs(y) > 42) stepHouse(Math.sign(y));
-  else if (!pickHouse && Math.abs(x) > 42) stepWarrior(Math.sign(x));
-});
 let difficulty = 1;
 function setRank(i) {
   difficulty = (i + 3) % 3;
@@ -245,6 +231,7 @@ export {
   realms,
   selectStep,
   setRank,
+  stepHouse,
   stepWarrior,
   stories,
 };

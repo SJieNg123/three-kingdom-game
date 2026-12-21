@@ -135,9 +135,6 @@ function update() {
     '--light',
     [0, 0.65, 0.82, 1, 1.16, 1.33][settings.brightness],
   );
-  let on = settings.music;
-  el('music').setAttribute('aria-pressed', on);
-  el('music').title = (on ? '關閉' : '開啟') + '音樂（M）';
   changed();
   gain();
 }
@@ -147,29 +144,10 @@ function music() {
   save();
   enable();
 }
-el('music').onclick = music;
 function adjust(k, d) {
   settings[k] = Math.max(1, Math.min(k === 'volume' ? 10 : 5, settings[k] + d));
   update();
   save();
-}
-for (let i = 0; i < 83; i++) {
-  let dot = document.createElement('i');
-  dot.style.cssText =
-    'left:' +
-    Math.random() * 99 +
-    '%;bottom:' +
-    (-23 + Math.random() * 82) +
-    '%;width:' +
-    (1 + Math.random() * 3) +
-    'px;height:' +
-    (2 + Math.random() * 7) +
-    'px;animation-delay:-' +
-    Math.random() * 14 +
-    's;animation-duration:' +
-    (5 + Math.random() * 9) +
-    's';
-  el('sparks').append(dot);
 }
 function choose(i) {
   choice = (i + missions.length) % missions.length;
@@ -180,17 +158,6 @@ function show(dest) {
   front.dataset.page = dest;
   front.hidden = dest === 'battle';
   el('hud').hidden = dest !== 'battle';
-  for (let k of [
-    'home',
-    'heroes',
-    'select',
-    'school18',
-    'stable21',
-    'settings',
-    'difficulty',
-    'loading',
-  ])
-    el(k).hidden = dest !== k;
   document.activeElement?.blur();
   changed();
   gain();

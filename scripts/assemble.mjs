@@ -137,7 +137,6 @@ export async function assemble({ debug = false, test = '', web = false, strict =
     read('licenses/YujiBoku.txt') + read('licenses/Three.txt') + read('licenses/React.txt'),
   );
   page = insert(page, '/* STYLES */', css);
-  page = insert(page, '<!-- MENU -->', read('src/ui/menu.html'));
   if (web || strict) {
     // Keep the same bootstrap order as the standalone build. Query strings with
     // a content hash make browsers fetch changed files after each deploy.
