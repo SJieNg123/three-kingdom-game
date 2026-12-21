@@ -1,10 +1,11 @@
 // The options screen: music volume and screen brightness.
 import { useMenu } from './store.js';
+import { Icon } from './Icon.jsx';
 import { adjust, home, settings } from '../menu/index.js';
 
 const rows = [
-  { key: 'volume', label: '音樂音量', icon: '#tune', max: 10 },
-  { key: 'brightness', label: '畫面亮度', icon: '#day', max: 5 },
+  { key: 'volume', label: '音樂音量', icon: 'tune', max: 10 },
+  { key: 'brightness', label: '畫面亮度', icon: 'day', max: 5 },
 ];
 
 export function Settings() {
@@ -19,9 +20,7 @@ export function Settings() {
         return (
           <div className="row" id={key} key={key}>
             <div>
-              <svg>
-                <use href={icon} />
-              </svg>
+              <Icon name={icon} />
               {label}
             </div>
             <button
@@ -29,9 +28,7 @@ export function Settings() {
               disabled={value === 1}
               onClick={() => adjust(key, -1)}
             >
-              <svg>
-                <use href="#right" />
-              </svg>
+              <Icon name="right" />
             </button>
             <span className="ticks">
               {Array.from({ length: max }, (_, i) => (
@@ -44,9 +41,7 @@ export function Settings() {
               disabled={value === max}
               onClick={() => adjust(key, 1)}
             >
-              <svg>
-                <use href="#right" />
-              </svg>
+              <Icon name="right" />
             </button>
           </div>
         );

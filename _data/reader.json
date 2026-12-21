@@ -18,7 +18,10 @@
     "React 畫面": {
       "src/app/screens.jsx": "掛載 React 畫面",
       "src/app/store.js": "畫面訂閱選單狀態",
-      "src/app/Settings.jsx": "選項畫面"
+      "src/app/Icon.jsx": "SVG 圖示",
+      "src/app/Home.jsx": "標題畫面按鈕",
+      "src/app/Settings.jsx": "選項畫面",
+      "src/app/Missions.jsx": "選關、難度與載入畫面"
     },
     "共用模組": {
       "src/core/math.js": "數學工具",

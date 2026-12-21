@@ -1,5 +1,4 @@
 // All officers share one portable save. Only the live battle can settle a result.
-import { ui } from '../state/menu.js';
 import {
   book18,
   choose,
@@ -14,6 +13,7 @@ import {
   schoolOf,
   setRank,
 } from './index.js';
+import { ui } from '../state/menu.js';
 
 const archive18 = 'chixia.growth.7',
   thresholds18 = [0, 300, 800, 1500, 2400, 3600, 5000];

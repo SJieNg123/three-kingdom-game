@@ -1,6 +1,5 @@
 // Only the confirmation handler changes inventory. The preview and final
 // validation both resolve the selected serial against the current hero.
-import { ui } from '../state/menu.js';
 import {
   artwork19,
   audio,
@@ -33,6 +32,7 @@ import {
   weaponArt201,
   weaponLabel19,
 } from './index.js';
+import { ui } from '../state/menu.js';
 
 const shop20 = el('shop20'),
   smith20 = el('smith20'),

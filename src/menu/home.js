@@ -1,5 +1,4 @@
 import { changed } from '../state/menu.js';
-import { chooseRank } from './index.js';
 
 const el = (id) => document.getElementById(id),
   front = el('front');
@@ -172,27 +171,9 @@ for (let i = 0; i < 83; i++) {
     's';
   el('sparks').append(dot);
 }
-let cards = missions.map((m, i) => {
-  let c = document.createElement('button');
-  c.className = 'card';
-  c.innerHTML =
-    '<span class="art"></span><em>第' +
-    '一二三'[i] +
-    '關</em><strong>' +
-    m.name +
-    '</strong><small>' +
-    m.info +
-    '</small>';
-  c.onclick = () => {
-    choose(i);
-    chooseRank();
-  };
-  el('cards').append(c);
-  return c;
-});
 function choose(i) {
   choice = (i + missions.length) % missions.length;
-  cards.forEach((c, j) => c.setAttribute('aria-pressed', j === choice));
+  changed();
 }
 function show(dest) {
   page = dest;
@@ -211,6 +192,7 @@ function show(dest) {
   ])
     el(k).hidden = dest !== k;
   document.activeElement?.blur();
+  changed();
   gain();
 }
 function home() {
@@ -236,7 +218,6 @@ export {
   adjust,
   audio,
   bus,
-  cards,
   choice,
   choose,
   el,
