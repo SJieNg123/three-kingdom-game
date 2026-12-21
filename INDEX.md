@@ -2,11 +2,23 @@
 
 以下依實際組裝順序列出。行號以V25.2 分檔版為準，修改後可能改變。
 
+## 共用模組
+
+真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。
+
+### [math.js](src/core/math.js)　數學工具
+
+`clamp` L5　·　`lerp` L6　·　`smooth` L7　·　`dirDistance` L9
+
+### [random.js](src/core/random.js)　可重現的亂數產生器
+
+`rng` L4　·　`rand` L5　·　`pick` L9　·　`reseed` L11
+
 ## 戰場
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`rand` L12　·　`fit` L19　·　`canvas` L23　·　`ink` L29　·　`tex` L90　·　`mesh` L96　·　`group` L103　·　`wrapHorizon` L126　·　`armor` L138　·　`rgb` L161　·　`tone` L165　·　`plane` L262
+`fit` L27　·　`canvas` L31　·　`ink` L37　·　`tex` L98　·　`mesh` L104　·　`group` L111　·　`wrapHorizon` L134　·　`armor` L146　·　`rgb` L169　·　`tone` L173　·　`plane` L270
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -114,7 +126,7 @@
 
 ### [morale.js](src/battle/morale.js)　士氣、補給風險與傷亡
 
-`mapState231` L59　·　`risks231` L100　·　`causes231` L122　·　`title231` L125　·　`news231` L128　·　`shift231` L132　·　`drain231` L141　·　`losses231` L160　·　`fallen231` L171　·　`shock231` L193　·　`moralePower231` L203　·　`guard231` L216　·　`replace231` L229　·　`officerPower231` L234　·　`report` L241
+`mapState231` L58　·　`risks231` L99　·　`causes231` L121　·　`title231` L124　·　`news231` L127　·　`shift231` L131　·　`drain231` L140　·　`losses231` L159　·　`fallen231` L170　·　`shock231` L192　·　`moralePower231` L202　·　`guard231` L215　·　`replace231` L228　·　`officerPower231` L233　·　`report` L240
 
 ### [formations.js](src/battle/formations.js)　軍陣、集結與射擊
 

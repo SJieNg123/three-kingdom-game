@@ -16,14 +16,14 @@ window.runChecks = () => {
   const baseline =
     forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
     c.map((o) => o.owned).join() +
-    seed;
+    rng.seed;
   for (let a of c) if (!a.boss && !a.isHome) preview231(a);
   test(
     'pure preview',
     baseline ===
       forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
         c.map((o) => o.owned).join() +
-        seed,
+        rng.seed,
   );
   const red = enemyBase.red,
     goal = preview231(c[5]).rows.find((v) => v.f === red).b.after;

@@ -35,7 +35,7 @@ window.runChecks = () => {
     ok('reset ' + i, !plan24 && !foe24 && !ready24 && contested(c));
     let state = JSON.stringify([
       forces.map((u) => [u.spirit, u.goal?.id, u.at?.id, u.route.map((n) => n.site?.id)]),
-      seed,
+      rng.seed,
     ]);
     for (let target of camps())
       for (let k = 0; k < 4; k++) ticket24(k, target, k === 3 ? team : [f]);
@@ -44,7 +44,7 @@ window.runChecks = () => {
       state ===
         JSON.stringify([
           forces.map((u) => [u.spirit, u.goal?.id, u.at?.id, u.route.map((n) => n.site?.id)]),
-          seed,
+          rng.seed,
         ]),
     );
     ok('reject duplicate ' + i, !!ticket24(3, c, [f, f]).why);

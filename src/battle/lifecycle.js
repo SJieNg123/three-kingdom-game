@@ -133,7 +133,7 @@ function restart(auto = false) {
   unlock();
   Object.assign(p, { x: mission.x * land251, z: mission.z * land251, dir: 0 });
   resetCamera();
-  seed = (Math.random() * 4294967296) >>> 0;
+  reseed();
   seconds = mission.goal;
   victory = false;
   for (let a of missiles) a.active = false;

@@ -1,19 +1,27 @@
 import * as T from 'three';
+// Modules under src/core are real ES modules. The battle files below still share
+// one scope, so names imported here are visible to every battle file.
+import {
+  PI,
+  TAU,
+  sin,
+  cos,
+  pow,
+  abs,
+  max,
+  min,
+  hypot,
+  atan2,
+  sqrt,
+  clamp,
+  lerp,
+  smooth,
+  dirDistance,
+} from '../core/math.js';
+import { rng, rand, pick, reseed } from '../core/random.js';
 const $ = (n) => document.getElementById(n),
   V = T.Vector3,
   M = T.Matrix4,
-  PI = Math.PI,
-  TAU = 2 * PI,
-  { sin, cos, pow, abs, max, min, hypot, atan2, sqrt } = Math,
-  clamp = (x, a = 0, b = 1) => max(a, min(x, b)),
-  lerp = (a, b, t) => a + (b - a) * t,
-  smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
-let seed = 34763;
-function rand(a = 0, b = 1) {
-  seed = (1664525 * seed + 1013904223) >>> 0;
-  return a + ((b - a) * seed) / 4294967296;
-}
-const pick = (a) => a[~~rand(0, a.length)],
   v = (x, y, z) => new V(x, y, z),
   up = v(0, 1, 0);
 function fit() {
