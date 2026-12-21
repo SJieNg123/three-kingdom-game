@@ -351,8 +351,17 @@ function arms23(e, i, c) {
     attach23('mantle', white);
     if (chief23(e)) {
       attach23('crest', white);
-      if (!e.mode && !gate)
-        attach23('seal', rgb('#ffd654'), 0, 1.98 + 0.09 * sin(time * 4), 0, 0, time * 3, 0.23);
+      if (!e.mode && !game.gate)
+        attach23(
+          'seal',
+          rgb('#ffd654'),
+          0,
+          1.98 + 0.09 * sin(game.time * 4),
+          0,
+          0,
+          game.time * 3,
+          0.23,
+        );
     } else if (!e.mode && formation23(e) > 1)
       attach23('circle', rgb('#ffd763'), 0, -0.736, 0, -PI / 2);
     const cut = sin(PI * clamp((t - 0.17) / 0.46));
@@ -382,20 +391,20 @@ function gear(e, i, c) {
     ry += e.raising ? 0.36 : 0.05;
     joint(
       standards,
-      flagCount++,
+      game.flagCount++,
       rx,
       ry,
       rz,
       -0.12,
-      0.29 * sin(time * 3 + e.id),
-      e.raising ? a * 0.93 : 0.14 * sin(time * 2 + e.id),
+      0.29 * sin(game.time * 3 + e.id),
+      e.raising ? a * 0.93 : 0.14 * sin(game.time * 2 + e.id),
       rgb('#ffffff'),
     );
   } else if (e.kind === THROWER) {
     let lift = e.rockCharge ? smooth((2.73 - e.rockCharge) / 1.22) : 0;
     ry = ly = e.rockCharge ? lerp(-0.19, 1.08, lift) : 0.1;
     rz = lz = lerp(-0.52, -0.08, lift);
-    if (e.rockCharge) joint(stones, stoneCount++, 0, ly + 0.036, lz, 0, e.id, 0, c);
+    if (e.rockCharge) joint(stones, game.stoneCount++, 0, ly + 0.036, lz, 0, e.id, 0, c);
   } else if (e.kind === SPEAR) {
     let thrust = sin(PI * clamp((t - 0.33) / 0.43));
     rz -= 0.237 * thrust;

@@ -1,32 +1,32 @@
 function warSetup() {
   reset24();
-  nCharge13 = nRally13 = nRout13 = 0;
-  high13 = false;
-  lift13 = 0;
+  game.nCharge13 = game.nRally13 = game.nRout13 = 0;
+  game.high13 = false;
+  game.lift13 = 0;
   logisticsReset();
-  brief231 = side231 = false;
-  focus231 = dispatch231 = null;
-  homeBase = camps().at(-1);
-  enemyBase = camps().at(-2);
-  forces = [];
-  blueArmy = [];
-  operations = [];
-  chronicle = [];
-  friendly = [];
-  warClock = warStep = aidKills = orders = 0;
-  warEnd = '';
-  pin = null;
-  raidAlarm = false;
-  selected = -1;
-  warVersion = -1;
-  bluePower = redPower = redDrive = redDef = 1;
+  game.brief231 = game.side231 = false;
+  game.focus231 = game.dispatch231 = null;
+  game.homeBase = camps().at(-1);
+  game.enemyBase = camps().at(-2);
+  game.forces = [];
+  game.blueArmy = [];
+  game.operations = [];
+  game.chronicle = [];
+  game.friendly = [];
+  game.warClock = game.warStep = game.aidKills = game.orders = 0;
+  game.warEnd = '';
+  game.pin = null;
+  game.raidAlarm = false;
+  game.selected = -1;
+  game.warVersion = -1;
+  game.bluePower = game.redPower = game.redDrive = game.redDef = 1;
   for (let c of camps()) {
     c.seen231 = [false, false];
-    c.start231 = c === homeBase || !!c.friendlyStart;
+    c.start231 = c === game.homeBase || !!c.friendlyStart;
     c.taken231 = c.lost231 = false;
     c.defended231 = false;
-    c.isHome = c === homeBase;
-    c.boss = c === enemyBase;
+    c.isHome = c === game.homeBase;
+    c.boss = c === game.enemyBase;
     c.red = null;
     c.low = 0;
     c.repair = 0;
@@ -56,18 +56,18 @@ function warSetup() {
   }
   supplyGraph();
   createCorps(allied22(0), true, camps()[0], 268, 74, '先鋒');
-  let wing = createCorps(allied22(1), true, homeBase, 245, 67, '左翼');
-  let reserve = createCorps(allied22(2), true, homeBase, 212, 62, '右翼');
-  createCorps('陳到', true, homeBase, 180, 64, '守備');
+  let wing = createCorps(allied22(1), true, game.homeBase, 245, 67, '左翼');
+  let reserve = createCorps(allied22(2), true, game.homeBase, 212, 62, '右翼');
+  createCorps('陳到', true, game.homeBase, 180, 64, '守備');
   sendTo(wing, camps()[1], false);
   // The flank follows a separate road instead of converging on the vanguard.
-  wing.route = legs252(wing, layouts[level].left, true);
+  wing.route = legs252(wing, layouts[game.level].left, true);
   reserve.rest = 8;
   let raider = createCorps('張遼', false, camps()[1], 224, 76, '奇襲');
-  let vanguard = createCorps('夏侯惇', false, enemyBase, 206, 72, '反攻');
-  operations.push(
-    { f: raider, at: 13, from: camps()[1], dest: homeBase },
-    { f: vanguard, at: 64, from: enemyBase, dest: camps()[0] },
+  let vanguard = createCorps('夏侯惇', false, game.enemyBase, 206, 72, '反攻');
+  game.operations.push(
+    { f: raider, at: 13, from: camps()[1], dest: game.homeBase },
+    { f: vanguard, at: 64, from: game.enemyBase, dest: camps()[0] },
   );
   report(allied22(0) + '軍出擊，進攻' + camps()[0].name, 1);
   report(allied22(1) + '軍開拔，向' + camps()[1].name + '進軍', 1);
@@ -76,7 +76,7 @@ function warSetup() {
   $('battleLog').replaceChildren();
 }
 function onStation(c) {
-  return blueArmy.filter((f) => live(f) && f.at === c);
+  return game.blueArmy.filter((f) => live(f) && f.at === c);
 }
 // Supply may travel through any continuous chain of friendly locations.
 // An attacking army may draw supplies one road beyond the frontier,
@@ -85,15 +85,15 @@ let supplyMode = true,
   secureRoute = false,
   playerRoad = null,
   playerPace = 1,
-  trailTime = 0,
-  postsTaken = 0,
-  beaconAtk = 1;
+  trailTime = 0;
+game.postsTaken = 0;
+let beaconAtk = 1;
 const SACK = 30;
 function supplyGraph() {
-  network231 = mapState231();
+  game.network231 = mapState231();
   for (let c of camps()) {
-    const n = network231.sites[c.id];
-    c.linked = network231.linked.has(c);
+    const n = game.network231.sites[c.id];
+    c.linked = game.network231.linked.has(c);
     c.support = n.signal;
     c.reach = n.reach;
     c.roadCount = n.allies;
@@ -101,7 +101,7 @@ function supplyGraph() {
     if (c.post === 2 && c.linked) c.rideBonus[+c.owned] = true;
     for (let k = 0; k < 2; k++) if (n.signal[k]) c.seen231[k] = true;
   }
-  for (let r of atlas.links) {
+  for (let r of game.atlas.links) {
     r.network = r.a.owned === r.b.owned && r.a.linked && r.b.linked ? (r.a.owned ? 1 : -1) : 0;
     r.relay = [r.a, r.b].find((c) => c.post === 2 && c.linked);
   }
@@ -133,9 +133,9 @@ function supplyCheck(f) {
 }
 function supplyTick(dt) {
   supplyGraph();
-  for (let f of forces) {
+  for (let f of game.forces) {
     if (f.out) continue;
-    let risk = risks231(f, network231);
+    let risk = risks231(f, game.network231);
     drain231(f, risk, dt);
     let ok = risk.food,
       camp = f.at,
@@ -171,7 +171,7 @@ function signal(c, blue) {
 function logisticsReset() {
   supplyMode = true;
   secureRoute = false;
-  postsTaken = 0;
+  game.postsTaken = 0;
   playerRoad = null;
   playerPace = beaconAtk = 1;
   trailTime = 0;
@@ -181,21 +181,24 @@ function logisticsReset() {
   }
 }
 function traveler(dt) {
-  playerRoad = town && max(abs(p.x - town.x), abs(p.z - town.z)) < 23 * city252 ? null : trackAt(p);
+  playerRoad =
+    game.town && max(abs(p.x - game.town.x), abs(p.z - game.town.z)) < 23 * city252
+      ? null
+      : trackAt(p);
   playerPace = roadRate(playerRoad, true);
-  if (playerPace < 1 && town?.entries?.some((g) => dirDistance(g, p) < 24)) playerPace = 1;
-  beaconAtk = signal(town, true);
+  if (playerPace < 1 && game.town?.entries?.some((g) => dirDistance(g, p) < 24)) playerPace = 1;
+  beaconAtk = signal(game.town, true);
   if (
-    town?.post === 1 &&
-    town.owned &&
-    town.linked &&
-    !town.red &&
+    game.town?.post === 1 &&
+    game.town.owned &&
+    game.town.linked &&
+    !game.town.red &&
     !playerRoad &&
-    hp > 0 &&
-    hp < 100 &&
-    !roundEnd
+    game.hp > 0 &&
+    game.hp < 100 &&
+    !game.roundEnd
   ) {
-    hp = min(100, hp + dt * 2);
+    game.hp = min(100, game.hp + dt * 2);
     if ((trailTime -= dt) <= 0) {
       trailTime = 0.16;
       emit(
@@ -215,7 +218,7 @@ function traveler(dt) {
 }
 function logisticsHUD() {
   let info = $('travel10'),
-    type = town?.post || 0;
+    type = game.town?.post || 0;
   let label = '';
   if (playerRoad) {
     let percent = Math.round((playerPace - 1) * 100);
@@ -223,22 +226,23 @@ function logisticsHUD() {
       playerRoad.label +
       (percent ? '　移速 ' + (percent > 0 ? '+' : '') + percent + '%' : '') +
       (playerRoad.relay?.owned ? '　驛站加速' : '');
-  } else if (town) {
+  } else if (game.town) {
     if (type)
       label =
         postNames[type] +
         '　' +
-        (town.owned
-          ? town.linked
+        (game.town.owned
+          ? game.town.linked
             ? ['', '休整回血', '行軍加速', '烽火支援'][type]
             : '補給中斷'
-          : town.red?.starving
+          : game.town.red?.starving
             ? '守兵斷糧'
             : '殲滅守兵');
-    else if (town.red?.starving) label = '敵軍斷糧　戰力 −30%';
-    else if (!town.linked) label = (town.owned ? '我軍' : '敵軍') + '補給中斷';
+    else if (game.town.red?.starving) label = '敵軍斷糧　戰力 −30%';
+    else if (!game.town.linked) label = (game.town.owned ? '我軍' : '敵軍') + '補給中斷';
     if (beaconAtk > 1) label += (label ? '　' : '') + '烽火　攻擊 +15%';
-    if (town.red && signal(town, false) > 1) label += (label ? '　' : '') + '敵軍烽火　攻擊 +15%';
+    if (game.town.red && signal(game.town, false) > 1)
+      label += (label ? '　' : '') + '敵軍烽火　攻擊 +15%';
   }
   info.hidden = !label;
   info.textContent = label;
@@ -261,7 +265,7 @@ function refresh10() {
   $('legend10').innerHTML = supplyMode
     ? '<b>補給線</b>　<span class="blue10">━ 我軍</span>　<span class="red10">━ 敵軍</span>　┄ 爭奪　<span class="warn10">× 孤立</span>'
     : '<b>行軍速度</b>　<span style="color:#efc04a">官道 +20%</span>　' +
-      (level === 1
+      (game.level === 1
         ? '<span style="color:#86bdcb">棧橋 −20%</span>'
         : '<span style="color:#8fda86">林徑 −15%</span>　山隘 −25%');
   let b = camps().filter((c) => c.post && c.owned);
@@ -282,6 +286,6 @@ $('mode10').onclick = () => {
 };
 $('route10').onclick = () => {
   secureRoute = !secureRoute;
-  if (pin || gate) planTrip(pin || goalTown);
+  if (game.pin || game.gate) planTrip(game.pin || game.goalTown);
   showOrders(secureRoute ? '優先選擇補給線附近的城門，避開敵軍' : '沿原野抄近路，繞過城牆');
 };

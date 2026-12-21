@@ -247,11 +247,11 @@ const wreck = Array.from({ length: 78 }, () => ({ life: 0 })),
   splinters = batch(boxG, new T.MeshLambertMaterial(), 78);
 const wallFlight = batch(arrowModel(), new T.MeshBasicMaterial({ vertexColors: true }), 56);
 const targetGlow = sprites(glowMap, 56, 0.78, true);
-let climb = null,
-  climbY = 0,
-  breaches = 0,
-  defences = 0,
-  gateKick = 0;
+game.climb = null;
+game.climbY = 0;
+game.breaches = 0;
+game.defences = 0;
+game.gateKick = 0;
 function outward(port, l, d) {
   return { x: port.x + port.dz * l + port.dx * d, z: port.z - port.dx * l + port.dz * d };
 }

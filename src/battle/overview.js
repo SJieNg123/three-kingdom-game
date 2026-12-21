@@ -1,6 +1,6 @@
 // Formation overview. The actual battle keeps running, including order cooldowns.
-let high13 = false,
-  lift13 = 0;
+game.high13 = false;
+game.lift13 = 0;
 const footprint13 = batch(
   new T.RingGeometry(0.78, 1, 24),
   new T.MeshBasicMaterial({
@@ -24,19 +24,19 @@ const surge13 = batch(
 );
 function canLook13() {
   return !!(
-    town &&
-    !contested(town) &&
+    game.town &&
+    !contested(game.town) &&
     !bout &&
-    !climb &&
-    !roundEnd &&
-    !cutTime &&
-    onStation(town).length
+    !game.climb &&
+    !game.roundEnd &&
+    !game.cutTime &&
+    onStation(game.town).length
   );
 }
 function toggleHigh13() {
-  if (phase === 'play' && !mapOpen && canLook13()) {
-    high13 = !high13;
-    note(high13 ? 277 : 440, high13 ? 490 : 259, 0.26, 0.16);
+  if (game.phase === 'play' && !game.mapOpen && canLook13()) {
+    game.high13 = !game.high13;
+    note(game.high13 ? 277 : 440, game.high13 ? 490 : 259, 0.26, 0.16);
   }
 }
 let hi13 = document.createElement('button');
@@ -48,44 +48,45 @@ hi13.onclick = () => {
   hi13.blur();
 };
 function planView13(dt) {
-  if (high13 && (!town || contested(town) || !onStation(town).length)) high13 = false;
-  let allow = high13 && canLook13() && ult < 0;
-  lift13 = lerp(lift13, +allow, 1 - Math.exp(-7.8 * dt));
-  if (bout || cutTime || climb) {
-    lift13 = 0;
+  if (game.high13 && (!game.town || contested(game.town) || !onStation(game.town).length))
+    game.high13 = false;
+  let allow = game.high13 && canLook13() && game.ult < 0;
+  game.lift13 = lerp(game.lift13, +allow, 1 - Math.exp(-7.8 * dt));
+  if (bout || game.cutTime || game.climb) {
+    game.lift13 = 0;
     return;
   }
-  if (lift13 < 0.002) {
-    lift13 = 0;
+  if (game.lift13 < 0.002) {
+    game.lift13 = 0;
     return;
   }
   let x = sin(follow.yaw),
     z = cos(follow.yaw);
   let aimX = camX - 2 * x,
     aimZ = camZ - 2 * z;
-  camera.position.lerp(v(aimX + x * 17.5, 27.5, aimZ + z * 17.5), lift13);
-  camera.rotation.x = lerp(camera.rotation.x, -0.98, lift13);
+  camera.position.lerp(v(aimX + x * 17.5, 27.5, aimZ + z * 17.5), game.lift13);
+  camera.rotation.x = lerp(camera.rotation.x, -0.98, game.lift13);
 }
 function indicators13() {
   let mark = 0,
     j = 0;
-  if (town && !bout && !contested(town) && !cutTime) {
-    if (lift13 > 0.15) {
-      let radius = 1.19 + 0.082 * sin(time * 6);
+  if (game.town && !bout && !contested(game.town) && !game.cutTime) {
+    if (game.lift13 > 0.15) {
+      let radius = 1.19 + 0.082 * sin(game.time * 6);
       put(footprint13, mark++, p.x, 0.085, p.z, radius, radius, 1, '#ffe569', false, -PI / 2);
     }
-    for (let s of friendly) {
+    for (let s of game.friendly) {
       if (!activeFriend(s) || s.tx13 == null) continue;
       let f = s.army,
         run = charging13(f),
         group = grouping13(f),
         rout = routing13(f);
       let color = rout ? '#ffaa54' : run ? '#ffdf77' : group ? '#7efcc2' : '#6fddff';
-      if (lift13 > 0.15 || run || group || rout) {
-        let radius = (s.leader ? 0.95 : 0.59) + 0.073 * sin(time * 6 + s.slot * 0.17);
+      if (game.lift13 > 0.15 || run || group || rout) {
+        let radius = (s.leader ? 0.95 : 0.59) + 0.073 * sin(game.time * 6 + s.slot * 0.17);
         put(footprint13, mark++, s.x, 0.06, s.z, radius, radius, 1, color, false, -PI / 2);
       }
-      if (lift13 > 0.2 && !run && !rout && hypot(s.tx13 - s.x, s.tz13 - s.z) > 0.8)
+      if (game.lift13 > 0.2 && !run && !rout && hypot(s.tx13 - s.x, s.tz13 - s.z) > 0.8)
         put(
           footprint13,
           mark++,
@@ -200,8 +201,8 @@ function rankUI13(el, list, chart) {
     b.classList.toggle('current', !!f && list.every((u) => u.form === i));
     b.disabled = !f;
     if (i > 2) {
-      let ready = i === 3 ? list.some(canRush13) : list.some((u) => u.rallyReady <= warClock);
-      let timer = min(...list.map((u) => (i === 3 ? u.chargeReady : u.rallyReady) - warClock));
+      let ready = i === 3 ? list.some(canRush13) : list.some((u) => u.rallyReady <= game.warClock);
+      let timer = min(...list.map((u) => (i === 3 ? u.chargeReady : u.rallyReady) - game.warClock));
       let label = !f
         ? '待命'
         : ready
@@ -222,25 +223,28 @@ function rankUI13(el, list, chart) {
 }
 function hud13() {
   let el = $('rank13');
-  let list = town && !bout && !roundEnd && !mapOpen && !climb && !cutTime ? onStation(town) : [];
+  let list =
+    game.town && !bout && !game.roundEnd && !game.mapOpen && !game.climb && !game.cutTime
+      ? onStation(game.town)
+      : [];
   el.hidden = !list.length;
   if (list.length) {
     rankUI13(el, list, false);
-    hi13.hidden = !!contested(town);
-    hi13.setAttribute('aria-pressed', high13);
-    hi13.querySelector('strong').textContent = high13 ? '返回追蹤' : '俯瞰戰場';
+    hi13.hidden = !!contested(game.town);
+    hi13.setAttribute('aria-pressed', game.high13);
+    hi13.querySelector('strong').textContent = game.high13 ? '返回追蹤' : '俯瞰戰場';
     hi13.querySelector('small').textContent =
       '士氣 ' + Math.ceil(min(...list.map((f) => f.spirit)));
   }
 }
 function map13() {
-  let f = selected >= 0 ? forces[selected] : null;
+  let f = game.selected >= 0 ? game.forces[game.selected] : null;
   rankUI13($('orders13'), f ? [f] : [], true);
 }
 
 function createCorps(name, blue, c, men, spirit, role) {
   let f = {
-    id: forces.length,
+    id: game.forces.length,
     name,
     blue,
     at: c,
@@ -269,8 +273,8 @@ function createCorps(name, blue, c, men, spirit, role) {
     aided231: new Set(),
   });
   initialize13(f);
-  forces.push(f);
-  if (blue) blueArmy.push(f);
+  game.forces.push(f);
+  if (blue) game.blueArmy.push(f);
   return f;
 }
-const allied22 = (i) => (guest === i + 5 ? ['趙統', '關平', '嚴顏'][i] : warriorNames[i + 5]);
+const allied22 = (i) => (game.guest === i + 5 ? ['趙統', '關平', '嚴顏'][i] : warriorNames[i + 5]);

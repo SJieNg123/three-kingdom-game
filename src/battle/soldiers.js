@@ -53,26 +53,26 @@ function soldiers() {
 }
 soldiers();
 const shadows = sprites(smokeMap, COUNT + 144 + 2, 0.91);
-let p = { x: 0, z: 7, dir: 0 },
-  time = 0,
-  phase = 'ready',
-  automatic = false,
-  hitStop = 0,
-  shake = 0,
-  flash = 0,
-  hurt = 0,
-  combo = 0,
-  kills = 0,
-  record = 0,
-  comboTime = 0,
-  pop = 0,
-  ult = -1,
-  burst = false,
-  speed = 0,
-  walk = 0,
-  energy = 100,
-  hp = 100,
-  notify = 0;
+let p = { x: 0, z: 7, dir: 0 };
+game.time = 0;
+game.phase = 'ready';
+game.automatic = false;
+game.hitStop = 0;
+game.shake = 0;
+game.flash = 0;
+game.hurt = 0;
+game.combo = 0;
+game.kills = 0;
+game.record = 0;
+game.comboTime = 0;
+game.pop = 0;
+game.ult = -1;
+game.burst = false;
+game.speed = 0;
+game.walk = 0;
+game.energy = 100;
+game.hp = 100;
+game.notify = 0;
 function spawn(e, first) {
   let a,
     r,
@@ -82,18 +82,18 @@ function spawn(e, first) {
     e.callIn = rand(20, 40);
     e.stamp13 = 0;
   }
-  if (first && (!town || (town.id === 0 && abs(p.z) < 19))) {
+  if (first && (!game.town || (game.town.id === 0 && abs(p.z) < 19))) {
     let i = e.id;
     let row = i < 14 ? 0 : 1 + ~~((i - 14) / 20),
       j = i < 14 ? i : i - 14 - (row - 1) * 20;
     a = lerp(-1.63, 1.63, (j + rand(-0.28, 0.28)) / (row ? 19 : 13));
     r = (row ? 5.96 + row * 1.78 : 4.85) + rand(-0.47, 0.56);
-    if (level === 0) {
+    if (game.level === 0) {
       let side = i % 2 ? 1 : -1;
       e.x = p.x + side * (2.12 + (i % 9) * 0.89) + rand(-0.39, 0.39);
       e.z = p.z - 3.8 - Math.floor(i / 9) * 1.63 + rand(-0.52, 0.52);
     } else {
-      if (level === 1) {
+      if (game.level === 1) {
         a = i * 2.3999632;
         r = 4.2 + Math.sqrt(i / 144) * 12.3;
       }
@@ -124,7 +124,7 @@ function spawn(e, first) {
     charge: 0,
     wait: rand(0.4, 2),
     size: rand(0.89, 1.013),
-    speed: rand(1.57, 2.85) * (level === 1 ? 1.31 : 1),
+    speed: rand(1.57, 2.85) * (game.level === 1 ? 1.31 : 1),
   });
   unitStats(
     e,

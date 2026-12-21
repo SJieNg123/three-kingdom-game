@@ -1,12 +1,12 @@
 // Shape, damage and visual cast parameters are chosen once per strike.
 function range22() {
-  return guest === 5
+  return game.guest === 5
     ? specialWeapon201()
       ? 4
       : legendary19()
         ? 2
         : 0
-    : guest === 7
+    : game.guest === 7
       ? specialWeapon201()
         ? 5
         : legendary19()
@@ -15,8 +15,8 @@ function range22() {
       : 0;
 }
 function attack22(big) {
-  const z = guest === 5,
-    f = guest === 6,
+  const z = game.guest === 5,
+    f = game.guest === 6,
     last = fighter.streak === 4;
   let span = TAU,
     power = 1,
@@ -24,12 +24,14 @@ function attack22(big) {
     kind = school16().kind;
   if (big) {
     r =
-      (z ? 13 : f ? 15 : 18) * (powered17() ? 1.25 : 1) * (guest === 7 && skill18(0, 3) ? 1.25 : 1);
+      (z ? 13 : f ? 15 : 18) *
+      (powered17() ? 1.25 : 1) *
+      (game.guest === 7 && skill18(0, 3) ? 1.25 : 1);
     power = z
-      ? (songIndex === 2 ? 2.9 : 1.52) * (skill18(0, 3) ? 1.3 : 1)
+      ? (game.songIndex === 2 ? 2.9 : 1.52) * (skill18(0, 3) ? 1.3 : 1)
       : f
         ? 6.4
-        : songIndex === 3
+        : game.songIndex === 3
           ? 2.45
           : 1.17;
   } else if (z) {
@@ -56,14 +58,14 @@ function attack22(big) {
   };
 }
 function bonus22(e, m) {
-  return guest === 5 && bout && specialWeapon201()
+  return game.guest === 5 && bout && specialWeapon201()
     ? 1.15
-    : guest === 7 && m?.type !== 11 && dirDistance(e, p) >= 10
+    : game.guest === 7 && m?.type !== 11 && dirDistance(e, p) >= 10
       ? 1.25 + (specialWeapon201() ? 0.2 : 0)
       : 1;
 }
 function lastPulse22() {
-  return guest === 5 ? songIndex === 2 : guest === 7 ? songIndex === 3 : true;
+  return game.guest === 5 ? game.songIndex === 2 : game.guest === 7 ? game.songIndex === 3 : true;
 }
 const arrows22 = (() => {
   const m = new Model();
@@ -95,7 +97,7 @@ function volley22(m, big) {
       d,
       x: p.x,
       z: p.z,
-      y: 1.51 + fighter.jumpY + ride,
+      y: 1.51 + fighter.jumpY + game.ride,
     });
   }
   note(big ? 1600 : 1040, 174, 0.24, 0.18, 0, 0.52);
@@ -103,7 +105,7 @@ function volley22(m, big) {
 }
 function renderVolley22(dt) {
   let n = 0;
-  if (guest === 7)
+  if (game.guest === 7)
     for (const a of flights22) {
       if (a.life <= 0) continue;
       const t = 1 - a.life / a.age,
@@ -127,37 +129,43 @@ function renderVolley22(dt) {
   flush(arrows22, n);
 }
 function impact22(m, big) {
-  if (guest === 7) volley22(m, big);
-  if (guest === 7 && !big) {
-    if (!m.normal) gust(p, m.r * 0.6, m.span, 'gold', fighter.jumpY + ride);
+  if (game.guest === 7) volley22(m, big);
+  if (game.guest === 7 && !big) {
+    if (!m.normal) gust(p, m.r * 0.6, m.span, 'gold', fighter.jumpY + game.ride);
   } else if (big || m.normal)
-    gust(p, m.r, m.span, m.kind, big ? 0.22 + songIndex * 0.38 : 0.26 + fighter.jumpY + ride);
+    gust(
+      p,
+      m.r,
+      m.span,
+      m.kind,
+      big ? 0.22 + game.songIndex * 0.38 : 0.26 + fighter.jumpY + game.ride,
+    );
   else impact16(m);
   if (!big) return;
-  shake = lastPulse22() ? 0.208 : 0.089;
-  flash = lastPulse22() ? 0.48 : 0.125;
-  if (guest === 6) {
+  game.shake = lastPulse22() ? 0.208 : 0.089;
+  game.flash = lastPulse22() ? 0.48 : 0.125;
+  if (game.guest === 6) {
     spirit17.shield = max(spirit17.shield, skill18(0, 3) ? 10 : 6);
     gust(p, m.r * 0.71, TAU, 'gold', 1.26);
     note(153, 31, 0.85, 0.7, 0, 1.25);
-  } else if (guest === 5) {
-    gust(p, m.r * 0.87, TAU, 'ice', 1.54 - 0.54 * songIndex);
-    note(311 + songIndex * 154, 958, 0.35, 0.32);
+  } else if (game.guest === 5) {
+    gust(p, m.r * 0.87, TAU, 'ice', 1.54 - 0.54 * game.songIndex);
+    note(311 + game.songIndex * 154, 958, 0.35, 0.32);
   }
   if (lastPulse22()) sfx('boom');
 }
 // The hero's feet: above the ground while jumping or riding, on the wall walk
 // after climbing.
 function heroFeet() {
-  return fighter.jumpY + ride + climbY;
+  return fighter.jumpY + game.ride + game.climbY;
 }
 // How far up or down the hero's current strike reaches. Huang Zhong shoots.
 function strikeBand(big) {
-  return guest === 7 ? REACH.ranged : big ? REACH.musou : REACH.melee;
+  return game.guest === 7 ? REACH.ranged : big ? REACH.musou : REACH.melee;
 }
 function knock(big) {
   let m =
-    guest >= 5
+    game.guest >= 5
       ? big
         ? attack22(true)
         : fighter.move || attack22(false)
@@ -168,44 +176,47 @@ function knock(big) {
     r = m
       ? m.r
       : big
-        ? (powered17() ? 17 : 12.95) * (!guan && skill18(0, 3) ? 1.25 : 1)
-        : scholar
+        ? (powered17() ? 17 : 12.95) * (!game.guan && skill18(0, 3) ? 1.25 : 1)
+        : game.scholar
           ? windReach[fighter.streak]
           : fighter.streak === 4
             ? 6.37
             : 5.13;
-  if (guest >= 5) impact22(m, big);
+  if (game.guest >= 5) impact22(m, big);
   else if (m) impact16(m);
-  else if (scholar && !big)
-    gust(p, r, windAngle[fighter.streak], 'wind', fighter.jumpY + ride * 0.82);
-  wx = p.x;
-  wz = p.z;
-  wd = p.dir;
-  wside = fighter.streak % 2 ? 1 : -1;
-  finale = guest >= 5 ? m.pierce : !!m || fighter.streak === 4;
-  wave = 0;
-  airSlash = fighter.jumpY * 0.81 + ride * 0.77;
+  else if (game.scholar && !big)
+    gust(p, r, windAngle[fighter.streak], 'wind', fighter.jumpY + game.ride * 0.82);
+  game.wx = p.x;
+  game.wz = p.z;
+  game.wd = p.dir;
+  game.wside = fighter.streak % 2 ? 1 : -1;
+  game.finale = game.guest >= 5 ? m.pierce : !!m || fighter.streak === 4;
+  game.wave = 0;
+  game.airSlash = fighter.jumpY * 0.81 + game.ride * 0.77;
   if (
     siegeAttack(
       r,
-      armed19(big, m, true) * (m ? m.power : big ? 4.8 : finale ? 2.92 : 1),
-      big || finale,
+      armed19(big, m, true) * (m ? m.power : big ? 4.8 : game.finale ? 2.92 : 1),
+      big || game.finale,
       big,
     )
   ) {
-    if (big && guest < 5) {
-      if (guan) gust(p, r, TAU, 'dark');
+    if (big && game.guest < 5) {
+      if (game.guan) gust(p, r, TAU, 'dark');
       else ringFire();
-      flash = 0.68;
+      game.flash = 0.68;
       sfx('boom');
     }
     return;
   }
   if (
-    !general ||
+    !game.general ||
     (m
-      ? within16(m, general)
-      : big || (scholar ? inFan(p, general, fighter.streak) : finale || facing19(general)))
+      ? within16(m, game.general)
+      : big ||
+        (game.scholar
+          ? inFan(p, game.general, fighter.streak)
+          : game.finale || facing19(game.general)))
   )
     n += officerHit(big, r, m);
   for (let e of targets14()) {
@@ -218,7 +229,7 @@ function knock(big) {
       m
         ? !within16(m, e)
         : d > r ||
-          (!big && (scholar ? !inFan(p, e, fighter.streak) : !finale && !facing19(e))) ||
+          (!big && (game.scholar ? !inFan(p, e, fighter.streak) : !game.finale && !facing19(e))) ||
           !withinHeight(heroFeet(), e.y, strikeBand(big)) ||
           (!big && e.mode === 1 && e.clock < 0.24)
     )
@@ -228,17 +239,17 @@ function knock(big) {
     let block =
       guarded17 &&
       !big &&
-      !finale &&
+      !game.finale &&
       !powered17() &&
-      !(town?.red?.spirit < 40 && fighter.streak >= 2);
+      !(game.town?.red?.spirit < 40 && fighter.streak >= 2);
     hitUI(e);
     n++;
     e.health -= dmg(
       armed19(big, m) *
         bonus22(e, m) *
-        (m ? m.power : big ? 4.8 : finale ? 2.92 : 1) *
+        (m ? m.power : big ? 4.8 : game.finale ? 2.92 : 1) *
         (block ? 0.24 : 1) *
-        (scholar && e.exposed > 0 ? 1.25 : 1),
+        (game.scholar && e.exposed > 0 ? 1.25 : 1),
       resistance(e),
     );
     if (block && e.health > 0) {
@@ -261,42 +272,42 @@ function knock(big) {
     onContact16(m, e, false);
     impact17(e, m, big, guarded17 && !block, false);
     strikeFX(e, big);
-    if (big && guest >= 5 && !lastPulse22() && e.health > 0) {
+    if (big && game.guest >= 5 && !lastPulse22() && e.health > 0) {
       e.vx *= 0.06;
       e.vz *= 0.06;
       e.vy = 2.2;
       e.spin *= 0.15;
     }
-    if (guest === 6 && e.health > 0 && (big || m.type === 2))
+    if (game.guest === 6 && e.health > 0 && (big || m.type === 2))
       e.downFor = max(e.downFor || 0, big ? 1.8 : 1.1);
   }
-  if (big && guest < 5) {
-    if (guan) gust(p, r, TAU, 'dark');
+  if (big && game.guest < 5) {
+    if (game.guan) gust(p, r, TAU, 'dark');
     else ringFire();
-    flash = 0.77;
-    shake = 0.24;
+    game.flash = 0.77;
+    game.shake = 0.24;
     sfx('boom');
   }
   if (n) {
     if (!big) build17(min(18, 2 + n * 1.2));
-    if (!scholar && !guan && n >= 8) spirit17.trait = 5;
-    combo += n;
-    record = max(record, combo);
-    comboTime = 3.35;
-    pop = 0.21;
+    if (!game.scholar && !game.guan && n >= 8) spirit17.trait = 5;
+    game.combo += n;
+    game.record = max(game.record, game.combo);
+    game.comboTime = 3.35;
+    game.pop = 0.21;
     if (!big) {
-      energy = min(100, energy + n * 1.42 + 2);
-      shake = finale ? 0.154 : 0.089;
-      hitStop = finale ? 0.076 : 0.047;
+      game.energy = min(100, game.energy + n * 1.42 + 2);
+      game.shake = game.finale ? 0.154 : 0.089;
+      game.hitStop = game.finale ? 0.076 : 0.047;
       sfx('hit');
     }
     capture();
   }
 }
 function enemyAI(dt) {
-  airborne = 0;
-  if (!armyHere) return;
-  let pool = town?.red?.men || 0;
+  game.airborne = 0;
+  if (!game.armyHere) return;
+  let pool = game.town?.red?.men || 0;
   for (let e of enemies) if (e.health > 0) pool--;
   for (let e of enemies) {
     e.exposed = max(0, e.exposed - dt);
@@ -322,16 +333,16 @@ function enemyAI(dt) {
       e.swing23 = max(0, e.swing23 - dt);
       if (
         e.mode ||
-        gate ||
-        routing13(town.red) ||
-        grouping13(town.red) ||
-        (town.red?.spirit <= 20 && (!town.red.spirit || e.id % 4 === 1))
+        game.gate ||
+        routing13(game.town.red) ||
+        grouping13(game.town.red) ||
+        (game.town.red?.spirit <= 20 && (!game.town.red.spirit || e.id % 4 === 1))
       )
         cancel23(e);
     }
     e.clock += dt;
     if (e.mode === 1) {
-      airborne++;
+      game.airborne++;
       e.vy -= 21 * dt;
       e.y += e.vy * dt;
       e.tilt += e.spin * dt;
@@ -352,11 +363,11 @@ function enemyAI(dt) {
       e.roll = sin(min(PI, e.clock * 7)) * 1.53;
       if (e.health <= 0) {
         if (
-          e.clock > replace231(town.red) &&
-          !gate &&
+          e.clock > replace231(game.town.red) &&
+          !game.gate &&
           pool > 0 &&
-          town.red?.spirit > 0 &&
-          (!e.escaped || town.red.spirit > 20)
+          game.town.red?.spirit > 0 &&
+          (!e.escaped || game.town.red.spirit > 20)
         ) {
           spawn(e, false);
           pool--;
@@ -371,25 +382,29 @@ function enemyAI(dt) {
         }
       }
     } else {
-      if (gate) {
+      if (game.gate) {
         e.vx = e.escapeX * 6;
         e.vz = e.escapeZ * 6;
         e.dir = atan2(-e.vx, -e.vz);
         e.run += dt * 16;
       } else if (redManeuver13(e, dt)) {
-      } else if (town.red && town.red.spirit <= 20 && (town.red.spirit === 0 || e.id % 4 === 1)) {
-        let a = atan2(e.x - town.x, e.z - town.z);
+      } else if (
+        game.town.red &&
+        game.town.red.spirit <= 20 &&
+        (game.town.red.spirit === 0 || e.id % 4 === 1)
+      ) {
+        let a = atan2(e.x - game.town.x, e.z - game.town.z);
         e.dir = a + PI;
         e.vx = sin(a) * 4;
         e.vz = cos(a) * 4;
         e.run += dt * 14;
         e.charge = e.guard = e.rockCharge = 0;
-        if (max(abs(e.x - town.x), abs(e.z - town.z)) > 20.9 * land251) {
+        if (max(abs(e.x - game.town.x), abs(e.z - game.town.z)) > 20.9 * land251) {
           e.escaped = true;
           e.health = 0;
           e.mode = 2;
           e.clock = 0;
-          dealFallen(town, 1);
+          dealFallen(game.town, 1);
         }
       } else if (e.kind === BANNER) scout(e, dt);
       else if (e.kind === THROWER) lob(e, dt);
@@ -397,15 +412,15 @@ function enemyAI(dt) {
     }
     e.x += e.vx * dt;
     e.z += e.vz * dt;
-    if (!gate) {
-      if (!town.post) collide252(town, e, e.x - e.vx * dt, e.z - e.vz * dt, 0.37, false);
-      const r = town.post ? 44 : 62;
-      e.x = clamp(e.x, town.x - r, town.x + r);
-      e.z = clamp(e.z, town.z - r, town.z + r);
-    } else if (abs(e.x - town.x) > 23 * land251 || abs(e.z - town.z) > 23 * land251)
+    if (!game.gate) {
+      if (!game.town.post) collide252(game.town, e, e.x - e.vx * dt, e.z - e.vz * dt, 0.37, false);
+      const r = game.town.post ? 44 : 62;
+      e.x = clamp(e.x, game.town.x - r, game.town.x + r);
+      e.z = clamp(e.z, game.town.z - r, game.town.z + r);
+    } else if (abs(e.x - game.town.x) > 23 * land251 || abs(e.z - game.town.z) > 23 * land251)
       e.escaped = true;
   }
-  if (gate) return;
+  if (game.gate) return;
   for (let i = 0; i < COUNT; i++) {
     let a = enemies[i];
     if (a.mode) continue;
@@ -429,8 +444,8 @@ function enemyAI(dt) {
     }
   }
 }
-let powerTime = 0,
-  guardTime = 0,
-  lootNoteTime = 0;
+game.powerTime = 0;
+game.guardTime = 0;
+game.lootNoteTime = 0;
 const DROP_DELAY = 60,
   BUFF_TIME = 30;

@@ -71,7 +71,7 @@ function threshold() {
   return Math.floor(rand(6, 23));
 }
 function resetItems() {
-  powerTime = guardTime = lootNoteTime = 0;
+  game.powerTime = game.guardTime = game.lootNoteTime = 0;
   for (let l of items) {
     l.live = l.root.visible = false;
     l.label.hidden = true;
@@ -81,7 +81,7 @@ function resetItems() {
   }
 }
 function dropped() {
-  if (roundEnd || gate) return;
+  if (game.roundEnd || game.gate) return;
   for (let l of items) {
     if (l.id === 3 || l.live || l.cooldown > 0 || --l.left > 0) continue;
     let best = -Infinity;
@@ -122,31 +122,31 @@ function dropped() {
   }
 }
 function itemTimers(dt) {
-  powerTime = max(0, powerTime - dt);
-  guardTime = max(0, guardTime - dt);
-  lootNoteTime = max(0, lootNoteTime - dt);
+  game.powerTime = max(0, game.powerTime - dt);
+  game.guardTime = max(0, game.guardTime - dt);
+  game.lootNoteTime = max(0, game.lootNoteTime - dt);
   for (let item of items) {
     item.cooldown = max(0, item.cooldown - dt);
     if (item.live) item.age += dt;
   }
 }
 function pickups() {
-  if (roundEnd || hp <= 0) return;
+  if (game.roundEnd || game.hp <= 0) return;
   for (let l of items) {
     if (!l.live || hypot(l.x - p.x, l.z - p.z) > (l.id === 3 ? 2 : 1.21)) continue;
-    if (l.id === 0 && hp >= heroBase.health) continue;
+    if (l.id === 0 && game.hp >= heroBase.health) continue;
     let text;
     if (l.id === 0) {
-      let old = hp;
-      hp = min(heroBase.health, hp + 0.25 * heroBase.health);
-      text = '生命回復 +' + Math.ceil(hp - old);
+      let old = game.hp;
+      game.hp = min(heroBase.health, game.hp + 0.25 * heroBase.health);
+      text = '生命回復 +' + Math.ceil(game.hp - old);
     }
     if (l.id === 1) {
-      powerTime = BUFF_TIME;
+      game.powerTime = BUFF_TIME;
       text = '攻擊 +25%';
     }
     if (l.id === 2) {
-      guardTime = BUFF_TIME;
+      game.guardTime = BUFF_TIME;
       text = '防禦 +25%';
     }
     if (l.id === 3) {
@@ -157,7 +157,7 @@ function pickups() {
     l.label.hidden = true;
     $('lootNote').style.color = l.color;
     $('lootNote').textContent = text;
-    lootNoteTime = 1.5;
+    game.lootNoteTime = 1.5;
     for (let i = 0; i < 27; i++) {
       let a = rand(0, TAU);
       emit(
@@ -178,7 +178,7 @@ function pickups() {
 }
 const mark = v();
 function renderItems() {
-  if (bout || contested(town)) {
+  if (bout || contested(game.town)) {
     for (let l of items) {
       l.root.visible = false;
       l.label.hidden = true;
@@ -221,17 +221,17 @@ function renderItems() {
     l.label.classList.toggle('outside', outside);
     l.label.textContent =
       (outside ? arrow + ' ' : '') +
-      (l.id === 0 && hp >= heroBase.health && hypot(l.x - p.x, l.z - p.z) < 1.21
+      (l.id === 0 && game.hp >= heroBase.health && hypot(l.x - p.x, l.z - p.z) < 1.21
         ? '生命已滿'
         : l.name) +
       (outside ? ' ' + Math.round(hypot(l.x - p.x, l.z - p.z)) + 'm' : '');
   }
 }
 function itemStatus() {
-  $('lifeText').textContent = Math.ceil(hp) + ' / ' + heroBase.health;
-  $('powerBuff').hidden = powerTime <= 0;
-  $('guardBuff').hidden = guardTime <= 0;
-  $('powerBuff').textContent = '攻擊 +25%　' + Math.ceil(powerTime) + '秒';
-  $('guardBuff').textContent = '防禦 +25%　' + Math.ceil(guardTime) + '秒';
-  $('lootNote').style.opacity = clamp(lootNoteTime * 3);
+  $('lifeText').textContent = Math.ceil(game.hp) + ' / ' + heroBase.health;
+  $('powerBuff').hidden = game.powerTime <= 0;
+  $('guardBuff').hidden = game.guardTime <= 0;
+  $('powerBuff').textContent = '攻擊 +25%　' + Math.ceil(game.powerTime) + '秒';
+  $('guardBuff').textContent = '防禦 +25%　' + Math.ceil(game.guardTime) + '秒';
+  $('lootNote').style.opacity = clamp(game.lootNoteTime * 3);
 }

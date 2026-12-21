@@ -11,7 +11,7 @@ function sendTo(f, c, announce = true) {
   f.anchor13 = null;
   f.end13 = 0;
   f.next13 = 0;
-  if (f.at === town) friendly = friendly.filter((s) => s.army !== f);
+  if (f.at === game.town) game.friendly = game.friendly.filter((s) => s.army !== f);
   f.wait252 = f.rushed252 = f.approachGate = null;
   f.route = armyPath(f, c);
   f.last = f.at?.node || f.last;
@@ -27,10 +27,11 @@ function deployRaid(op) {
     return;
   }
   if (!dest.owned) {
-    dest = homeBase;
+    dest = game.homeBase;
   }
   sendTo(f, dest, false);
-  if (f.role === '奇襲' && dest === homeBase) f.route = legs252(f, layouts[level].raid, false);
+  if (f.role === '奇襲' && dest === game.homeBase)
+    f.route = legs252(f, layouts[game.level].raid, false);
   report(f.name + '軍突襲' + dest.name + '！', -2);
 }
 function retire(f, why) {
@@ -40,7 +41,7 @@ function retire(f, why) {
   f.goal = null;
   f.route = [];
   report(f.name + '軍' + why, f.blue ? -1 : 1);
-  for (let a of forces)
+  for (let a of game.forces)
     if (a !== f && live(a) && a.at && a.at === f.at) changeSpirit(a, f.blue === a.blue ? -7 : 6);
 }
 function takeLoss(f, n) {
@@ -66,11 +67,11 @@ function nextBlue(f) {
     return;
   }
   if (f.at?.red) return;
-  if (f.at === homeBase && raidAlarm) return;
+  if (f.at === game.homeBase && game.raidAlarm) return;
   let target;
-  if (raidAlarm && f.role === '右翼') target = homeBase;
-  else if (f.role === '右翼' && !camps()[layouts[level].right].owned)
-    target = camps()[layouts[level].right];
+  if (game.raidAlarm && f.role === '右翼') target = game.homeBase;
+  else if (f.role === '右翼' && !camps()[layouts[game.level].right].owned)
+    target = camps()[layouts[game.level].right];
   else
     target = camps()
       .filter((c) => !c.owned)
@@ -79,7 +80,7 @@ function nextBlue(f) {
           dirDistance(f, c) +
           (c.boss ? 185 : 0) +
           (connected(c, true) ? -40 : 0) +
-          55 * blueArmy.filter((q) => q.goal === c || q.at === c).length;
+          55 * game.blueArmy.filter((q) => q.goal === c || q.at === c).length;
         return score(a) - score(b);
       })[0];
   if (target && target !== f.at) sendTo(f, target);
@@ -115,15 +116,15 @@ function invade(c, f) {
   });
   f.at = c;
   f.goal = null;
-  if (c === town) {
-    if (pin === c) pin = null;
-    route = [];
-    goalTown = null;
-    gate = false;
-    armyHere = true;
-    general = null;
-    entryTime = 1.4;
-    morale = 0;
+  if (c === game.town) {
+    if (game.pin === c) game.pin = null;
+    game.route = [];
+    game.goalTown = null;
+    game.gate = false;
+    game.armyHere = true;
+    game.general = null;
+    game.entryTime = 1.4;
+    game.morale = 0;
     for (let e of enemies) {
       spawn(e, true);
       if (e.id >= f.men) Object.assign(e, { mode: 2, escaped: true, health: 0, clock: 2 });
@@ -132,20 +133,20 @@ function invade(c, f) {
   if (!c.post) {
     let port = f.approachGate || c.entries.find((a) => a.dz === -1) || c.entries[0];
     let s = newSiege(c, true, port);
-    if (town === c) s.inside = depth11(port, p) < 0;
+    if (game.town === c) s.inside = depth11(port, p) < 0;
   }
   if (c.isHome) {
-    raidAlarm = true;
+    game.raidAlarm = true;
     report('本陣遇襲！請即刻回援', -2);
-    if (town !== c && (!pin || automatic)) {
-      pin = c;
+    if (game.town !== c && (!game.pin || game.automatic)) {
+      game.pin = c;
       planTrip(c);
     }
   } else report(c.name + '遭到反攻！', -2);
-  if (gate || pin) planTrip(pin);
+  if (game.gate || game.pin) planTrip(game.pin);
 }
 function march(f, dt) {
-  if (f.stopUntil > warClock || !f.route.length) return;
+  if (f.stopUntil > game.warClock || !f.route.length) return;
   let speed =
     land251 *
     (f.blue ? 4.55 * (activeBuff14(1) ? 1.35 : 1) : 5.15) *
@@ -171,7 +172,7 @@ function march(f, dt) {
     f.men -= 46;
     invade(c, split);
     c.officers = 0;
-    f.stopUntil = warClock + 3;
+    f.stopUntil = game.warClock + 3;
     return;
   }
   if (c !== f.goal && !(f.blue ? c.red : c.owned)) return;
@@ -198,16 +199,16 @@ function march(f, dt) {
     if (c.red) changeSpirit(c.red, -4);
   }
   report(f.name + '軍抵達' + c.name + (aid ? '，士氣上升' : ''), 1);
-  if (c === town) {
+  if (c === game.town) {
     joinCompany(f);
-    if (!gate) msg(f.name + '軍參戰', 2);
+    if (!game.gate) msg(f.name + '軍參戰', 2);
   }
 }
 function warFinish(win, reason) {
-  if (roundEnd) return;
-  victory = win;
-  warEnd = reason;
-  roundEnd = win ? 3.6 : 2.3;
+  if (game.roundEnd) return;
+  game.victory = win;
+  game.warEnd = reason;
+  game.roundEnd = win ? 3.6 : 2.3;
   report(reason, win ? 2 : -2);
   msg(reason, 3);
 }
@@ -224,9 +225,9 @@ function conquered(c) {
   flagColor(c, true);
   supplyGraph();
   defend15(c, defend);
-  if (c.post && !defend) postsTaken++;
-  if (pin === c) pin = null;
-  if (c.isHome) raidAlarm = false;
+  if (c.post && !defend) game.postsTaken++;
+  if (game.pin === c) game.pin = null;
+  if (c.isHome) game.raidAlarm = false;
   if (!defend) shock231(c, true);
   else if (!c.defended231) {
     c.defended231 = true;
@@ -239,18 +240,18 @@ function conquered(c) {
     a.next13 = 0;
   }
   if (c.boss) warFinish(true, '敵方本陣陷落');
-  if (!roundEnd && (gate || goalTown === c)) {
-    if (gate || pin) planTrip(pin);
+  if (!game.roundEnd && (game.gate || game.goalTown === c)) {
+    if (game.gate || game.pin) planTrip(game.pin);
     else {
-      route = [];
-      goalTown = null;
+      game.route = [];
+      game.goalTown = null;
     }
   }
 }
 function loseFort(c) {
   if (c.isHome) {
     c.breach = 100;
-    raidAlarm = false;
+    game.raidAlarm = false;
     flagColor(c, false);
     warFinish(false, '我方本陣失守');
     return;
@@ -261,7 +262,7 @@ function loseFort(c) {
   report(c.name + '失守，敵軍重新駐防', -2);
   c.breach = 0;
   shock231(c, false);
-  if (gate || pin) planTrip(pin);
+  if (game.gate || game.pin) planTrip(game.pin);
 }
 function dealFallen(c, n) {
   if (!c.red) return;
@@ -289,21 +290,22 @@ function sector(c, dt) {
   let enemy = c.red;
   if (!enemy) return;
   if (contested(c)) {
-    if (c !== town) distantSiege(c, dt);
+    if (c !== game.town) distantSiege(c, dt);
     return;
   }
-  if (!enemy.spirit && c.fallen >= c.required && c.duels >= c.officers && c !== town) {
+  if (!enemy.spirit && c.fallen >= c.required && c.duels >= c.officers && c !== game.town) {
     conquered(c);
     return;
   }
   let blues = onStation(c),
-    here = c === town;
+    here = c === game.town;
   if (!here) c.low = max(0, c.low - dt);
   let factor = strength(enemy) * signal(c, false) * (c.low > 0 ? 0.75 : 1);
   if (c.owned) {
     // A siege advances faster when the garrison has been routed.
     let delta =
-      (blues.length ? max(0.17, 1.03 - 0.39 * blues.length) : 1.78) * [0.83, 1, 1.16][difficulty];
+      (blues.length ? max(0.17, 1.03 - 0.39 * blues.length) : 1.78) *
+      [0.83, 1, 1.16][game.difficulty];
     delta *= 0.24 + (0.76 * enemy.men) / enemy.max;
     if (here) delta *= 0.32;
     delta *= clamp(1 - c.watch.men * 0.006 - (c.watch.tower ? 0.21 : 0), 0.3, 1);
@@ -323,25 +325,25 @@ function sector(c, dt) {
   let retaliation =
     (2.21 * max(0.22, factor) * (0.35 + (0.65 * enemy.men) / enemy.max) +
       (c.duels < c.officers ? 0.92 : 0)) *
-    multipliers[difficulty];
+    multipliers[game.difficulty];
   for (let f of blues)
     takeLoss(
       f,
       (dt * retaliation * fieldPower13(enemy, f) * (f.form === 1 ? 0.73 : 1)) / blues.length,
     );
-  c.assist += (dt * power * 2.32) / (multipliers[difficulty] * (enemy.spirit > 80 ? 1.25 : 1));
+  c.assist += (dt * power * 2.32) / (multipliers[game.difficulty] * (enemy.spirit > 80 ? 1.25 : 1));
   let losses = min(Math.floor(c.assist), max(0, c.required - c.fallen));
   if (losses) {
     c.assist -= losses;
     dealFallen(c, losses);
-    aidKills += losses;
+    game.aidKills += losses;
     c.army = null;
   }
   if (c.duels < c.officers && !c.boss) {
-    c.duelWear += (dt * power) / (51 * multipliers[difficulty]);
+    c.duelWear += (dt * power) / (51 * multipliers[game.difficulty]);
     if (c.commander?.health > 0) c.commander.health = max(0, c.commander.maxHP * (1 - c.duelWear));
     if (c.duelWear >= 1) {
-      aidKills++;
+      game.aidKills++;
       officerLost(c, enemy.name);
       c.commander = null;
       c.entry = 1.6;
@@ -350,20 +352,20 @@ function sector(c, dt) {
   if (c.fallen >= c.required && c.duels >= c.officers) conquered(c);
 }
 function campaignStep(dt) {
-  if (roundEnd) return;
-  warClock += dt;
-  warStep += dt;
-  if (warStep < 0.5) return;
-  warStep -= 0.5;
+  if (game.roundEnd) return;
+  game.warClock += dt;
+  game.warStep += dt;
+  if (game.warStep < 0.5) return;
+  game.warStep -= 0.5;
   supplyTick(0.5);
   tick15();
-  for (let f of forces) morale13(f);
-  for (let op of operations)
-    if (!op.started && warClock >= op.at) {
+  for (let f of game.forces) morale13(f);
+  for (let op of game.operations)
+    if (!op.started && game.warClock >= op.at) {
       op.started = true;
       deployRaid(op);
     }
-  for (let f of forces) {
+  for (let f of game.forces) {
     if (f.out) continue;
     if (!f.spirit) {
       if (f.blue || f.goal) {
@@ -381,28 +383,29 @@ function campaignStep(dt) {
   }
   schemes24();
   // When columns meet on a road they clash, lose troops and break through.
-  for (let a of blueArmy)
+  for (let a of game.blueArmy)
     if (a.goal && live(a)) {
-      for (let op of operations) {
+      for (let op of game.operations) {
         let b = op.f;
         if (!b.goal || !live(b) || dirDistance(a, b) > 7 * land251 || op.met?.has(a)) continue;
         (op.met ??= new Set()).add(a);
         report(a.name + '軍在途中截擊' + b.name + '軍', 1);
-        let lossA = 24 * strength(b) * multipliers[difficulty] * fieldPower13(b, a),
+        let lossA = 24 * strength(b) * multipliers[game.difficulty] * fieldPower13(b, a),
           lossB = 33 * strength(a) * fieldPower13(a, b);
         takeLoss(a, lossA);
         takeLoss(b, lossB);
         if (!b.men || !b.spirit) retire(b, '突圍失敗');
-        a.stopUntil = warClock + 2.5;
-        b.stopUntil = warClock + 5;
+        a.stopUntil = game.warClock + 2.5;
+        b.stopUntil = game.warClock + 5;
       }
     }
   for (let c of camps()) {
     sector(c, 0.5);
-    if (roundEnd) return;
+    if (game.roundEnd) return;
   }
-  if (town) town.low = morale;
-  if (!roundEnd && gate && (!goalTown || (!goalTown.red && !pin))) planTrip(pin);
+  if (game.town) game.town.low = game.morale;
+  if (!game.roundEnd && game.gate && (!game.goalTown || (!game.goalTown.red && !game.pin)))
+    planTrip(game.pin);
 }
 
 const SQUAD = 14,

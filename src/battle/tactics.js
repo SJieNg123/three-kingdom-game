@@ -46,12 +46,12 @@ const arts24 = [
     1.5,
   ],
 ];
-let board24 = false,
-  kind24 = 0,
-  site24 = null,
-  unit24 = 0,
-  mate24 = 1,
-  plan24 = null,
+game.board24 = false;
+game.kind24 = 0;
+game.site24 = null;
+game.unit24 = 0;
+game.mate24 = 1;
+let plan24 = null,
   foe24 = null,
   ready24 = 0,
   ai24 = 0,
@@ -68,12 +68,12 @@ const aid24 = (f) =>
       ? 1.24
       : 1;
 function reset24() {
-  plan24 = foe24 = site24 = null;
-  unit24 = kind24 = ready24 = 0;
-  mate24 = 1;
+  plan24 = foe24 = game.site24 = null;
+  game.unit24 = game.kind24 = ready24 = 0;
+  game.mate24 = 1;
   ai24 = 6;
   redReady24 = 4;
-  board24 = false;
+  game.board24 = false;
   for (const c of camps()) {
     c.redUsed24 = false;
   }
@@ -97,7 +97,11 @@ function route24(f, c) {
     (activeBuff14(1) ? 1.35 : 1) *
     (f.spirit > 60 ? 1.1 : f.spirit < 40 ? 0.78 : 1) *
     (f.starving ? 0.8 : 1);
-  return { path, eta: Math.ceil(length / pace + max(0, (f.stopUntil || 0) - warClock)), block };
+  return {
+    path,
+    eta: Math.ceil(length / pace + max(0, (f.stopUntil || 0) - game.warClock)),
+    block,
+  };
 }
 function ticket24(k, c, team) {
   const roads = team.map((f) => route24(f, c)),
@@ -106,8 +110,8 @@ function ticket24(k, c, team) {
     bad = team.find((f) => !full24(f));
   let why = plan24
     ? '已有戰術執行中'
-    : warClock < ready24
-      ? '整備中　' + Math.ceil(ready24 - warClock) + ' 秒'
+    : game.warClock < ready24
+      ? '整備中　' + Math.ceil(ready24 - game.warClock) + ' 秒'
       : bad
         ? !live(bad)
           ? bad.name + '軍已撤離'
@@ -129,7 +133,7 @@ function ticket24(k, c, team) {
 }
 function notify24(o, msg, side) {
   const str = o.c.name + '・' + msg;
-  if (o.c === town || o === plan24 || o.blue) news231(o.blue ? '軍令' : '敵情', str, side);
+  if (o.c === game.town || o === plan24 || o.blue) news231(o.blue ? '軍令' : '敵情', str, side);
   else report(str, side);
 }
 function muster24(t, auto = false) {
@@ -154,12 +158,12 @@ function muster24(t, auto = false) {
     blue: true,
     auto,
     phase: 'road',
-    ends: warClock + max(55, eta * 2 + 25),
+    ends: game.warClock + max(55, eta * 2 + 25),
     gateShot: false,
     wasOccupied: !!c.red,
     target: c.red,
   };
-  if (!auto) orders++;
+  if (!auto) game.orders++;
   notify24(plan24, names24(plan24) + '奉命' + arts24[k][0], 1);
   return true;
 }
@@ -177,15 +181,15 @@ function finish24(o, text, used = false) {
         const home =
           camps()
             .filter((c) => c.owned && !c.red)
-            .sort((a, b) => dirDistance(a, f) - dirDistance(b, f))[0] || homeBase;
+            .sort((a, b) => dirDistance(a, f) - dirDistance(b, f))[0] || game.homeBase;
         sendTo(f, home, false);
       }
     }
     plan24 = null;
-    ready24 = warClock + (used || o.gateShot ? 18 : 4);
+    ready24 = game.warClock + (used || o.gateShot ? 18 : 4);
   } else {
     foe24 = null;
-    redReady24 = warClock + 14;
+    redReady24 = game.warClock + 14;
   }
 }
 function deploy24(o) {
@@ -193,13 +197,13 @@ function deploy24(o) {
   let dx = p.x - c.x,
     dz = p.z - c.z,
     d = hypot(dx, dz);
-  let a = c === town && d > 2 ? atan2(dx, dz) : 0;
+  let a = c === game.town && d > 2 ? atan2(dx, dz) : 0;
   if (!o.blue) a += PI;
   o.s = sin(a);
   o.w = cos(a);
   o.cx = c.x;
   o.cz = c.z;
-  if (c === town && d > 6) {
+  if (c === game.town && d > 6) {
     o.cx += (dx / d) * min(8, d * 0.45);
     o.cz += (dz / d) * min(8, d * 0.45);
   }
@@ -208,8 +212,8 @@ function deploy24(o) {
   o.z = o.cz + o.w * offset;
   o.r = o.k === 2 ? 5.3 : 6.4;
   o.phase = 'set';
-  o.start = warClock;
-  o.ends = warClock + arts24[o.k][5];
+  o.start = game.warClock;
+  o.ends = game.warClock + arts24[o.k][5];
   if (!o.blue)
     notify24(
       o,
@@ -225,11 +229,11 @@ function release24(o) {
   const { c, k, blue } = o,
     stats = arts24[k];
   o.phase = 'strike';
-  o.ends = warClock + stats[6];
+  o.ends = game.warClock + stats[6];
   if (blue) for (const f of o.team) f.stamp13++;
   const targets = blue ? [c.red] : onStation(c);
   for (const f of targets) if (live(f)) changeSpirit(f, -(blue ? stats[7] : 6));
-  if (c === town && !contested(c)) {
+  if (c === game.town && !contested(c)) {
     if (blue) {
       for (const e of enemies)
         if (e.health > 0 && !e.mode && (k === 0 || k === 3 || close24(o, e))) {
@@ -262,16 +266,16 @@ function release24(o) {
 function stepField24(o) {
   const { c, k, blue } = o;
   if (o.phase === 'strike') {
-    if (warClock >= o.ends) finish24(o, arts24[k][0] + '結束', true);
+    if (game.warClock >= o.ends) finish24(o, arts24[k][0] + '結束', true);
     return;
   }
-  if (warClock < o.ends && o.phase === 'set') return;
+  if (game.warClock < o.ends && o.phase === 'set') return;
   if (k === 1 || k === 2) {
     if (o.phase === 'set') {
       o.phase = 'wait';
-      o.ends = warClock + 12;
+      o.ends = game.warClock + 12;
     }
-    if (c === town) {
+    if (c === game.town) {
       let contact = blue
         ? enemies.some(
             (e) =>
@@ -283,11 +287,11 @@ function stepField24(o) {
           )
         : close24(o, p);
       if (!contact) {
-        if (warClock >= o.ends)
+        if (game.warClock >= o.ends)
           finish24(o, blue ? '敵軍未入圈，收兵' : '成功避開敵軍' + arts24[k][0], true);
         return;
       }
-    } else if (warClock < o.ends - 9) return;
+    } else if (game.warClock < o.ends - 9) return;
   }
   release24(o);
 }
@@ -302,22 +306,22 @@ function advance24() {
   if (o.wasOccupied && (!c.red || c.red !== o.target)) return finish24(o, '目標已平定，收兵', true);
   if (!c.owned && !c.red) return finish24(o, '目標失效');
   if (o.phase === 'road') {
-    if (warClock > o.ends) return finish24(o, '會師逾時');
+    if (game.warClock > o.ends) return finish24(o, '會師逾時');
     if (team.some((f) => f.at !== c)) return;
     o.phase = 'gate';
-    o.ends = warClock + (k === 1 ? 120 : 100);
+    o.ends = game.warClock + (k === 1 ? 120 : 100);
   }
   if (o.phase === 'gate') {
-    if (warClock > o.ends) return finish24(o, '待命結束');
+    if (game.warClock > o.ends) return finish24(o, '待命結束');
     if (k === 1 && c.owned && !c.red) {
-      const approaching = forces.find(
+      const approaching = game.forces.find(
         (f) => !f.blue && live(f) && f.goal === c && dirDistance(f, c) <= 32 * land251,
       );
       if (!approaching) return;
       const n = max(1, min(30, Math.floor(approaching.men * 0.22)));
       takeLoss(approaching, n);
       changeSpirit(approaching, -12);
-      approaching.stopUntil = max(approaching.stopUntil || 0, warClock + 7);
+      approaching.stopUntil = max(approaching.stopUntil || 0, game.warClock + 7);
       if (!live(approaching)) retire(approaching, '伏擊潰敗');
       return finish24(o, '伏兵截擊，敵損 ' + n + ' 兵', true);
     }
@@ -342,33 +346,35 @@ function schemes24() {
   if (foe24) {
     const o = foe24;
     if (
-      o.c !== town ||
+      o.c !== game.town ||
       o.c.red !== o.team[0] ||
       !live(o.c.red) ||
       o.c.red.spirit < 40 ||
       contested(o.c)
     )
-      finish24(o, o.c === town ? '敵軍陣形瓦解' : '');
+      finish24(o, o.c === game.town ? '敵軍陣形瓦解' : '');
     else stepField24(o);
   } else if (
-    town &&
-    town.red &&
-    !contested(town) &&
-    !gate &&
-    !town.redUsed24 &&
-    warClock >= redReady24 &&
-    full24(town.red) &&
-    town.red.men >= 25
+    game.town &&
+    game.town.red &&
+    !contested(game.town) &&
+    !game.gate &&
+    !game.town.redUsed24 &&
+    game.warClock >= redReady24 &&
+    full24(game.town.red) &&
+    game.town.red.men >= 25
   ) {
-    town.redUsed24 = true;
-    let k = town.boss ? 3 : town.post ? 1 : (level + town.id) % 3;
-    foe24 = { k, c: town, team: [town.red], blue: false };
+    game.town.redUsed24 = true;
+    let k = game.town.boss ? 3 : game.town.post ? 1 : (game.level + game.town.id) % 3;
+    foe24 = { k, c: game.town, team: [game.town.red], blue: false };
     deploy24(foe24);
   }
-  if (!automatic || plan24 || warClock < ready24 || warClock < ai24) return;
-  ai24 = warClock + 5;
+  if (!game.automatic || plan24 || game.warClock < ready24 || game.warClock < ai24) return;
+  ai24 = game.warClock + 5;
   const c =
-    town && live(town.red) ? town : camps().find((q) => live(q.red) && onStation(q).some(full24));
+    game.town && live(game.town.red)
+      ? game.town
+      : camps().find((q) => live(q.red) && onStation(q).some(full24));
   if (!c) return;
   const troops = onStation(c).filter((f) => full24(f) && f.role !== '守備');
   if (!troops.length) return;
@@ -380,7 +386,7 @@ function detachment24(e) {
   return (e.kind === SWORD || e.kind === SPEAR || e.kind === SHIELD) && e.id % 6 < 2;
 }
 function forming24(o) {
-  return o && o.c === town && (o.phase === 'set' || o.phase === 'wait');
+  return o && o.c === game.town && (o.phase === 'set' || o.phase === 'wait');
 }
 function wing24(o, side, i) {
   const lateral = side * ((o.k === 0 ? 10 : o.k === 1 ? 6 : o.k === 2 ? 4 : 3) + (i % 3) * 1.24);
@@ -390,11 +396,11 @@ function wing24(o, side, i) {
 }
 function position24(s, f, dt) {
   const o = plan24;
-  if (!forming24(o) || !serving24(f) || routing13(f) || grouping13(f) || gate) return false;
+  if (!forming24(o) || !serving24(f) || routing13(f) || grouping13(f) || game.gate) return false;
   let side = o.k === 3 ? (o.team[0] === f ? 1 : -1) : s.slot % 2 ? 1 : -1;
   let [x, z] = wing24(o, side, o.k === 3 ? s.slot : s.slot >> 1);
-  s.tx13 = clamp(x, town.x - 21 * land251, town.x + 21 * land251);
-  s.tz13 = clamp(z, town.z - 21 * land251, town.z + 21 * land251);
+  s.tx13 = clamp(x, game.town.x - 21 * land251, game.town.x + 21 * land251);
+  s.tz13 = clamp(z, game.town.z - 21 * land251, game.town.z + 21 * land251);
   let dx = s.tx13 - s.x,
     dz = s.tz13 - s.z,
     d = hypot(dx, dz),
@@ -413,17 +419,17 @@ function position24(s, f, dt) {
   return true;
 }
 function maneuver24(e, dt) {
-  if (!detachment24(e) || e.charge || town.red.spirit <= 20) return false;
+  if (!detachment24(e) || e.charge || game.town.red.spirit <= 20) return false;
   const lure = forming24(plan24) && plan24.k === 2;
   const o = lure ? plan24 : foe24;
-  if (!o || o.c !== town) return false;
+  if (!o || o.c !== game.town) return false;
   let x, z;
   if (lure) {
     x = o.x + sin(e.id * 2.4) * 2;
     z = o.z + cos(e.id * 2.4) * 2;
   } else if (forming24(o)) {
     [x, z] = wing24(o, e.id % 2 ? 1 : -1, Math.floor(e.id / 6));
-  } else if (fighting24(o, town) && dirDistance(e, p) > e.reach + 0.55) {
+  } else if (fighting24(o, game.town) && dirDistance(e, p) > e.reach + 0.55) {
     x = p.x;
     z = p.z;
   } else return false;
@@ -467,11 +473,11 @@ const arrows24 = batch(
 function zones24() {
   let n = 0,
     m = 0;
-  if (!gate && !bout && !mapOpen)
+  if (!game.gate && !bout && !game.mapOpen)
     for (const o of [plan24, foe24])
       if (forming24(o)) {
         const col = o.blue ? '#58eaff' : '#ff452d',
-          t = warClock % 1;
+          t = game.warClock % 1;
         if (o.k === 1 || o.k === 2) {
           for (let r of [o.r, o.r * (1 - 0.18 * t)])
             put(rings24, n++, o.x, 0.086, o.z, r, r, 1, col, false, -PI / 2);

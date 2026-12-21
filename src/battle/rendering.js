@@ -66,6 +66,7 @@ import {
   silver,
   black,
 } from '../render/kit.js';
+import { game } from '../state/game.js';
 import {
   TIMING,
   stateOf,

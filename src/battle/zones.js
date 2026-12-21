@@ -2,42 +2,51 @@ function flagColor(c, owned) {
   if (c.owned !== owned) resetWatch252(c);
   c.owned = owned;
   for (let f of c.banners)
-    f.material.map = owned ? (scholar ? zhuCloth : guan ? guanCloth : blueCloth) : redCloth;
+    f.material.map = owned
+      ? game.scholar
+        ? game.zhuCloth
+        : game.guan
+          ? game.guanCloth
+          : game.blueCloth
+      : game.redCloth;
 }
 function moveScenery(c) {
   propsRoot.position.set(c.x, 0, c.z);
   for (let o of propsRoot.children) if (o.name === 'maples') o.visible = !c.post;
   for (let i = 0; i < obstacles.length; i++)
-    Object.assign(obstacles[i], { x: c.x + localObstacles[i].x, z: c.z + localObstacles[i].z });
+    Object.assign(obstacles[i], {
+      x: c.x + game.localObstacles[i].x,
+      z: c.z + game.localObstacles[i].z,
+    });
   leafBatch.scale.set(land251, 1, land251);
   leafBatch.position.copy(propsRoot.position);
 }
 function changeTown(c) {
-  if (c === town) return;
+  if (c === game.town) return;
   if (onWall25()) {
-    town.siege.top25 = false;
-    climbY = 0;
-    climb = null;
+    game.town.siege.top25 = false;
+    game.climbY = 0;
+    game.climb = null;
   }
-  if (town) {
-    town.low = morale;
-    town.commander = general;
-    town.entry = entryTime;
-    if (general?.health > 0) town.duelWear = 1 - general.health / general.maxHP;
+  if (game.town) {
+    game.town.low = game.morale;
+    game.town.commander = game.general;
+    game.town.entry = game.entryTime;
+    if (game.general?.health > 0) game.town.duelWear = 1 - game.general.health / game.general.maxHP;
     for (let e of enemies) if (e.stage23) cancel23(e);
-    town.army = enemies.map((e) => ({ ...e }));
+    game.town.army = enemies.map((e) => ({ ...e }));
   }
   for (let a of missiles) a.active = false;
   for (let m of captainModels) m.root.visible = false;
   targetRing.visible = false;
   if (guard15) guard15.shot.length = 0;
-  town = c;
-  gate = !c || !c.red;
-  armyHere = !!c && !gate;
-  morale = c?.low || 0;
-  if (pin === c) pin = null;
-  general = c && !gate ? c.commander : null;
-  entryTime = c?.entry ?? 1.6;
+  game.town = c;
+  game.gate = !c || !c.red;
+  game.armyHere = !!c && !game.gate;
+  game.morale = c?.low || 0;
+  if (game.pin === c) game.pin = null;
+  game.general = c && !game.gate ? c.commander : null;
+  game.entryTime = c?.entry ?? 1.6;
   clearSupport();
   for (let q of items) {
     if (q.live && q.id !== 3) {
@@ -47,7 +56,7 @@ function changeTown(c) {
   }
   if (c) {
     moveScenery(c);
-    if (!gate) {
+    if (!game.gate) {
       if (c.army) for (let i = 0; i < COUNT; i++) Object.assign(enemies[i], c.army[i]);
       else
         for (let e of enemies) {
@@ -59,34 +68,38 @@ function changeTown(c) {
           (c.owned ? '　迎擊敵軍' : c.boss ? '　敵方本陣' : c.post ? '　殲滅守兵' : '　奪取城池'),
         1.8,
       );
-      route = [];
-      goalTown = null;
-    } else planTrip(pin);
-  } else planTrip(pin || goalTown);
-  if (pin) planTrip(pin);
+      game.route = [];
+      game.goalTown = null;
+    } else planTrip(game.pin);
+  } else planTrip(game.pin || game.goalTown);
+  if (game.pin) planTrip(game.pin);
   syncFriends();
   arriveGate(c);
   paintMap();
 }
 function updateZone() {
-  if (cutTime > 0 || roundEnd) return;
-  if (town && max(abs(p.x - town.x), abs(p.z - town.z)) < (town.post ? 36 : 49) * land251) return;
+  if (game.cutTime > 0 || game.roundEnd) return;
+  if (
+    game.town &&
+    max(abs(p.x - game.town.x), abs(p.z - game.town.z)) < (game.town.post ? 36 : 49) * land251
+  )
+    return;
   let c =
-    atlas.cities.find(
+    game.atlas.cities.find(
       (c) => max(abs(p.x - c.x), abs(p.z - c.z)) < (c.post ? 33.8 : 47.8) * land251,
     ) || null;
-  if (c !== town) changeTown(c);
+  if (c !== game.town) changeTown(c);
 }
 function startField() {
   buildField();
   columns252.length = 0;
-  tripClock = 0;
-  mapOpen = false;
+  game.tripClock = 0;
+  game.mapOpen = false;
   $('mapWrap').classList.remove('large');
   $('mapHint').textContent = 'Tab　戰場圖';
-  for (let c of atlas.cities) {
+  for (let c of game.atlas.cities) {
     flagColor(c, false);
-    let last = c.id === atlas.cities.length - 2;
+    let last = c.id === game.atlas.cities.length - 2;
     Object.assign(c, {
       champion: last ? Math.floor(rand(0, 3)) : null,
       required: c.post ? Math.floor(rand(32, 55)) : Math.floor(rand(200, 301)),
@@ -98,39 +111,39 @@ function startField() {
       army: null,
     });
   }
-  town = null;
-  goalTown = null;
-  route = [];
-  haste = retreatTime = 0;
-  mapAge = 0;
-  pathIndex = 0;
-  ops14 = null;
+  game.town = null;
+  game.goalTown = null;
+  game.route = [];
+  game.haste = game.retreatTime = 0;
+  game.mapAge = 0;
+  game.pathIndex = 0;
+  game.ops14 = null;
   warSetup();
   init15();
   resetSieges();
   reset14();
-  changeTown(atlas.cities[0]);
+  changeTown(game.atlas.cities[0]);
   post21();
 }
 function capture() {
   if (
     bout ||
-    !town ||
-    !town.red ||
-    contested(town) ||
-    roundEnd ||
-    town.fallen < town.required ||
-    town.duels < town.officers
+    !game.town ||
+    !game.town.red ||
+    contested(game.town) ||
+    game.roundEnd ||
+    game.town.fallen < game.town.required ||
+    game.town.duels < game.town.officers
   )
     return;
-  gate = true;
-  retreatTime = 5.1;
-  haste = 30;
-  energy = 100;
-  conquered(town);
+  game.gate = true;
+  game.retreatTime = 5.1;
+  game.haste = 30;
+  game.energy = 100;
+  conquered(game.town);
   for (let e of enemies) {
     e.charge = e.guard = e.raising = e.rockCharge = 0;
-    let a = atan2(e.z - town.z, e.x - town.x);
+    let a = atan2(e.z - game.town.z, e.x - game.town.x);
     e.escapeX = cos(a);
     e.escapeZ = sin(a);
   }
@@ -138,20 +151,25 @@ function capture() {
   for (let m of missiles) m.active = false;
   for (let i = 0; i < 4; i++)
     note([246, 294, 370, 494][i], [246, 294, 370, 494][i], 1.18, 0.23, 0.13 * i, 0, 'triangle');
-  if (!roundEnd) msg(town.name + (town.isHome ? '　守備成功' : '　占領成功'), 3);
+  if (!game.roundEnd) msg(game.town.name + (game.town.isHome ? '　守備成功' : '　占領成功'), 3);
   paintMap();
 }
 function areaTick(dt) {
-  if (!town || roundEnd) return;
-  if (gate) {
-    retreatTime = max(0, retreatTime - dt);
-    if (retreatTime === 0) armyHere = false;
+  if (!game.town || game.roundEnd) return;
+  if (game.gate) {
+    game.retreatTime = max(0, game.retreatTime - dt);
+    if (game.retreatTime === 0) game.armyHere = false;
     return;
   }
-  if (general && general.health <= 0 && cutTime <= 0 && town.duels < town.officers) {
-    general = null;
+  if (
+    game.general &&
+    game.general.health <= 0 &&
+    game.cutTime <= 0 &&
+    game.town.duels < game.town.officers
+  ) {
+    game.general = null;
     for (let m of captainModels) m.root.visible = false;
-    entryTime = 1.5;
+    game.entryTime = 1.5;
   }
   capture();
 }

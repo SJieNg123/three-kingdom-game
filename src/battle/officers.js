@@ -9,12 +9,12 @@ const officerNames = [
   ['秦霜', '凌雁', '杜若', '雲瑤'],
 ];
 const weaponNames = ['長矛', '長劍', '弓箭'];
-let general = null,
-  entryTime = 0,
-  cutTime = 0,
-  morale = 0,
-  landTime = 0,
-  airSlash = 0;
+game.general = null;
+game.entryTime = 0;
+game.cutTime = 0;
+game.morale = 0;
+game.landTime = 0;
+game.airSlash = 0;
 const officerMat = armor(0.85);
 function officerModel(female) {
   const root = group(scene),
@@ -215,7 +215,7 @@ function championPose(g) {
     r = rivalRig,
     dead = g.health <= 0;
   let falling = dead
-    ? smooth((3 - cutTime) / 2.45)
+    ? smooth((3 - game.cutTime) / 2.45)
     : g.knockTime > 0
       ? smooth(g.knockAge / 0.46) * smooth(g.knockTime / 0.29)
       : 0;
@@ -225,7 +225,7 @@ function championPose(g) {
     r.dark = g.dark > 0;
     dress(r, id, r.dark);
   }
-  r.hero.visible = (!dead && !gate) || cutTime > 0;
+  r.hero.visible = (!dead && !game.gate) || game.cutTime > 0;
   r.hero.position.set(g.x, 0.27 * falling + h, g.z);
   r.hero.rotation.set(1.54 * falling, g.dir, 0, 'YXZ');
   if (g.body.roll > 0 && !dead) {
@@ -234,7 +234,7 @@ function championPose(g) {
     r.hero.rotation.z = spin;
     r.hero.position.y += 0.92 * (1 - cos(spin)) - 0.19 * sin(PI * u);
   } else if (!dead) r.hero.rotation.x += (g.body.stun / g.body.profile.stagger) * 0.26;
-  targetRing.visible = !dead && !gate;
+  targetRing.visible = !dead && !game.gate;
   targetRing.position.set(g.x, 0.043, g.z);
   animateRig(r, {
     scholar: id === 2,
@@ -252,7 +252,7 @@ function championPose(g) {
   });
   if (g.dark > 0 && r.hero.visible) {
     for (let j = 0; j < 3; j++) {
-      let a = time * 9 + 2.1 * j;
+      let a = game.time * 9 + 2.1 * j;
       emit(
         0,
         g.x + 0.59 * cos(a),
@@ -269,14 +269,14 @@ function championPose(g) {
   }
 }
 function blastPlayer(g, force) {
-  if (mounted && steed21.has(8)) {
+  if (game.mounted && steed21.has(8)) {
     smallSparks(p, '#ccbaff');
     return;
   }
   let d = hypot(p.x - g.x, p.z - g.z) || 1;
-  blowX = ((p.x - g.x) / d) * force;
-  blowZ = ((p.z - g.z) / d) * force;
-  blown = 0.65;
+  game.blowX = ((p.x - g.x) / d) * force;
+  game.blowZ = ((p.z - g.z) / d) * force;
+  game.blown = 0.65;
   fighter.jumpV = 10;
   stagger19(true);
 }
@@ -284,15 +284,15 @@ function enemyPulse(g, i) {
   let r = pulseRadius(i);
   pluck(i);
   gust(g, r, TAU, 'song');
-  if (hypot(p.x - g.x, p.z - g.z) > r || ult >= 0 || roundEnd || cutTime > 0) return;
+  if (hypot(p.x - g.x, p.z - g.z) > r || game.ult >= 0 || game.roundEnd || game.cutTime > 0) return;
   if (blockHit(true)) return;
   if (i === 5) {
-    exposed = 0;
+    game.exposed = 0;
     blastPlayer(g, 20);
     return;
   }
   hurtHero(officerPower231(g) * pulseScale(i), true, true);
-  if (i === 0) exposed = 2.51;
+  if (i === 0) game.exposed = 2.51;
 }
 function rivalAI(g, dt, d, u, w) {
   let id = g.champion,
@@ -311,7 +311,7 @@ function rivalAI(g, dt, d, u, w) {
       if (id === 0) {
         gust(g, 12.95, TAU, 'fire');
         sfx('boom');
-        shake = 0.16;
+        game.shake = 0.16;
         if (d <= 12.95 && hurtHero(officerPower231(g) * 4.8)) blastPlayer(g, 12);
       } else {
         g.dark = 20;
@@ -363,22 +363,22 @@ function rivalAI(g, dt, d, u, w) {
   }
   let radial = clamp((d - (ranged ? 7.6 : 2.62)) * 1.32, -0.76, 1);
   let pace = 3.65 * (g.guard ? 0.8 : d > 10 ? 1.15 : 1),
-    side = sin(time * 1.6) * (ranged ? 0.35 : 0.12);
+    side = sin(game.time * 1.6) * (ranged ? 0.35 : 0.12);
   g.gait = min(1, hypot(radial, side));
   g.x = clamp(
     g.x + pace * dt * (u * radial - w * side),
-    town.x - 20.5 * land251,
-    town.x + 20.5 * land251,
+    game.town.x - 20.5 * land251,
+    game.town.x + 20.5 * land251,
   );
   g.z = clamp(
     g.z + pace * dt * (w * radial + u * side),
-    town.z - 20.5 * land251,
-    town.z + 20.5 * land251,
+    game.town.z - 20.5 * land251,
+    game.town.z + 20.5 * land251,
   );
 }
 
 function poseOfficer() {
-  let g = general;
+  let g = game.general;
   rivalRig.hero.visible = false;
   if (!g) return;
   if (g.champion != null) {
@@ -388,7 +388,7 @@ function poseOfficer() {
   let model = captainModels[+g.female],
     { root, pivot, torso, tail, cloak, limbs, weapons } = model;
   let dead = g.health <= 0,
-    fall = dead ? smooth((3 - cutTime) / 2.45) : 0;
+    fall = dead ? smooth((3 - game.cutTime) / 2.45) : 0;
   let roll = g.body.roll > 0 ? 1 - g.body.roll / g.body.profile.roll : 0,
     tuck = sin(PI * roll),
     step = sin(g.walk) * g.gait;
@@ -400,8 +400,8 @@ function poseOfficer() {
     aim = melee ? 0 : smooth(draw / 0.4) * (1 - smooth((draw - 0.69) / 0.26));
   root.position.set(g.x, 0, g.z);
   root.rotation.y = g.dir;
-  root.visible = (!dead && !gate) || cutTime > 0;
-  targetRing.visible = !dead && !gate;
+  root.visible = (!dead && !game.gate) || game.cutTime > 0;
+  targetRing.visible = !dead && !game.gate;
   targetRing.position.set(g.x, 0.043, g.z);
   pivot.position.y = 1.012 - 0.092 * swing - 0.067 * abs(step) - 0.31 * tuck - 0.745 * fall;
   pivot.rotation.set(0.12 * hit + fall * 1.53, 0, tuck ? g.rollSide * TAU * roll : 0);
@@ -410,8 +410,8 @@ function poseOfficer() {
     -0.43 * swing - 0.31 * aim,
     0.055 * sin(g.walk),
   );
-  tail.rotation.x = 0.19 * sin(time * 4) + 0.13 * g.gait;
-  cloak.rotation.x = -0.2 * g.gait + 0.081 * sin(time * 4);
+  tail.rotation.x = 0.19 * sin(game.time * 4) + 0.13 * g.gait;
+  cloak.rotation.x = -0.2 * g.gait + 0.081 * sin(game.time * 4);
   if (!dead && g.knockTime > 0) {
     let f = smooth(g.knockAge / 0.46) * smooth(g.knockTime / 0.29);
     pivot.rotation.x = f * 1.53;
@@ -520,7 +520,9 @@ function airHeight(g) {
 }
 // Roll and guard state, run by the shared combat rules.
 function officerBody(kind, champion) {
-  return createActor(officerProfile({ archer: kind === BOW || champion === 2, difficulty }));
+  return createActor(
+    officerProfile({ archer: kind === BOW || champion === 2, difficulty: game.difficulty }),
+  );
 }
 // The AI raises the guard for t seconds with a fresh set of slots.
 function raiseOfficerGuard(g, t) {
@@ -528,32 +530,32 @@ function raiseOfficerGuard(g, t) {
   raiseGuard(g.body);
 }
 function enterOfficer() {
-  general = makeOfficer(difficulty);
-  general.name = town.red?.name || general.name;
-  general.female = ['韓瑩', '凌霜', '甄羽', '夏蘭'].includes(general.name);
-  general.health = general.maxHP * max(0.01, 1 - town.duelWear);
-  if (town.champion != null) initChampion(general, town.champion);
-  let g = general;
+  game.general = makeOfficer(game.difficulty);
+  game.general.name = game.town.red?.name || game.general.name;
+  game.general.female = ['韓瑩', '凌霜', '甄羽', '夏蘭'].includes(game.general.name);
+  game.general.health = game.general.maxHP * max(0.01, 1 - game.town.duelWear);
+  if (game.town.champion != null) initChampion(game.general, game.town.champion);
+  let g = game.general;
   for (let j = 0; j < 27; j++)
     emit(0, g.x, 0.1, g.z, rand(-1.9, 1.9), rand(2, 8), rand(-1.9, 1.9), 0.86, 0.036, gold);
   note(119, 49, 0.6, 0.62);
   note(220, 308, 1.23, 0.18, 0.048, 0, 'triangle');
 }
 function officerAI(dt) {
-  if (!general) {
-    entryTime -= dt;
+  if (!game.general) {
+    game.entryTime -= dt;
     if (
-      town &&
-      !roundEnd &&
-      !gate &&
-      town.duels < town.officers &&
-      (entryTime <= 0 || (town.fallen >= 8 && town.duels === 0))
+      game.town &&
+      !game.roundEnd &&
+      !game.gate &&
+      game.town.duels < game.town.officers &&
+      (game.entryTime <= 0 || (game.town.fallen >= 8 && game.town.duels === 0))
     )
       enterOfficer();
     return;
   }
-  let g = general;
-  if (g.health <= 0 || roundEnd || broken) return;
+  let g = game.general;
+  if (g.health <= 0 || game.roundEnd || game.broken) return;
   g.exposed = max(0, (g.exposed || 0) - dt);
   if (officerEvade19(g, dt)) return;
   if (g.knockTime > 0) {
@@ -562,8 +564,8 @@ function officerAI(dt) {
     g.airTime = max(0, (g.airTime || 0) - dt);
     syncKnock(g);
     let power = dt * Math.exp(-3.85 * max(0, g.knockAge - 0.42));
-    g.x = clamp(g.x + power * g.ramX, town.x - 21 * land251, town.x + 21 * land251);
-    g.z = clamp(g.z + power * g.ramZ, town.z - 21 * land251, town.z + 21 * land251);
+    g.x = clamp(g.x + power * g.ramX, game.town.x - 21 * land251, game.town.x + 21 * land251);
+    g.z = clamp(g.z + power * g.ramZ, game.town.z - 21 * land251, game.town.z + 21 * land251);
     return;
   }
   let dx = p.x - g.x,
@@ -612,7 +614,7 @@ function officerAI(dt) {
   }
   let pace = (bow ? 2.55 : 3.65) * (g.guard ? 0.37 : g.charge ? (bow ? 0.5 : 0) : 1);
   let front = clamp((d - (bow ? 7.63 : reach - 0.52)) * 1.4, -0.82, 1),
-    side = bow ? 0.57 * sin(time * 1.6) : 0.11 * sin(time * 2);
+    side = bow ? 0.57 * sin(game.time * 1.6) : 0.11 * sin(game.time * 2);
   g.x = clamp(
     g.x + dt * pace * (u * front - w * side),
     townX() - 20.1 * land251,
@@ -673,12 +675,12 @@ function dodge(g, ukemi = false) {
   note(1303, 175, 0.33, 0.31, 0, 1.4);
 }
 function officerHit(big, radius, m = null) {
-  let g = general;
+  let g = game.general;
   if (
     !g ||
     g.health <= 0 ||
-    roundEnd ||
-    broken ||
+    game.roundEnd ||
+    game.broken ||
     hypot(p.x - g.x, p.z - g.z) > radius ||
     !withinHeight(heroFeet(), airHeight(g), strikeBand(big)) ||
     g.body.evade > 0
@@ -692,7 +694,7 @@ function officerHit(big, radius, m = null) {
   if (block) clash(g, 1.64);
   hitUI(g);
   // Light-handed heroes take one guard slot per blow, the others two.
-  const light = scholar || guest === 7;
+  const light = game.scholar || game.guest === 7;
   // A champion's guard stops a blow outright while it has the slots for it.
   if (g.champion != null && block && !big && !m?.pierce && !powered17()) {
     const r = guardHit(light, g.body);
@@ -704,7 +706,7 @@ function officerHit(big, radius, m = null) {
     if (r === 'blocked') return 1;
     block = false;
   }
-  let reduced = block && !big && !finale && !powered17();
+  let reduced = block && !big && !game.finale && !powered17();
   // Any other officer's guard softens a blow and gives way once its slots run out.
   if (g.champion == null && reduced) {
     const r = guardHit(light, g.body);
@@ -722,9 +724,9 @@ function officerHit(big, radius, m = null) {
         armed19(big, m, false, !big && !!bout && fighter.counterWindow > 0) *
           bonus22(g, m) *
           (!big ? counter12() : 1) *
-          (m ? m.power : big ? 4.8 : finale ? 2.92 : 1) *
+          (m ? m.power : big ? 4.8 : game.finale ? 2.92 : 1) *
           (reduced ? 0.23 : 1) *
-          (scholar && g.exposed > 0 ? 1.25 : 1),
+          (game.scholar && g.exposed > 0 ? 1.25 : 1),
         captainDefense(g),
       ),
   );

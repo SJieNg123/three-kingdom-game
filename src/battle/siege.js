@@ -1,5 +1,6 @@
 function newSiege(c, defend = false, port = null) {
-  let maxHP = (c.isHome ? 1620 : c.boss ? 1870 : 1250) * (defend ? 1 : [0.87, 1, 1.19][difficulty]);
+  let maxHP =
+    (c.isHome ? 1620 : c.boss ? 1870 : 1250) * (defend ? 1 : [0.87, 1, 1.19][game.difficulty]);
   if (defend && c.watch?.tower) maxHP *= 1.25;
   let state = {
     closed: true,
@@ -37,8 +38,8 @@ function newSiege(c, defend = false, port = null) {
   return state;
 }
 function resetSieges() {
-  climb = null;
-  climbY = gateKick = breaches = defences = 0;
+  game.climb = null;
+  game.climbY = game.gateKick = game.breaches = game.defences = 0;
   for (let q of wreck) q.life = 0;
   for (let c of camps()) {
     c.siege = null;
@@ -101,9 +102,9 @@ function woodBlast(port, l, d, full) {
   }
   portBurst(port, l, d, 2, 1.23);
   sfx('boom');
-  gateKick = 0.46;
-  shake = 0.21;
-  flash = 0.43;
+  game.gateKick = 0.46;
+  game.shake = 0.21;
+  game.flash = 0.43;
 }
 
 function unseal(c, how) {
@@ -115,9 +116,9 @@ function unseal(c, how) {
     s.port.alert = false;
   }
   if (!s.defend && !s.inner && layered25(c)) return inner25(c, s, how);
-  if (c === town && (s.top25 || climb)) leaveWall25(s, true);
-  if (c === homeBase && s.defend) tour18.challenge.gateLost = true;
-  for (const f of forces)
+  if (c === game.town && (s.top25 || game.climb)) leaveWall25(s, true);
+  if (c === game.homeBase && s.defend) tour18.challenge.gateLost = true;
+  for (const f of game.forces)
     if (f.wait252 === c) {
       f.wait252 = null;
       f.x = c.x;
@@ -129,16 +130,16 @@ function unseal(c, how) {
   s.opened = 0;
   s.forced = how !== '梯' && how !== '搶門';
   s.arrows = [];
-  if (c === town) {
+  if (c === game.town) {
     syncFriends();
     if (s.forced) woodBlast(s.port, 0, 0, true);
     else {
       note(86, 36, 0.9, 0.7);
       note(402, 120, 0.71, 0.64, 0, 1.6);
-      shake = 0.08;
+      game.shake = 0.08;
     }
     for (let e of enemies) if (e.health > 0) e.wait = max(e.wait, 1.36);
-    entryTime = 2.5;
+    game.entryTime = 2.5;
     fighter.invul = max(fighter.invul, 1.75);
     msg(
       s.defend
@@ -151,7 +152,7 @@ function unseal(c, how) {
       2.3,
     );
   }
-  if (!s.defend) breaches++;
+  if (!s.defend) game.breaches++;
   changeSpirit(c.red, s.defend ? 9 : s.inner ? -8 : -12);
   for (let a of onStation(c)) changeSpirit(a, s.defend ? -8 : 10);
   report(
@@ -164,10 +165,10 @@ function woundGate(c, amount, how) {
   if (!s?.closed) return;
   s.hp = max(0, s.hp - amount);
   s.hit = 0.22;
-  if (town === c) {
+  if (game.town === c) {
     let pt = outward(s.port, how === '衝車' ? -1.28 : 0, 0.49);
     smallSparks(pt, '#ffa832');
-    shake = max(shake, how === '兵刃' ? 0.049 : 0.139);
+    game.shake = max(game.shake, how === '兵刃' ? 0.049 : 0.139);
     note(172, 35, 0.44, 0.67);
     note(930, 90, 0.31, 0.56, 0, 1.82);
     if (how !== '兵刃') portBurst(s.port, -0.77, 0.5, 1.86, 0.59);
@@ -178,7 +179,7 @@ function hurtMachine(c, key, n) {
   let s = c.siege;
   if (!s.closed || s[key] <= 0) return;
   s[key] = max(0, s[key] - n);
-  if (c === town) {
+  if (c === game.town) {
     let l = key === 'ram' ? -1.28 : 3.02,
       d = key === 'ram' ? s.dist : 12;
     if (!s[key]) woodBlast(s.port, l, d, false);
@@ -196,15 +197,15 @@ function hurtMachine(c, key, n) {
   }
   if (!s.ram && !s.cat) {
     s.watch = 0;
-    defences++;
+    game.defences++;
     s.closed = false;
     s.opened = 3;
     s.arrows = [];
-    if (c === town) {
-      gate = true;
-      armyHere = false;
-      general = null;
-      entryTime = 1.6;
+    if (c === game.town) {
+      game.gate = true;
+      game.armyHere = false;
+      game.general = null;
+      game.entryTime = 1.6;
       clearSupport();
       for (let m of missiles) m.active = false;
       msg('摧毀攻城器械　敵軍撤退', 2.8);
@@ -213,8 +214,8 @@ function hurtMachine(c, key, n) {
   }
 }
 function siegeAttack(r, damage, radial = false, large = false) {
-  if (!contested(town)) return false;
-  let s = town.siege,
+  if (!contested(game.town)) return false;
+  let s = game.town.siege,
     g = s.port,
     landed = false;
   if (s.top25 || s.inner) return strike25(s, r, damage, radial, large);
@@ -223,9 +224,9 @@ function siegeAttack(r, damage, radial = false, large = false) {
     return (
       hypot(t.x - p.x, t.z - p.z) <= r &&
       withinHeight(heroFeet(), y, strikeBand(large)) &&
-      (guest === 7
+      (game.guest === 7
         ? large || within16(fighter.move || attack22(false), t)
-        : !scholar || radial || inFan(p, t, fighter.streak))
+        : !game.scholar || radial || inFan(p, t, fighter.streak))
     );
   }
   if (s.defend) {
@@ -235,7 +236,7 @@ function siegeAttack(r, damage, radial = false, large = false) {
         ['cat', 3.02, 12],
       ]) {
         if (s[key] > 0 && reaches(l, d)) {
-          hurtMachine(town, key, damage);
+          hurtMachine(game.town, key, damage);
           landed = true;
           hitUI(s, {
             title: key === 'ram' ? '衝車' : '投石機',
@@ -255,21 +256,21 @@ function siegeAttack(r, damage, radial = false, large = false) {
         hitUI(a, { title: '弓箭兵', unit: '城樓守軍', key: 'hp', total: 2 });
         if (!a.hp) {
           portBurst(g, a.l, 1.15 * city252, deck251 + 0.25, 0.42);
-          kills++;
+          game.kills++;
         }
       }
     if (reaches(x, 0.55)) {
-      woundGate(town, damage * 0.72, '兵刃');
+      woundGate(game.town, damage * 0.72, '兵刃');
       landed = true;
     }
   }
   if (landed) {
     build17(6);
-    energy = min(100, energy + 4);
-    combo++;
-    comboTime = 3.35;
-    record = max(record, combo);
-    pop = 0.17;
+    game.energy = min(100, game.energy + 4);
+    game.combo++;
+    game.comboTime = 3.35;
+    game.record = max(game.record, game.combo);
+    game.pop = 0.17;
   }
   return true;
 }
@@ -288,7 +289,7 @@ function aimVolley(s, who, focused = false) {
       y: deck251 + 1.05,
       tx: t.x,
       tz: t.z,
-      ty: who === 'hero' ? 1.22 + ride + climbY : 1.45,
+      ty: who === 'hero' ? 1.22 + game.ride + game.climbY : 1.45,
       duration: 0.35 + d / 21,
       t: 0,
     });
@@ -322,8 +323,13 @@ function bowTick(c, dt) {
     a.t += dt / a.duration;
     if (a.t >= 1) {
       if (a.who === 'hero') {
-        if (!climb && fighter.jumpY < 1.21 && hypot(p.x - a.tx, p.z - a.tz) < 1.01)
-          hurtHero(4.45 * multipliers[difficulty] * (incident14(0) ? 0.5 : 1), true, false, true);
+        if (!game.climb && fighter.jumpY < 1.21 && hypot(p.x - a.tx, p.z - a.tz) < 1.01)
+          hurtHero(
+            4.45 * multipliers[game.difficulty] * (incident14(0) ? 0.5 : 1),
+            true,
+            false,
+            true,
+          );
       } else hurtMachine(c, a.who, a.focused ? 29.7 : s.defend ? 2.2 : incident14(0) ? 7.5 : 15);
     }
   }
@@ -332,20 +338,28 @@ function bowTick(c, dt) {
 function siegeShot(s) {
   if (!s.cat || s.reload > 0 || s.rock >= 0) return;
   s.rock = 0;
-  s.reload = s.defend ? 8.5 : connected(town, true) ? 7 : 11;
+  s.reload = s.defend ? 8.5 : connected(game.town, true) ? 7 : 11;
   note(171, 508, 0.42, 0.59, 0, 1.35);
 }
 function machineTick(c, dt) {
   const s = c.siege;
-  if (!s.inner && !s.defend && !s.top25 && !s.port.alert && !s.boost && s.rock < 0 && !automatic)
+  if (
+    !s.inner &&
+    !s.defend &&
+    !s.top25 &&
+    !s.port.alert &&
+    !s.boost &&
+    s.rock < 0 &&
+    !game.automatic
+  )
     return;
   if (s.top25) {
     s.hit = max(0, s.hit - dt);
     bowTick(c, dt);
     return;
   }
-  if (climb && !s.defend) return;
-  s.watch = speed > 0.26 || ult >= 0 ? 0 : max(0, s.watch - dt);
+  if (game.climb && !s.defend) return;
+  s.watch = game.speed > 0.26 || game.ult >= 0 ? 0 : max(0, s.watch - dt);
   if (s.counter) {
     let q = s.counter;
     q.t += dt / 1.18;
@@ -361,7 +375,7 @@ function machineTick(c, dt) {
           0.78,
         );
         sfx('boom');
-        shake = 0.115;
+        game.shake = 0.115;
       }
       if (!s.closed) return;
     }
@@ -388,7 +402,7 @@ function machineTick(c, dt) {
         if (a) {
           a.hp = 0;
           portBurst(s.port, a.l, city252, deck251 + 0.5, 0.57);
-          kills++;
+          game.kills++;
         }
       }
       woundGate(c, s.defend ? 169 : 284, '投石');
@@ -407,7 +421,7 @@ function machineTick(c, dt) {
     }
   }
   if (!s.closed) return;
-  if (s.defend || automatic || (onStation(c).length && s.clock > 6)) siegeShot(s);
+  if (s.defend || game.automatic || (onStation(c).length && s.clock > 6)) siegeShot(s);
   bowTick(c, dt);
 }
 function distantSiege(c, dt) {
@@ -417,7 +431,7 @@ function distantSiege(c, dt) {
   if (!s.defend && !teams.length) return;
   s.clock += dt;
   let power = s.defend
-    ? strength(foe) * multipliers[difficulty]
+    ? strength(foe) * multipliers[game.difficulty]
     : teams.reduce((n, f) => n + strength(f) * fieldPower13(f, foe), 0);
   let assault = power * (s.ram > 0 ? 27 : 0) + power * (s.cat > 0 ? 17 : 0);
   let defense = s.defend

@@ -2,7 +2,7 @@
 function aim19() {
   let x = +keys.has('KeyD') - keys.has('KeyA'),
     z = +keys.has('KeyS') - keys.has('KeyW');
-  if (automatic || !(x || z)) {
+  if (game.automatic || !(x || z)) {
     fighter.aimKey = 0;
     return null;
   }
@@ -14,20 +14,26 @@ function aim19() {
 function facing19(o) {
   let dx = p.x - o.x,
     dz = p.z - o.z;
-  return automatic || dx * sin(p.dir) + dz * cos(p.dir) >= hypot(dx, dz) * cos(2.325);
+  return game.automatic || dx * sin(p.dir) + dz * cos(p.dir) >= hypot(dx, dz) * cos(2.325);
 }
 function stagger19(air = false) {
-  if (!hp || roundEnd || bout?.done || (!air && (mounted || isHurt() || fighter.roll))) return;
+  if (
+    !game.hp ||
+    game.roundEnd ||
+    bout?.done ||
+    (!air && (game.mounted || isHurt() || fighter.roll))
+  )
+    return;
   if (air) {
-    mounted = charging = false;
-    ride = runClock = 0;
+    game.mounted = game.charging = false;
+    game.ride = game.runClock = 0;
   }
   takeHit(air);
 }
 function recover19() {
-  if (!canUkemi() || mounted || fighter.roll) return;
+  if (!canUkemi() || game.mounted || fighter.roll) return;
   let dir = aim19() ?? p.dir;
-  blown = 0;
+  game.blown = 0;
   interruptRun();
   beginUkemi(atan2(sin(dir), cos(dir)));
   note(430, 65, 0.34, 0.28, 0, 1.6);
@@ -71,7 +77,7 @@ function officerEvade19(g, dt) {
     fighter.attack > 0 &&
     !fighter.hit &&
     !g.knockTime &&
-    dirDistance(g, p) < (scholar ? 11 : 6) &&
+    dirDistance(g, p) < (game.scholar ? 11 : 6) &&
     (p.x - g.x) * sin(p.dir) + (p.z - g.z) * cos(p.dir) > 0;
   if (
     !hitWindow &&
@@ -83,7 +89,8 @@ function officerEvade19(g, dt) {
     return false;
   if (g.tried19 === war19.action) return false;
   g.tried19 = war19.action;
-  if (rand() > (hitWindow ? [0.2, 0.38, 0.55] : [0.045, 0.085, 0.14])[difficulty]) return false;
+  if (rand() > (hitWindow ? [0.2, 0.38, 0.55] : [0.045, 0.085, 0.14])[game.difficulty])
+    return false;
   dodge(g, hitWindow);
   if (hitWindow) {
     g.knockTime = g.airTime = 0;

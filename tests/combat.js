@@ -9,7 +9,7 @@ window.runChecks = () => {
           ' ' +
           JSON.stringify({
             extra,
-            hp,
+            hp: game.hp,
             streak: fighter.streak,
             step: fighter.step,
             attack: fighter.attack,
@@ -58,12 +58,13 @@ window.runChecks = () => {
   // A fresh field battle with nobody within reach, facing -z.
   function arena() {
     if (tour18) tour18.paid = true;
-    level = 0;
+    game.level = 0;
     restart();
     pinned = null;
     p.dir = 0;
     // Blows go to the gate while it stands, so open it to fight the garrison in the field.
-    for (let i = 0; i < 4 && contested(town); i++) woundGate(town, town.siege.max, '兵刃');
+    for (let i = 0; i < 4 && contested(game.town); i++)
+      woundGate(game.town, game.town.siege.max, '兵刃');
     for (let a of missiles) a.active = false;
     tick(2);
     fighter.invul = 0;
@@ -81,8 +82,8 @@ window.runChecks = () => {
   }
 
   // ---- Light attack chain ----
-  ok('isolated arena', !arena() && !contested(town) && armyHere && !general);
-  ok('hero is Lu Bu', guest === 0 && !scholar && !guan);
+  ok('isolated arena', !arena() && !contested(game.town) && game.armyHere && !game.general);
+  ok('hero is Lu Bu', game.guest === 0 && !game.scholar && !game.guan);
   tap('KeyJ');
   tick(2);
   ok('light starts chain', fighter.streak === 1 && fighter.attack > 0 && !fighter.move);
@@ -174,13 +175,13 @@ window.runChecks = () => {
   key('KeyN', true);
   seconds(0.4);
   ok('guard raised', fighter.blocking && stateOf() === 'guard' && fighter.guardLeft === 6);
-  ok('guard absorbs melee', hurtHero(20) === false && hp === 100 && fighter.guardLeft === 4);
+  ok('guard absorbs melee', hurtHero(20) === false && game.hp === 100 && fighter.guardLeft === 4);
   ok('ranged costs one slot', hurtHero(20, true) === false && fighter.guardLeft === 3);
   hurtHero(20);
-  ok('guard has 1 slot left', fighter.guardLeft === 1 && hp === 100);
+  ok('guard has 1 slot left', fighter.guardLeft === 1 && game.hp === 100);
   ok(
     'melee breaks spent guard',
-    hurtHero(20) === true && hp < 100 && fighter.guardBroken && !fighter.blocking,
+    hurtHero(20) === true && game.hp < 100 && fighter.guardBroken && !fighter.blocking,
   );
   key('KeyN', false);
   tick(1);
@@ -194,7 +195,7 @@ window.runChecks = () => {
   hurtHero(20);
   ok(
     'perfect parry',
-    fighter.counterWindow > 0 && art16.parries === 1 && hitStop > 0 && hp === 100,
+    fighter.counterWindow > 0 && art16.parries === 1 && game.hitStop > 0 && game.hp === 100,
   );
   ok('hit stop slows time', simulate(1 / 60) < 0.1 / 60);
   tap('KeyJ');
@@ -217,13 +218,13 @@ window.runChecks = () => {
   // ---- Ukemi (recovery from a hit) ----
   arena();
   hurtHero(20);
-  let hurtHP = hp;
-  ok('hit staggers hero', isHurt() && stateOf() === 'stagger' && hp < 100);
+  let hurtHP = game.hp;
+  ok('hit staggers hero', isHurt() && stateOf() === 'stagger' && game.hp < 100);
   tick(2);
   tap('KeyY');
   tick(1);
   ok('ukemi in window', !isHurt() && fighter.recovered === true && fighter.roll > 0);
-  ok('ukemi keeps damage', hp === hurtHP);
+  ok('ukemi keeps damage', game.hp === hurtHP);
   arena();
   hurtHero(20);
   seconds(0.3);
@@ -246,7 +247,7 @@ window.runChecks = () => {
   tap('KeyY');
   tick(2);
   ok('roll starts', stateOf() === 'roll' && fighter.evade > 0);
-  ok('roll avoids damage', hurtHero(20) === false && hp === 100);
+  ok('roll avoids damage', hurtHero(20) === false && game.hp === 100);
   seconds(1.5);
   ok('roll ends', fighter.roll === 0 && fighter.evade === 0);
 
@@ -267,14 +268,14 @@ window.runChecks = () => {
   tick(14);
   let before16 = parried();
   hurtHero(10);
-  ok('field: 0.233 s is too late to parry', parried() === before16 && hp === 100);
+  ok('field: 0.233 s is too late to parry', parried() === before16 && game.hp === 100);
   key('KeyN', false);
   // Open the gate, wait for the defending officer and challenge him with E.
   function duel() {
     arena();
-    for (let i = 0; i < 900 && !general; i++) tick(1);
-    p.x = general.x;
-    p.z = general.z + 4;
+    for (let i = 0; i < 900 && !game.general; i++) tick(1);
+    p.x = game.general.x;
+    p.z = game.general.z + 4;
     tap('KeyE');
     seconds(1.4);
     fighter.invul = 0;
@@ -285,7 +286,7 @@ window.runChecks = () => {
   tick(14);
   before16 = parried();
   hurtHero(10);
-  ok('duel: 0.233 s still parries', parried() === before16 + 1 && hp === 100);
+  ok('duel: 0.233 s still parries', parried() === before16 + 1 && game.hp === 100);
   ok('duel counter doubles one blow', counter12() === 2 && counter12() === 1);
   key('KeyN', false);
   tick(2);
@@ -317,9 +318,9 @@ window.runChecks = () => {
   hurtHero(10);
   key('KeyN', false);
   ok('field parry before the duel', fighter.counterWindow > 0);
-  for (let i = 0; i < 900 && !general; i++) tick(1);
-  p.x = general.x;
-  p.z = general.z + 4;
+  for (let i = 0; i < 900 && !game.general; i++) tick(1);
+  p.x = game.general.x;
+  p.z = game.general.z + 4;
   tap('KeyE');
   seconds(1.4);
   ok('field counter does not carry into a duel', !!bout && counter12() === 1);

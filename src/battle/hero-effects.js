@@ -1,7 +1,7 @@
 function styleGuest() {
   dress22();
-  zhang.visible = guest === 3;
-  zhou.visible = guest === 4;
+  zhang.visible = game.guest === 3;
+  zhou.visible = game.guest === 4;
   if (zhang.visible) {
     for (let o of oldHead) o.visible = false;
     luTorso.material = navy;
@@ -20,28 +20,40 @@ function styleGuest() {
   $('hud').dataset.who = playerId();
 }
 function skinHero() {
-  let purple = demon > 0;
-  dress(playerRig, scholar ? 2 : guan ? 1 : 0, purple);
+  let purple = game.demon > 0;
+  dress(playerRig, game.scholar ? 2 : game.guan ? 1 : 0, purple);
   tintBlade19();
   styleGuest();
-  $('hud').classList.toggle('strategist', scholar);
+  $('hud').classList.toggle('strategist', game.scholar);
   document.querySelector('#crest b').textContent =
-    guest >= 5 ? warriorNames[guest][0] : scholar ? '葛' : guan ? '關' : '呂';
+    game.guest >= 5 ? warriorNames[game.guest][0] : game.scholar ? '葛' : game.guan ? '關' : '呂';
   $('name').firstChild.nodeValue = purple ? '魔關羽' : warriorNames[playerId()];
   $('hud').classList.toggle('transformed', purple);
   $('fire').lastChild.nodeValue =
-    guest >= 5 ? battleNames22[guest - 5] : scholar ? '琴音' : guan ? '魔化' : '炎爆';
+    game.guest >= 5
+      ? battleNames22[game.guest - 5]
+      : game.scholar
+        ? '琴音'
+        : game.guan
+          ? '魔化'
+          : '炎爆';
   $('flash').style.background =
-    guest >= 5 ? palette22[guest - 5] : scholar ? '#bfffe0' : guan ? '#e5beff' : '#fff6bd';
+    game.guest >= 5
+      ? palette22[game.guest - 5]
+      : game.scholar
+        ? '#bfffe0'
+        : game.guan
+          ? '#e5beff'
+          : '#fff6bd';
 }
 function demonPower() {
-  demon = skill18(0, 3) ? 28 : 20;
-  wx = p.x;
-  wz = p.z;
-  wd = p.dir;
-  wave = 0;
-  flash = 0.59;
-  shake = 0.17;
+  game.demon = skill18(0, 3) ? 28 : 20;
+  game.wx = p.x;
+  game.wz = p.z;
+  game.wd = p.dir;
+  game.wave = 0;
+  game.flash = 0.59;
+  game.shake = 0.17;
   skinHero();
   note(128, 35, 0.82, 0.74);
   note(810, 142, 0.62, 0.47, 0, 1.42);
@@ -130,9 +142,9 @@ const soulCores = batch(
 const souls = Array.from({ length: COUNT + 2 }, () => ({ life: 0 }));
 let soulId = 0;
 function shatter(e) {
-  if (!demon) return;
+  if (!game.demon) return;
   let q = souls[soulId++ % souls.length];
-  Object.assign(q, { x: e.x, y: 1 + (e.y || 0) + climbY, z: e.z, life: 0.43 });
+  Object.assign(q, { x: e.x, y: 1 + (e.y || 0) + game.climbY, z: e.z, life: 0.43 });
   for (let i = 0; i < 13; i++) {
     let a = i * 2.4;
     emit(
@@ -164,8 +176,8 @@ function renderStorm(dt) {
     }
   flush(soulCores, j);
   flush(soulWaves, j);
-  if (demon && hero.visible) {
-    let phase = Math.floor(time * 17);
+  if (game.demon && hero.visible) {
+    let phase = Math.floor(game.time * 17);
     for (let s = 0; s < 5; s++) {
       let a = phase * 0.41 + s * 2.4,
         last;

@@ -82,12 +82,12 @@ function crowd12() {
       abs(dx * cos(follow.view) - dz * sin(follow.view)) > forward * 1.15 + 1
     )
       continue;
-    if (!cutTime && forward < 6.7 && abs(dx * cos(follow.view) - dz * sin(follow.view)) < 5.6)
+    if (!game.cutTime && forward < 6.7 && abs(dx * cos(follow.view) - dz * sin(follow.view)) < 5.6)
       continue;
     if (obstacles.some((o) => hypot(x - o.x, z - o.z) < o.r + 0.12)) continue;
     let blue = sin(a - 0.03) < 0,
       cheer = b.done && blue === (b.done === 'win') ? 1.8 : 1;
-    let lift = 0.5 + 0.5 * sin(time * 5.7 + floorOffset(k) + sin(a * 4) * 1.76),
+    let lift = 0.5 + 0.5 * sin(game.time * 5.7 + floorOffset(k) + sin(a * 4) * 1.76),
       sc = 0.95 + 0.065 * cos(k * 122);
     let flag = k % 7 === 3 && k >= 56,
       kind = flag ? (blue ? SPEAR : BANNER) : k % 5 === 0 ? SHIELD : k % 3 === 0 ? SPEAR : SWORD;
@@ -105,8 +105,8 @@ function crowd12() {
       c,
       false,
       -0.09 * lift,
-      a + 0.13 * sin(time * 2.5 + k),
-      0.027 * cos(k + time * 4),
+      a + 0.13 * sin(game.time * 2.5 + k),
+      0.027 * cos(k + game.time * 4),
     );
     for (let m = 0; m < 2; m++)
       joint(parts[1], 2 * i + m, m ? 0.14 : -0.14, 0.03, 0, m ? 0.1 : -0.1, 0, m ? 0.16 : -0.16, c);
@@ -120,8 +120,8 @@ function crowd12() {
           0,
           0,
           0,
-          sin(time * 3) * 0.28,
-          sin(time * 5 + k) * 0.2,
+          sin(game.time * 3) * 0.28,
+          sin(game.time * 5 + k) * 0.2,
           rgb('#ffffff'),
         );
     }
@@ -129,10 +129,10 @@ function crowd12() {
       {
         id: k,
         kind,
-        run: time + k,
+        run: game.time + k,
         guard: 0,
         charge: 0.08 + lift * 0.26,
-        raising: time * 0.42 + k,
+        raising: game.time * 0.42 + k,
       },
       i,
       c,
@@ -150,25 +150,25 @@ function floorOffset(k) {
 
 // Duels have their own combat clock. The strategic simulation and both
 // formations stay intact until the crowd releases the two combatants.
-let bout = null,
-  wins12 = 0,
-  losses12 = 0;
+let bout = null;
+game.wins12 = 0;
+game.losses12 = 0;
 const limit12 = 45,
   radius12 = 8.25;
 function offer12() {
   return !!(
-    phase === 'play' &&
-    !mapOpen &&
+    game.phase === 'play' &&
+    !game.mapOpen &&
     !bout &&
-    !roundEnd &&
-    !cutTime &&
-    !climb &&
-    !gate &&
-    !broken &&
-    town?.red &&
-    !contested(town) &&
-    general?.health > 0 &&
-    !general.challenged
+    !game.roundEnd &&
+    !game.cutTime &&
+    !game.climb &&
+    !game.gate &&
+    !game.broken &&
+    game.town?.red &&
+    !contested(game.town) &&
+    game.general?.health > 0 &&
+    !game.general.challenged
   );
 }
 function clear12() {
@@ -199,11 +199,11 @@ function tauntReason12(g) {
 }
 function tauntTick12(dt) {
   if (taunt12) {
-    if (bout || !offer12() || taunt12.g !== general) {
+    if (bout || !offer12() || taunt12.g !== game.general) {
       taunt12 = null;
       return;
     }
-    if (automatic) {
+    if (game.automatic) {
       challenge12(true);
       return;
     }
@@ -211,7 +211,7 @@ function tauntTick12(dt) {
     if (taunt12.left <= 0) refuse12();
     return;
   }
-  let g = general;
+  let g = game.general;
   if (!offer12() || g.taunted) return;
   // Time counts only while the hero could answer, so it pauses during a stagger.
   if (within12()) g.tauntWait = (g.tauntWait || 0) + dt;
@@ -227,17 +227,17 @@ function tauntTick12(dt) {
 function refuse12() {
   let g = taunt12.g;
   taunt12 = null;
-  for (let f of forces) if (live(f)) changeSpirit(f, f.blue ? -TAUNT12.cost : TAUNT12.cost);
+  for (let f of game.forces) if (live(f)) changeSpirit(f, f.blue ? -TAUNT12.cost : TAUNT12.cost);
   report('拒絕' + g.name + '的單挑，我軍士氣下降', -1);
 }
 function within12() {
   return (
     offer12() &&
-    dirDistance(general, p) < 16 &&
-    ult < 0 &&
+    dirDistance(game.general, p) < 16 &&
+    game.ult < 0 &&
     fighter.jumpY === 0 &&
     !isHurt() &&
-    blown <= 0
+    game.blown <= 0
   );
 }
 function silence12() {
@@ -258,13 +258,13 @@ function challenge12(auto = false) {
   taunt12 = null;
   cancelTechnique();
   clearParry();
-  let g = general;
-  if (!auto && automatic) mode(false);
+  let g = game.general;
+  if (!auto && game.automatic) mode(false);
   let b = (bout = {
     g,
-    x: town.x,
-    z: town.z,
-    wasMounted: mounted,
+    x: game.town.x,
+    z: game.town.z,
+    wasMounted: game.mounted,
     left: limit12,
     intro: 1.32,
     done: '',
@@ -297,10 +297,10 @@ function challenge12(auto = false) {
   Object.assign(p, { x: b.x - 2.91, z: b.z + 2.08, dir: b.axis });
   resetCamera();
   follow.yaw = follow.view = 0;
-  mounted = charging = fighter.blocking = fighter.running = false;
-  runClock =
-    ride =
-    rideBob =
+  game.mounted = game.charging = fighter.blocking = fighter.running = false;
+  game.runClock =
+    game.ride =
+    game.rideBob =
     fighter.guardLeft =
     fighter.guardPose =
     fighter.attack =
@@ -308,19 +308,19 @@ function challenge12(auto = false) {
     fighter.jumpV =
     fighter.jbuf =
     fighter.kbuf =
-    hitStop =
-    combo =
-    comboTime =
+    game.hitStop =
+    game.combo =
+    game.comboTime =
     fighter.guardGlow =
-    speed =
+    game.speed =
     fighter.streak =
     fighter.step =
-    landTime =
-    shake =
-    notify =
+    game.landTime =
+    game.shake =
+    game.notify =
       0;
   fighter.invul = 0.16;
-  wave = -1;
+  game.wave = -1;
   releaseTechnique();
   keys.clear();
   silence12();
@@ -339,13 +339,13 @@ function resolve12(result) {
     delta = win ? 10 : -10;
   b.done = result;
   b.out = win ? 3 : 2.45;
-  if (win) wins12++;
-  else losses12++;
+  if (win) game.wins12++;
+  else game.losses12++;
   if (!win && b.g.champion != null) tour18.challenge.missed = true;
-  if (win && wins12 === 1) chest19();
+  if (win && game.wins12 === 1) chest19();
   // The defeated officer already settles the local swing in officerLost.
-  for (let f of forces)
-    if (live(f) && !(win && (f === town.red || (f.blue && f.at === town))))
+  for (let f of game.forces)
+    if (live(f) && !(win && (f === game.town.red || (f.blue && f.at === game.town))))
       changeSpirit(f, f.blue ? delta : -delta);
   report(
     (win ? '單挑勝利，擊敗' : result === 'time' ? '單挑逾時，未能擊敗' : '單挑敗北，負於') +
@@ -369,7 +369,7 @@ function resolve12(result) {
 function release12() {
   cancelTechnique();
   let b = bout;
-  for (let e of [...enemies, ...friendly]) {
+  for (let e of [...enemies, ...game.friendly]) {
     let x = e.x - b.x,
       z = e.z - b.z,
       d = hypot(x, z);
@@ -385,18 +385,18 @@ function release12() {
   g.charge = g.attack = g.guard = 0;
   g.cast = -1;
   g.wait = 1.1;
-  if (b.wasMounted && hp > 0) mounted = true;
+  if (b.wasMounted && game.hp > 0) game.mounted = true;
   p.dir = atan2(p.x - g.x, p.z - g.z);
   fighter.invul = max(fighter.invul, 1.8);
   releaseTechnique();
   fighter.stun = fighter.down = 0;
   fighter.fall = false;
   keys.clear();
-  fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = blown = 0;
-  if (ult >= 0) {
-    ult = -1;
-    wave = -1;
-    qinTail = 0;
+  fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = game.blown = 0;
+  if (game.ult >= 0) {
+    game.ult = -1;
+    game.wave = -1;
+    game.qinTail = 0;
   }
   clear12();
   resetCamera();
@@ -408,11 +408,11 @@ function parry12() {
   art16.parries++;
   parry17();
   b.alert = 0.55;
-  shake = 0.12;
-  hitStop = 0.09;
+  game.shake = 0.12;
+  game.hitStop = 0.09;
   b.g.guard = 0;
   b.g.wait = max(b.g.wait, 0.92);
-  energy = min(100, energy + 14);
+  game.energy = min(100, game.energy + 14);
   for (let i = 0; i < 25; i++)
     emit(0, p.x, 1.5, p.z, rand(-6, 6), rand(-1, 8), rand(-6, 6), 0.45, 0.049, '#7ffaff');
   note(1850, 590, 0.47, 0.28);
@@ -421,7 +421,7 @@ function parry12() {
 function counter12() {
   if (!bout || !useCounter()) return 1;
   bout.alert = 0;
-  shake = 0.17;
+  game.shake = 0.17;
   gust(p, 5, TAU, 'gold');
   note(332, 52, 0.48, 0.63);
   return 2;
@@ -429,9 +429,9 @@ function counter12() {
 function tick12(dt) {
   let b = bout;
   if (b.done) {
-    if (!roundEnd) {
+    if (!game.roundEnd) {
       b.out -= dt;
-      if (b.done === 'win' ? !cutTime : b.out <= 0) release12();
+      if (b.done === 'win' ? !game.cutTime : b.out <= 0) release12();
     }
     return true;
   }
@@ -481,7 +481,7 @@ function face12(dt) {
   border12(p);
   border12(g);
   b.axis = atan2(p.x - g.x, p.z - g.z);
-  if (ult < 0 && (automatic || (!fighter.attack && !fighter.charge && !fighter.roll)))
+  if (game.ult < 0 && (game.automatic || (!fighter.attack && !fighter.charge && !fighter.roll)))
     p.dir = b.axis;
 }
 function steer12(x, z) {
@@ -489,15 +489,15 @@ function steer12(x, z) {
     g = b.g,
     ang = atan2(p.x - g.x, p.z - g.z);
   let d = dirDistance(p, g),
-    reach = guest === 7 ? 8 : scholar ? 7.2 : 3.12;
-  if (automatic) {
+    reach = game.guest === 7 ? 8 : game.scholar ? 7.2 : 3.12;
+  if (game.automatic) {
     if (b.autoGuard) return [0, 0, false, false];
     let u = d > reach ? g.x - p.x : 0,
       w = d > reach ? g.z - p.z : 0;
     return [
       u,
       w,
-      d < (guest === 7 ? 14 : scholar ? 9 : 4.88),
+      d < (game.guest === 7 ? 14 : game.scholar ? 9 : 4.88),
       d < 11 && canCast17() && g.body.roll <= 0,
     ];
   }
@@ -524,12 +524,12 @@ function duelLens12(dt) {
     intro = smooth(b.intro / 1.32),
     focusX = lerp(p.x, g.x, 0.46),
     focusZ = lerp(p.z, g.z, 0.46);
-  let a = b.yaw - 0.51 * intro + 0.34 * sin(PI * clamp(ult / 1.53));
+  let a = b.yaw - 0.51 * intro + 0.34 * sin(PI * clamp(game.ult / 1.53));
   let dist = 10.48 + max(0, sep - 7) * 0.62 + intro * 3.7;
   let y = 4.52 + intro * 3.4 + max(0, sep - 7) * 0.35;
   camera.position.set(
-    focusX + sin(a) * dist + rand(-shake, shake),
-    y + rand(-shake, shake),
+    focusX + sin(a) * dist + rand(-game.shake, game.shake),
+    y + rand(-game.shake, game.shake),
     focusZ + cos(a) * dist,
   );
   camera.lookAt(focusX, 1.21 + fighter.jumpY * 0.25, focusZ);
@@ -569,9 +569,9 @@ function hud12() {
   if (off) {
     $('ask12').textContent = taunt12
       ? taunt12.g.name + '叫陣 ・ ' + Math.ceil(taunt12.left) + ' 秒內應戰'
-      : dirDistance(p, general) >= 16
+      : dirDistance(p, game.general) >= 16
         ? '靠近敵將單挑'
-        : ult >= 0 || fighter.jumpY > 0
+        : game.ult >= 0 || fighter.jumpY > 0
           ? '招式結束後單挑'
           : '陣前單挑';
     inv.querySelector('small').textContent = taunt12
@@ -585,9 +585,9 @@ function hud12() {
   $('clock12').classList.toggle('urgent', b.left <= 10);
   $('ally12').textContent = warriorNames[playerId()];
   $('foe12').textContent = b.g.name;
-  $('me12').style.transform = 'scaleX(' + hp / 100 + ')';
+  $('me12').style.transform = 'scaleX(' + game.hp / 100 + ')';
   $('them12').style.transform = 'scaleX(' + b.g.health / b.g.maxHP + ')';
-  $('hpa12').textContent = Math.ceil(hp) + ' / 100';
+  $('hpa12').textContent = Math.ceil(game.hp) + ' / 100';
   $('hpb12').textContent = Math.ceil(b.g.health) + ' / ' + Math.ceil(b.g.maxHP);
   $('hint12').textContent = duelHint12(b);
   $('hint12').className = fighter.counterWindow
@@ -611,7 +611,7 @@ $('invite12').onclick = () => {
 };
 function readyGuard12() {
   // A committed swing can be cancelled with a new guard input, never a special.
-  if (!bout || bout.done || bout.intro || ult >= 0 || blown > 0) return;
+  if (!bout || bout.done || bout.intro || game.ult >= 0 || game.blown > 0) return;
   openParry(TIMING.duelParryWindow, TIMING.duelParryCool);
 }
 function demoGuard12() {
@@ -624,7 +624,7 @@ function demoGuard12() {
     (g.champion === 0 && g.cast > 0.36 && g.cast < 0.52) ||
     (g.champion === 2 && g.cast >= 0 && g.pulses < 6 && (g.pulses + 1) * 0.5 - g.cast < 0.16) ||
     nearbyArrow;
-  let defend = automatic && !b.done && !b.intro && ult < 0 && danger;
+  let defend = game.automatic && !b.done && !b.intro && game.ult < 0 && danger;
   if (defend && !b.autoGuard) {
     raiseGuard();
     readyGuard12();

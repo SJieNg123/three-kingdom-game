@@ -113,15 +113,15 @@ silkNormal.color.set('#96f6c6');
 silkDark.color.set('#c190ff');
 silkDark.emissive.set('#21083b');
 const luTorso = body.children.find((o) => o.isMesh && o !== cape);
-let scholar = false;
-let qinTail = 0,
-  songIndex = 0,
-  exposed = 0,
-  blown = 0,
-  blowX = 0,
-  blowZ = 0;
-let guest = 0;
-const playerId = () => guest || id17();
+game.scholar = false;
+game.qinTail = 0;
+game.songIndex = 0;
+game.exposed = 0;
+game.blown = 0;
+game.blowX = 0;
+game.blowZ = 0;
+game.guest = 0;
+const playerId = () => game.guest || id17();
 const warriorNames = ['呂布', '關羽', '諸葛亮', '張遼', '周瑜', '趙雲', '張飛', '黃忠'];
 const scholarHead = group(head),
   robe = group(body),
@@ -335,8 +335,8 @@ function specialPose(r, state, f, a) {
   if (song) {
     let lift = ride * 0.64;
     body.position.y = lerp(body.position.y, 0.37, seat);
-    body.rotation.set(-0.135, 0.02 * sin(time * 6), 0);
-    head.rotation.set(-0.21 + 0.045 * cos(time * 11), 0, 0);
+    body.rotation.set(-0.135, 0.02 * sin(game.time * 6), 0);
+    head.rotation.set(-0.21 + 0.045 * cos(game.time * 11), 0, 0);
     qin.position.set(0, 0.435 + 0.02 * lift, -0.661);
     qin.scale.setScalar(max(0.001, seat));
     for (let { s, leg, knee } of legs) {
@@ -346,11 +346,11 @@ function specialPose(r, state, f, a) {
     }
     for (let { s, arm, elbow } of arms) {
       arm.rotation.set(
-        0.48 + 0.1 * sin(14 * time + s),
+        0.48 + 0.1 * sin(14 * game.time + s),
         0.08,
-        s * (0.11 + 0.21 * sin(time * 5 + s)),
+        s * (0.11 + 0.21 * sin(game.time * 5 + s)),
       );
-      elbow.rotation.set(0.94 + 0.16 * sin(time * 22 + s), 0, 0);
+      elbow.rotation.set(0.94 + 0.16 * sin(game.time * 22 + s), 0, 0);
     }
   } else head.rotation.x = 0;
   if (block > 0) {
@@ -646,20 +646,20 @@ for (let s of [-1, 1]) {
 }
 function dress22() {
   for (let i = 0; i < 3; i++)
-    heads22[i].visible = jackets22[i].visible = armory22[i].visible = guest === i + 5;
-  if (guest < 5) return;
+    heads22[i].visible = jackets22[i].visible = armory22[i].visible = game.guest === i + 5;
+  if (game.guest < 5) return;
   for (const o of oldHead) o.visible = false;
   oldBlade.visible = tassel.visible = false;
-  cape.material.map = [skyCape, normalCape, greenCape][guest - 5];
-  if (guest === 6) hero.scale.set(1.18, 1.055, 1.09);
+  cape.material.map = [skyCape, normalCape, greenCape][game.guest - 5];
+  if (game.guest === 6) hero.scale.set(1.18, 1.055, 1.09);
 }
 function motion22() {
-  if (guest < 5 || climb || !canAct()) return;
+  if (game.guest < 5 || game.climb || !canAct()) return;
   const t = fighter.attack ? clamp(1 - fighter.attack / fighter.swing) : 0,
-    b = ult >= 0 ? sin(PI * clamp(ult / 1.63)) : 0;
+    b = game.ult >= 0 ? sin(PI * clamp(game.ult / 1.63)) : 0;
   const f = sin(t * PI),
     swinging = fighter.streak === 4 || fighter.move?.span === TAU;
-  if (guest === 7) {
+  if (game.guest === 7) {
     let draw = fighter.charge
       ? 0.95
       : fighter.attack
@@ -683,17 +683,17 @@ function motion22() {
       seg.scale.y = d.distanceTo(a);
       seg.quaternion.setFromUnitVectors(up, a.sub(d).normalize());
     }
-  } else if (guest === 5 && ult >= 0) {
-    body.rotation.y = TAU * smooth(ult / 1.53) * 3;
-    halberd.rotation.set(0.1, 0.42, 0.18 + 0.31 * cos(ult * 14));
-  } else if (guest === 5 && fighter.attack && !swinging && !fighter.move?.type) {
+  } else if (game.guest === 5 && game.ult >= 0) {
+    body.rotation.y = TAU * smooth(game.ult / 1.53) * 3;
+    halberd.rotation.set(0.1, 0.42, 0.18 + 0.31 * cos(game.ult * 14));
+  } else if (game.guest === 5 && fighter.attack && !swinging && !fighter.move?.type) {
     body.rotation.y = -0.28 * f;
     const thrust = sin(PI * smooth(t / 0.79));
     arms[1].arm.rotation.set(0.31 + thrust * 0.99, 0, 0.34);
     arms[1].elbow.rotation.x = 1.28 - thrust * 0.91;
     halberd.rotation.set(0.08, 1.55 + 0.28 * f, 0.33 * (1 - thrust));
-  } else if (guest === 6) {
-    if (ult >= 0) {
+  } else if (game.guest === 6) {
+    if (game.ult >= 0) {
       body.rotation.x = 0.31 * b;
       arms[0].arm.rotation.x = 1.95 * b;
       arms[1].arm.rotation.x = 1.76 * b;

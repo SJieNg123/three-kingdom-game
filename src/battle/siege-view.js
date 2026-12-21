@@ -1,7 +1,7 @@
 function drawSiege(dt) {
-  gateKick = max(0, gateKick - dt);
-  let s = town?.siege,
-    active = contested(town);
+  game.gateKick = max(0, game.gateKick - dt);
+  let s = game.town?.siege,
+    active = contested(game.town);
   scene25(s, active);
   for (let c of camps())
     if (!c.post) {
@@ -30,7 +30,7 @@ function drawSiege(dt) {
     let g = s.port;
     camera.updateMatrixWorld();
     let screen = heroView.value
-      .set(p.x, 1.39 + climbY + ride + fighter.jumpY, p.z)
+      .set(p.x, 1.39 + game.climbY + game.ride + fighter.jumpY, p.z)
       .applyMatrix4(camera.matrixWorldInverse);
     let d = -screen.z,
       w = renderer.domElement.width,
@@ -48,7 +48,7 @@ function drawSiege(dt) {
         lerp(deck251 + 0.84, 1.5, t) + 10 * t * (1 - t),
         lerp(1.55, who === 'ram' ? s.dist : 12, t),
       );
-      counter11.rotation.z = time * 8;
+      counter11.rotation.z = game.time * 8;
       let { x, y, z } = counter11.position;
       if (dt) {
         emit(2, x, y, z, 0, 0.9, 0, 0.4, 1.27, '#ff7232');
@@ -98,8 +98,8 @@ function drawSiege(dt) {
         lerp(5.24, 3.45 * rise252, u) + 12 * u * (1 - u),
         10.26 * (1 - u) + 0.41,
       );
-      siegeRock.rotation.x = time * 7;
-      siegeRock.rotation.z = time * 4;
+      siegeRock.rotation.x = game.time * 7;
+      siegeRock.rotation.z = game.time * 4;
       let { x, y, z } = siegeRock.position;
       if (dt) emit(2, x, y, z, 0, 0.6, 0, 0.46, 1.26, '#c1aa8e');
     }
@@ -158,7 +158,7 @@ function drawSiege(dt) {
 }
 function showSiegeTroops() {
   let i = 0,
-    s = town.siege,
+    s = game.town.siege,
     g = s.port;
   function unit(l, d, y, dir, blue, kind, t, cycle) {
     let q = outward(g, l, d),
@@ -202,7 +202,7 @@ function showSiegeTroops() {
         ang,
         s.defend,
         BOW,
-        a.aim > 0.01 ? 0.68 : 0.27 + 0.2 * sin(time * 3 + a.l),
+        a.aim > 0.01 ? 0.68 : 0.27 + 0.2 * sin(game.time * 3 + a.l),
         0,
       );
     }
@@ -218,7 +218,7 @@ function showSiegeTroops() {
             !s.defend,
             k === 0 ? SHIELD : SWORD,
             0.21,
-            s.dist > 3.61 ? time * 11 + k : 0,
+            s.dist > 3.61 ? game.time * 11 + k : 0,
           );
     if (s.cat)
       for (let h of [-1, 1]) unit(3.02 + h * 1.54, 12.75, 0, g.yaw, !s.defend, SPEAR, 0.1, 0);
@@ -228,10 +228,10 @@ function showSiegeTroops() {
           side * 4.06,
           6.1 + 1.26 * k,
           0,
-          g.yaw + 0.16 * sin(time + k + side),
+          g.yaw + 0.16 * sin(game.time + k + side),
           !s.defend,
           k ? SPEAR : SHIELD,
-          0.18 + 0.1 * sin(2 * time + k + side),
+          0.18 + 0.1 * sin(2 * game.time + k + side),
           0,
         );
   }
@@ -243,13 +243,13 @@ function showSiegeTroops() {
   return i;
 }
 function siegeHUD() {
-  let active = !!contested(town);
+  let active = !!contested(game.town);
   $('hud').classList.toggle('assault', active);
   $('siege11').hidden = !active;
   if (!active) return;
-  let s = town.siege,
+  let s = game.town.siege,
     def = s.defend;
-  $('mission').textContent = town.name + '・' + s.port.name;
+  $('mission').textContent = game.town.name + '・' + s.port.name;
   $('durability11').textContent =
     (def ? '守城' : '攻城') + '　' + Math.ceil(s.hp) + ' / ' + Math.ceil(s.max);
   $('gate11').style.transform = 'scaleX(' + s.hp / s.max + ')';
@@ -276,7 +276,7 @@ function siegeHUD() {
     def ? s.ramCD : s.rebuild || s.ramCD,
   );
   textKey('cat11', def ? '反制投石' : '投石轟門', def ? s.reloadDefense : s.reload);
-  textKey('ladder11', climb ? '攀登中' : mounted ? '下馬後攀登' : '攀登雲梯', 0);
+  textKey('ladder11', game.climb ? '攀登中' : game.mounted ? '下馬後攀登' : '攀登雲梯', 0);
   $('ladder11').parentElement.hidden = !!(def || s.inner);
   $('cat11').parentElement.hidden = !!(s.top25 || s.inner);
   $('ram11').parentElement.hidden = !!s.top25;
@@ -292,7 +292,7 @@ function siegeHUD() {
     ? s.watch
       ? '城樓觀戰　移動返回'
       : '擊毀兩部敵械，逼退攻城軍'
-    : climb
+    : game.climb
       ? '登上城牆，奪取絞盤'
       : depth11(s.port, p) > 19 * city252
         ? '沿官道接近城門'
@@ -301,43 +301,44 @@ function siegeHUD() {
 
 for (let b of $('keys11').querySelectorAll('button')) {
   b.onclick = () => {
-    if (phase === 'play' && !mapOpen) {
-      if (automatic) mode(false);
+    if (game.phase === 'play' && !game.mapOpen) {
+      if (game.automatic) mode(false);
       requestSiege(b.dataset.code);
       b.blur();
     }
   };
 }
 function fieldHud() {
-  $('kills').textContent = kills;
-  $('mission').textContent = town
-    ? town.name + (town.owned ? (town.red ? '　防衛戰' : '　我軍') : town.boss ? '　敵本陣' : '')
-    : goalTown
-      ? '前往' + goalTown.name
+  $('kills').textContent = game.kills;
+  $('mission').textContent = game.town
+    ? game.town.name +
+      (game.town.owned ? (game.town.red ? '　防衛戰' : '　我軍') : game.town.boss ? '　敵本陣' : '')
+    : game.goalTown
+      ? '前往' + game.goalTown.name
       : '行軍中';
-  let c = town || goalTown || enemyBase;
+  let c = game.town || game.goalTown || game.enemyBase;
   $('siegeBars').style.display = c.red ? '' : 'none';
   $('troops').style.transform = 'scaleX(' + clamp(c.fallen / c.required) + ')';
   $('duels').style.transform = 'scaleX(' + clamp(c.duels / max(1, c.officers)) + ')';
   $('siegeBars').classList.toggle('postBars', !c.officers);
-  $('haste').hidden = haste <= 0;
-  $('haste').textContent = '疾行 +15%　' + Math.ceil(haste) + '秒';
+  $('haste').hidden = game.haste <= 0;
+  $('haste').textContent = '疾行 +15%　' + Math.ceil(game.haste) + '秒';
   let next = guideTarget();
-  $('waypoint').hidden = !goalTown || !next || (!gate && !pin);
-  if (next && goalTown) {
+  $('waypoint').hidden = !game.goalTown || !next || (!game.gate && !game.pin);
+  if (next && game.goalTown) {
     let a = atan2(next.x - p.x, p.z - next.z) + follow.view;
     $('waypoint').firstElementChild.style.transform = 'rotate(' + a + 'rad)';
-    $('dest').textContent = goalTown.name;
+    $('dest').textContent = game.goalTown.name;
   }
-  if (time - mapAge > 0.095 || mapAge === 0) {
+  if (game.time - game.mapAge > 0.095 || game.mapAge === 0) {
     paintMap();
-    mapAge = time;
+    game.mapAge = game.time;
   }
 }
 function stepHaste(dt) {
-  haste = max(0, haste - dt);
-  if (haste > 0 && dt > 0) {
-    let a = time * 8;
+  game.haste = max(0, game.haste - dt);
+  if (game.haste > 0 && dt > 0) {
+    let a = game.time * 8;
     for (let i of [-1, 1]) {
       emit(
         1,
@@ -351,7 +352,7 @@ function stepHaste(dt) {
         0.44,
         '#6cffff',
       );
-      if (speed > 0.08)
+      if (game.speed > 0.08)
         emit(
           0,
           p.x + cos(p.dir) * 0.22 * i,
@@ -398,7 +399,7 @@ const breeze = (() => {
   return b;
 })();
 function windVisual() {
-  breeze.visible = haste > 0;
+  breeze.visible = game.haste > 0;
   breeze.position.set(p.x, fighter.jumpY, p.z);
-  breeze.rotation.y = time * 5.75;
+  breeze.rotation.y = game.time * 5.75;
 }

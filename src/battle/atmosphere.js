@@ -66,7 +66,7 @@ function weather(time) {
   let k = 0,
     j = 0,
     f = 0;
-  for (let c of atlas.cities)
+  for (let c of game.atlas.cities)
     if (c.post === 3 && c.linked && c.fort.visible) {
       for (let s of [-1, 1]) {
         let x = c.x + s * 10 * land251,
@@ -114,7 +114,7 @@ function weather(time) {
   for (let { x, z } of braziers) {
     x += propsRoot.position.x;
     z += propsRoot.position.z;
-    if (street25() && depth11(town.siege.port, { x, z }) > 0) continue;
+    if (street25() && depth11(game.town.siege.port, { x, z }) > 0) continue;
     if (
       (x - camera.position.x) * sin(follow.view) + (z - camera.position.z) * cos(follow.view) >
         -1 ||

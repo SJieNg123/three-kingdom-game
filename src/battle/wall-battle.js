@@ -1,8 +1,8 @@
 // A single siege keeps the outer approach, defender casualties and inner gate
 // intact when the player leaves. Battle coordinates are relative to its port.
 const layered25 = (c) => !c.post && !c.isHome && (c.boss || c.id === 0);
-const onWall25 = () => !!town?.siege?.top25;
-const street25 = () => town?.siege?.inner && contested(town);
+const onWall25 = () => !!game.town?.siege?.top25;
+const street25 = () => game.town?.siege?.inner && contested(game.town);
 const vanguard25 = (s) => s.crew.some((e) => e.health > 0);
 function crew25(s, count) {
   const high = s.top25;
@@ -27,7 +27,7 @@ function crew25(s, count) {
         ? i % 2
           ? SPEAR
           : SWORD
-        : i % 5 === 2 || (level === 2 && i % 4 === 0)
+        : i % 5 === 2 || (game.level === 2 && i % 4 === 0)
           ? SHIELD
           : i % 3 === 1
             ? SPEAR
@@ -38,40 +38,40 @@ function crew25(s, count) {
   });
 }
 function occupy25(s) {
-  climb = null;
-  climbY = deck251;
+  game.climb = null;
+  game.climbY = deck251;
   s.top25 = true;
   Object.assign(p, outward(s.port, ladderX, 3.05 * city252));
   p.dir = s.port.yaw - PI / 2;
-  speed = 0;
+  game.speed = 0;
   fighter.invul = 1.26;
   follow.yaw = follow.axis = s.port.yaw;
   follow.manual = 1.8;
   follow.moveKey = 0;
-  if (!s.crew) crew25(s, town.boss ? 6 : 5);
+  if (!s.crew) crew25(s, game.town.boss ? 6 : 5);
   msg('登上城牆　擊退守衛，奪下絞盤', 2.2);
 }
 function leaveWall25(s, inside) {
   s.top25 = false;
-  climb = null;
-  climbY = 0;
+  game.climb = null;
+  game.climbY = 0;
   Object.assign(p, outward(s.port, inside ? 2.6 : ladderX, (inside ? -3.01 : 6.52) * city252));
   p.dir = s.port.yaw;
   fighter.jumpY = fighter.jumpV = fighter.jumpBuffer = 0;
-  speed = 0;
+  game.speed = 0;
   fighter.invul = 1.75;
-  landTime = 0.19;
+  game.landTime = 0.19;
   resetCamera();
 }
 function inner25(c, s, how) {
   let g = s.port;
-  if (c === town) {
-    if (s.top25 || climb) leaveWall25(s, true);
+  if (c === game.town) {
+    if (s.top25 || game.climb) leaveWall25(s, true);
     if (how !== '梯' && how !== '搶門') woodBlast(g, 0, 0, true);
     else {
       note(161, 45, 0.85, 0.42);
       note(351, 750, 0.5, 0.25);
-      shake = 0.1;
+      game.shake = 0.1;
     }
     msg('外門已開　擊破火藥桶，炸開內門', 2.5);
     fighter.invul = max(fighter.invul, 1.5);
@@ -124,8 +124,8 @@ function stepCrew25(s, dt) {
   for (let e of s.crew) {
     e.exposed = max(0, e.exposed - dt);
     if (!high && e.health > 0) {
-      if (!charging || dirDistance(p, e) > 2.7) e.contact = false;
-      if (charging && !e.contact && fighter.jumpY < 0.85 && !e.fall) {
+      if (!game.charging || dirDistance(p, e) > 2.7) e.contact = false;
+      if (game.charging && !e.contact && fighter.jumpY < 0.85 && !e.fall) {
         const dx = e.x - p.x,
           dz = e.z - p.z,
           front = -dx * sin(p.dir) - dz * cos(p.dir);
@@ -142,10 +142,10 @@ function stepCrew25(s, dt) {
             true,
           );
           e.downFor = rand(1, 3) + (steed21.has(11) ? 1 : 0) + (steed21.affinity === 1 ? 0.7 : 0);
-          combo++;
-          record = max(record, combo);
-          comboTime = 3.35;
-          pop = 0.21;
+          game.combo++;
+          game.record = max(game.record, game.combo);
+          game.comboTime = 3.35;
+          game.pop = 0.21;
           sfx('hit');
         }
       }
@@ -173,7 +173,7 @@ function stepCrew25(s, dt) {
         let old = e.charge;
         e.charge += dt;
         if (old < 0.46 && e.charge >= 0.46 && r < e.reach + 0.44 && fighter.jumpY < 1.17)
-          hurtHero(e.atk * moralePower231(town.red));
+          hurtHero(e.atk * moralePower231(game.town.red));
         if (e.charge > 0.78) {
           e.charge = 0;
           e.wait = rand(0.81, 1.64);
@@ -220,25 +220,25 @@ function stepCrew25(s, dt) {
     !vanguard25(s) &&
     abs(x - 8.5 * city252) < 1.85 * city252 &&
     fighter.jumpY < 0.1 &&
-    !roundEnd &&
-    ult < 0
+    !game.roundEnd &&
+    game.ult < 0
   ) {
     leaveWall25(s, true);
-    unseal(town, '梯');
+    unseal(game.town, '梯');
   }
 }
 function finishGuard25(e) {
   if (e.counted) return;
   e.counted = true;
-  kills++;
+  game.kills++;
   rideKill21();
-  energy = min(100, energy + 1.3);
-  if (town.red?.men > COUNT) dealFallen(town, 1);
-  if (demon > 0) shatter(e);
+  game.energy = min(100, game.energy + 1.3);
+  if (game.town.red?.men > COUNT) dealFallen(game.town, 1);
+  if (game.demon > 0) shatter(e);
 }
 function impact25(s, e, damage, large, from = p) {
   let block = e.guard > 0 && !large;
-  if (block) clash(e, 1.18 + climbY);
+  if (block) clash(e, 1.18 + game.climbY);
   e.health = max(0, e.health - dmg(damage * (block ? 0.22 : 1), e.def * (e.exposed ? 0.75 : 1)));
   hitUI(e, { title: ranksUI[e.kind], unit: s.top25 ? '城樓衛隊' : '巷戰守軍', total: e.maxHP });
   if (!e.health) finishGuard25(e);
@@ -258,7 +258,7 @@ function impact25(s, e, damage, large, from = p) {
     emit(
       0,
       e.x,
-      climbY + 1.25,
+      game.climbY + 1.25,
       e.z,
       rand(-4, 4),
       rand(0.5, 6),
@@ -287,7 +287,7 @@ function powder25(s, k) {
       i % 2 ? 0.11 : 1.75,
       i % 3 ? '#ff7a1b' : '#ffe391',
     );
-  woundGate(town, s.max * 0.34, '火藥');
+  woundGate(game.town, s.max * 0.34, '火藥');
   if (s.closed) msg('火藥引爆　內門重創', 1.5);
 }
 function strike25(s, r, damage, radial, large) {
@@ -295,11 +295,13 @@ function strike25(s, r, damage, radial, large) {
     m = fighter.move;
   const reach = (q) =>
     dirDistance(q, p) <= r &&
-    (radial || large || (m ? within16(m, q) : scholar ? inFan(p, q, fighter.streak) : facing19(q)));
+    (radial ||
+      large ||
+      (m ? within16(m, q) : game.scholar ? inFan(p, q, fighter.streak) : facing19(q)));
   let hits = 0;
   for (let e of s.crew)
     if (e.health > 0 && reach(e)) {
-      if (scholar && ult >= 0 && songIndex === 1) e.exposed = 2.51;
+      if (game.scholar && game.ult >= 0 && game.songIndex === 1) e.exposed = 2.51;
       impact25(s, e, damage, large);
       hits++;
     }
@@ -309,7 +311,7 @@ function strike25(s, r, damage, radial, large) {
         a.hp = max(0, a.hp - (large ? 2 : 1));
         hits++;
         if (!a.hp) {
-          kills++;
+          game.kills++;
           portBurst(s.port, a.l, 1.12 * city252, deck251 + 0.5, 0.44);
         }
         hitUI(a, { title: '弓箭兵', unit: '城樓守軍', key: 'hp', total: 2 });
@@ -322,20 +324,20 @@ function strike25(s, r, damage, radial, large) {
       }
     let l = clamp(lateral11(s.port, p), -4.58 * door251, 4.58 * door251);
     if (s.closed && reach(outward(s.port, l, 0.42))) {
-      woundGate(town, damage * 0.72, '兵刃');
+      woundGate(game.town, damage * 0.72, '兵刃');
       hits++;
     }
   }
   if (hits) {
     build17(min(17, hits + 4));
-    energy = min(100, energy + 4);
-    combo += hits;
-    record = max(record, combo);
-    comboTime = 3.35;
-    pop = 0.2;
+    game.energy = min(100, game.energy + 4);
+    game.combo += hits;
+    game.record = max(game.record, game.combo);
+    game.comboTime = 3.35;
+    game.pop = 0.2;
     sfx('hit');
-    hitStop = max(hitStop, 0.045);
-    shake = max(shake, 0.083);
+    game.hitStop = max(game.hitStop, 0.045);
+    game.shake = max(game.shake, 0.083);
   }
   return true;
 }
@@ -391,11 +393,11 @@ function line25(s) {
       (l && r ? '擊破兩側火藥桶' : l || r ? '尚有一處火藥桶' : '攻破內門') + '　・　F 催動衝車'
     );
   }
-  if (!s.defend && !climb && s.port.open > 0.18)
+  if (!s.defend && !game.climb && s.port.open > 0.18)
     return s.port.alert ? '關門中　從正中搶入' : 'Z 上馬　對準門心疾馳搶門';
   return s.defend
     ? 'F  集中射擊　 H  反制'
-    : climb
+    : game.climb
       ? '沿梯登城　・　奪取絞盤'
       : 'F 衝車　H 投石　L 登城奪門';
 }

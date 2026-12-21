@@ -5,7 +5,14 @@ window.runChecks = () => {
         throw Error(
           name +
             ' ' +
-            JSON.stringify([level, p, warClock, town?.name, town?.siege?.port.open, steed21.pace]),
+            JSON.stringify([
+              game.level,
+              p,
+              game.warClock,
+              game.town?.name,
+              game.town?.siege?.port.open,
+              steed21.pace,
+            ]),
         );
       result.push(name);
     };
@@ -16,19 +23,19 @@ window.runChecks = () => {
   };
   const reset = (i) => {
     if (tour18) tour18.paid = true;
-    level = i;
+    game.level = i;
     restart();
-    return town.siege;
+    return game.town.siege;
   };
   for (let i = 0; i < 3; i++) {
     const s = reset(i),
       g = s.port,
-      c = town;
+      c = game.town;
     townRoot.updateMatrixWorld(true);
     let total = 0,
       passes = 0,
       offroad = 0;
-    for (const f of atlas.forts) {
+    for (const f of game.atlas.forts) {
       if (f.entries.length !== (f === c || f.isHome || f.boss ? 4 : 2)) throw Error('count');
       let size = f.fort.getWorldScale(new V());
       if (abs((size.x / 1.3) ** 2 - 1.3) > 0.0001 || abs(size.y / 1.3 - 1.3) > 0.001)
@@ -46,8 +53,8 @@ window.runChecks = () => {
           for (let j = 1; j <= 120; j++) {
             const q = { x: lerp(last.x, next.x, j / 120), z: lerp(last.z, next.z, j / 120) };
             if (!onField(q.x, q.z)) throw Error('outside');
-            if (!trackAt(q) && !atlas.forts.some((a) => inside252(a, q))) offroad++;
-            for (const a of atlas.forts) {
+            if (!trackAt(q) && !game.atlas.forts.some((a) => inside252(a, q))) offroad++;
+            for (const a of game.atlas.forts) {
               const d = max(abs(a.x - q.x), abs(a.z - q.z));
               if (abs(d - edge252) < 0.85 && !a.entries.some((t) => dirDistance(t, q) < 6))
                 throw Error('route hits wall ' + [i, f.name, b.name, a.name, JSON.stringify(q)]);
@@ -97,14 +104,14 @@ window.runChecks = () => {
     key('ShiftLeft', false);
     ok('side fort ' + i, h.passed && !contested(side) && inside252(side, p));
     reset(i);
-    const a1 = homeBase.entries[0],
-      foe = operations[0].f;
+    const a1 = game.homeBase.entries[0],
+      foe = game.operations[0].f;
     Object.assign(foe, outward(a1, 0, 10));
-    foe.goal = homeBase;
+    foe.goal = game.homeBase;
     for (let j = 0; j < 160; j++) watch252(1 / 60);
     ok(
       'red closes blue ' + i,
-      a1.open === 0 && homeBase.entries.every((g) => g === a1 || g.open === 1),
+      a1.open === 0 && game.homeBase.entries.every((g) => g === a1 || g.open === 1),
     );
     foe.goal = null;
     for (let j = 0; j < 120; j++) watch252(1 / 60);
@@ -132,11 +139,11 @@ window.runChecks = () => {
   key('KeyW', true);
   tick(240);
   key('KeyW', false);
-  ok('solid masonry', p.z > edge252 && !town.siege.inner);
+  ok('solid masonry', p.z > edge252 && !game.town.siege.inner);
   reset(0);
-  const home = homeBase,
+  const home = game.homeBase,
     a = home.entries[0],
-    f = operations[0].f;
+    f = game.operations[0].f;
   Object.assign(f, outward(a, 0, 2.2));
   f.goal = home;
   f.last = { via252: a };
@@ -150,37 +157,44 @@ window.runChecks = () => {
   p.z = 66;
   updateZone();
   resetCamera();
-  const patrol = operations[0].f;
-  Object.assign(patrol, { x: 60, z: 63, dir: 0, at: null, goal: homeBase, route: [homeBase.node] });
+  const patrol = game.operations[0].f;
+  Object.assign(patrol, {
+    x: 60,
+    z: 63,
+    dir: 0,
+    at: null,
+    goal: game.homeBase,
+    route: [game.homeBase.node],
+  });
   fieldRanks252(1 / 60);
   const e = columns252.find((e) => e.band252 === patrol),
     men = patrol.men;
-  ok('open ground soldier', !town && !!e && e.health > 0);
+  ok('open ground soldier', !game.town && !!e && e.health > 0);
   e.health = 1;
   knock(true);
-  ok('field intercept', e.health <= 0 && patrol.men < men && kills > 0);
+  ok('field intercept', e.health <= 0 && patrol.men < men && game.kills > 0);
   draw(0.016, 0.016);
   hud();
   ok('field frame', gl.getError() === 0);
   reset(0);
-  let h = town.siege.port;
+  let h = game.town.siege.port;
   Object.assign(p, outward(h, 0, 9));
   watch252(0.1);
   const before = h.open;
-  phase = 'pause';
+  game.phase = 'pause';
   simulate(0.1);
   ok('pause stops closing', h.open === before);
-  phase = 'play';
-  const east = town.entries.find((g) => g.dx === 1);
+  game.phase = 'play';
+  const east = game.town.entries.find((g) => g.dx === 1);
   Object.assign(p, outward(east, 0, 14));
   watch252(0.1);
-  ok('flank swaps siege', town.siege.port === east && east.alert);
-  const height = town.fort.getWorldScale(new V()).y;
+  ok('flank swaps siege', game.town.siege.port === east && east.alert);
+  const height = game.town.fort.getWorldScale(new V()).y;
   reset(0);
   ok(
     'retry scale',
-    town.fort.getWorldScale(new V()).y === height &&
-      town.entries.every((g) => g.open === 1 && !g.passed),
+    game.town.fort.getWorldScale(new V()).y === height &&
+      game.town.entries.every((g) => g.open === 1 && !g.passed),
   );
   return result;
 };

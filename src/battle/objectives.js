@@ -1,14 +1,14 @@
 // Orders and timed effects share the campaign clock. The duel, council,
 // map and pause screens all suspend it.
-let ops14 = null;
+game.ops14 = null;
 const titles14 = ['救援先鋒', '護送糧車', '奇襲糧倉'];
 const plans14 = ['火矢齊發', '疾行軍', '固守援護'];
 const buffs14 = ['火矢', '疾行', '援護'];
 const events14 = ['山雨驟至', '援兵趕到', '敵軍擂鼓'];
 const effects14 = ['敵方弓箭威力減半', '我方各軍獲得補兵與糧草', '敵軍步卒攻勢加快'];
-const running14 = (i) => ops14?.stage === i && !ops14.result[i];
-const activeBuff14 = (i) => !!ops14 && ops14.until[i] > warClock;
-const incident14 = (i) => ops14?.event === i && ops14.endEvent > warClock;
+const running14 = (i) => game.ops14?.stage === i && !game.ops14.result[i];
+const activeBuff14 = (i) => !!game.ops14 && game.ops14.until[i] > game.warClock;
+const incident14 = (i) => game.ops14?.event === i && game.ops14.endEvent > game.warClock;
 const ambushers14 = Array.from({ length: 18 }, (_, i) => ({
   id: 500 + i,
   raider: true,
@@ -20,7 +20,7 @@ function reset14() {
     depot = camps().find((c) => c.post === 1 && c.owned),
     grain = camps().find((c) => c.post === 1 && !c.owned);
   let length = dirDistance(src, depot);
-  ops14 = {
+  game.ops14 = {
     stage: 0,
     result: [0, 0, 0],
     details: ['', '', ''],
@@ -30,7 +30,7 @@ function reset14() {
     depot,
     grain,
     assisted: 0,
-    need: 18 + level * 3,
+    need: 18 + game.level * 3,
     charge: 2,
     until: [0, 0, 0],
     ready: 0,
@@ -71,28 +71,28 @@ function reset14() {
   report('軍令傳至，速解' + src.name + '之圍', 1);
 }
 function alert14(t, span = 3.2) {
-  let s = ops14;
+  let s = game.ops14;
   s.popup = t;
-  s.untilPop = warClock + span;
+  s.untilPop = game.warClock + span;
 }
 function record14(win, detail) {
-  let s = ops14,
+  let s = game.ops14,
     i = s.stage;
   if (i > 2 || s.result[i]) return;
   s.result[i] = win ? 1 : -1;
   if (win && s.result.every((v) => v > 0)) chest19();
   s.details[i] = detail;
-  s.stageAt = warClock;
+  s.stageAt = game.warClock;
   if (win) s.charge = min(3, s.charge + 1);
   let word = titles14[i] + (win ? '成功' : '失敗');
   report(word + '，' + detail, win ? 2 : -2);
   alert14(word + '　' + detail, 4.5);
-  if (s.autoRoute && s.autoRoute === pin) {
-    pin = null;
-    if (gate) planTrip();
+  if (s.autoRoute && s.autoRoute === game.pin) {
+    game.pin = null;
+    if (game.gate) planTrip();
     else {
-      route = [];
-      goalTown = null;
+      game.route = [];
+      game.goalTown = null;
     }
   }
   s.autoRoute = null;
@@ -103,26 +103,26 @@ function record14(win, detail) {
     }
 }
 function rescue14(e) {
-  let s = ops14;
+  let s = game.ops14;
   if (
     !running14(0) ||
-    town !== s.source ||
-    contested(town) ||
-    !live(blueArmy[0]) ||
-    blueArmy[0].at !== town ||
+    game.town !== s.source ||
+    contested(game.town) ||
+    !live(game.blueArmy[0]) ||
+    game.blueArmy[0].at !== game.town ||
     e.raider
   )
     return;
-  let captain = friendly.find((q) => q.army === blueArmy[0] && q.leader);
+  let captain = game.friendly.find((q) => q.army === game.blueArmy[0] && q.leader);
   if (!captain || captain.health <= 0 || dirDistance(captain, e) > 16) return;
   s.assisted++;
 }
 function saveVanguard14(ok) {
-  let f = blueArmy[0];
+  let f = game.blueArmy[0];
   if (ok) {
     changeSpirit(f, 14);
     f.men = min(f.max, f.men + 28);
-    for (let q of friendly) if (q.army === f && q.leader) q.health = 620;
+    for (let q of game.friendly) if (q.army === f && q.leader) q.health = 620;
     record14(true, allied22(0) + '軍恢復戰力');
   } else {
     if (live(f)) {
@@ -133,12 +133,12 @@ function saveVanguard14(ok) {
   }
 }
 function escort14() {
-  let s = ops14,
+  let s = game.ops14,
     w = s.cart;
   s.track = true;
   s.stage = 1;
-  s.deadline = warClock + 88;
-  s.stageAt = warClock;
+  s.deadline = game.warClock + 88;
+  s.stageAt = game.warClock;
   w.travel = 5;
   w.x = s.source.x + w.ux * w.travel;
   w.z = s.source.z + w.uz * w.travel;
@@ -147,15 +147,15 @@ function escort14() {
 }
 function finishEscort14(ok) {
   if (ok) {
-    for (let a of blueArmy)
+    for (let a of game.blueArmy)
       if (live(a)) {
         a.food = SACK;
         changeSpirit(a, 6);
       }
-    hp = min(100, hp + 25);
+    game.hp = min(100, game.hp + 25);
     record14(true, '全軍補糧，回復體力');
   } else {
-    for (let a of blueArmy)
+    for (let a of game.blueArmy)
       if (live(a)) {
         a.food = max(0, a.food - 18);
         changeSpirit(a, -6);
@@ -164,9 +164,9 @@ function finishEscort14(ok) {
   }
 }
 function ambush14() {
-  let w = ops14.cart;
+  let w = game.ops14.cart;
   w.ambush = true;
-  let size = 10 + level * 2 + difficulty * 2;
+  let size = 10 + game.level * 2 + game.difficulty * 2;
   for (let i = 0; i < size; i++) {
     let e = ambushers14[i],
       lane = i % 2 ? 1 : -1,
@@ -291,11 +291,11 @@ function cartFight14(dt, w) {
   }
 }
 function drive14(dt) {
-  let s = ops14,
+  let s = game.ops14,
     w = s.cart;
   if (!w.ambush && w.travel >= w.length * w.trigger) ambush14();
   if (w.ambush) cartFight14(dt, w);
-  if (w.hp <= 0 || s.deadline <= warClock) {
+  if (w.hp <= 0 || s.deadline <= game.warClock) {
     finishEscort14(false);
     return;
   }
@@ -308,32 +308,32 @@ function drive14(dt) {
   if (w.travel >= w.length - 4 && s.depot.owned && !s.depot.red) finishEscort14(true);
 }
 function raid14() {
-  let s = ops14;
+  let s = game.ops14;
   s.track = true;
   s.stage = 2;
-  s.stageAt = warClock;
-  s.deadline = warClock + 125;
+  s.stageAt = game.warClock;
+  s.deadline = game.warClock + 125;
   report('突襲' + s.grain.name + '，切斷敵軍糧道', 1);
 }
 function finishRaid14(ok, fire = false) {
-  let s = ops14;
+  let s = game.ops14;
   if (ok) {
-    s.cut = warClock + 40;
-    for (let f of forces)
+    s.cut = game.warClock + 40;
+    for (let f of game.forces)
       if (!f.blue && live(f)) {
         f.food = 0;
         f.starving = true;
         changeSpirit(f, -7);
       }
     if (fire) {
-      s.burn = warClock + 12;
+      s.burn = game.warClock + 12;
       sfx('boom');
-      shake = 0.17;
-      flash = 0.6;
+      game.shake = 0.17;
+      game.flash = 0.6;
     }
     record14(true, '敵軍斷糧四十秒');
   } else {
-    for (let f of forces)
+    for (let f of game.forces)
       if (!f.blue && live(f)) {
         f.food = SACK;
         changeSpirit(f, 6);
@@ -342,14 +342,14 @@ function finishRaid14(ok, fire = false) {
   }
 }
 function surprise14() {
-  let s = ops14;
+  let s = game.ops14;
   let all = s.deck.filter((n) => n !== s.event);
   s.event = pick(all);
   s.events++;
-  s.nextEvent = warClock + rand(36, 54);
-  s.endEvent = warClock + (s.event === 1 ? 7 : 18);
+  s.nextEvent = game.warClock + rand(36, 54);
+  s.endEvent = game.warClock + (s.event === 1 ? 7 : 18);
   if (s.event === 1) {
-    for (let a of blueArmy)
+    for (let a of game.blueArmy)
       if (live(a)) {
         a.men = min(a.max, a.men + 22);
         a.food = SACK;
@@ -359,56 +359,63 @@ function surprise14() {
   report(events14[s.event] + '，' + effects14[s.event], s.event === 2 ? -1 : 1);
 }
 function advance14(dt) {
-  let s = ops14;
-  if (!s || roundEnd || bout) return;
-  if (warClock >= s.nextEvent) surprise14();
+  let s = game.ops14;
+  if (!s || game.roundEnd || bout) return;
+  if (game.warClock >= s.nextEvent) surprise14();
   if (running14(0)) {
-    let f = blueArmy[0];
-    if (!live(f) || s.deadline <= warClock) saveVanguard14(false);
+    let f = game.blueArmy[0];
+    if (!live(f) || s.deadline <= game.warClock) saveVanguard14(false);
     else if (s.assisted >= s.need || (s.source.owned && f.at === s.source)) saveVanguard14(true);
-  } else if (s.stage === 0 && s.source.owned && !s.source.red && warClock >= s.stageAt + 1.8)
+  } else if (s.stage === 0 && s.source.owned && !s.source.red && game.warClock >= s.stageAt + 1.8)
     escort14();
   else if (running14(1)) drive14(dt);
-  else if (s.stage === 1 && warClock >= s.stageAt + 4) raid14();
+  else if (s.stage === 1 && game.warClock >= s.stageAt + 4) raid14();
   else if (running14(2)) {
     if (s.grain.owned) {
       finishRaid14(true);
       return;
     }
-    if (s.deadline <= warClock) {
+    if (s.deadline <= game.warClock) {
       finishRaid14(false);
       return;
     }
     let near = dirDistance(p, s.campfire) < 4.5;
     s.ignite =
-      near && (keys.has('KeyX') || automatic) && !mounted && fighter.jumpY === 0
+      near && (keys.has('KeyX') || game.automatic) && !game.mounted && fighter.jumpY === 0
         ? min(3, s.ignite + dt)
         : max(0, s.ignite - dt * 2);
     if (s.ignite >= 3 - 1e-6) finishRaid14(true, true);
   }
   if (
-    automatic &&
+    game.automatic &&
     running14(1) &&
-    (!pin || pin === s.autoRoute) &&
-    !raidAlarm &&
+    (!game.pin || game.pin === s.autoRoute) &&
+    !game.raidAlarm &&
     !guide14() &&
-    gate &&
-    !pin
+    game.gate &&
+    !game.pin
   ) {
     s.track = true;
     if (!guide14()) {
-      pin = s.autoRoute = s.cart.travel > s.cart.length / 2 ? s.depot : s.source;
-      planTrip(pin);
+      game.pin = s.autoRoute = s.cart.travel > s.cart.length / 2 ? s.depot : s.source;
+      planTrip(game.pin);
     }
   }
-  if (automatic && s.charge && warClock >= s.ready && !climb && !cutTime && ult < 0) {
-    if (hp < 48 || (running14(1) && s.cart.hp < 55)) cast14(2);
-    else if (contested(town) && !town.siege.defend && town.siege.hp > 520) cast14(0);
+  if (
+    game.automatic &&
+    s.charge &&
+    game.warClock >= s.ready &&
+    !game.climb &&
+    !game.cutTime &&
+    game.ult < 0
+  ) {
+    if (game.hp < 48 || (running14(1) && s.cart.hp < 55)) cast14(2);
+    else if (contested(game.town) && !game.town.siege.defend && game.town.siege.hp > 520) cast14(0);
     else if (enemies14() >= 6 && dirDistance(p, s.cart) < 11) cast14(0);
   }
 }
 function driveAuto14() {
-  let s = ops14,
+  let s = game.ops14,
     w = s.cart,
     dx = w.x - p.x,
     dz = w.z - p.z;
@@ -439,31 +446,31 @@ function driveAuto14() {
   return [dx, dz, false, false];
 }
 function cast14(id) {
-  let s = ops14;
+  let s = game.ops14;
   if (
     !s ||
-    s.ready > warClock ||
+    s.ready > game.warClock ||
     !s.charge ||
-    phase !== 'play' ||
+    game.phase !== 'play' ||
     bout ||
-    roundEnd ||
-    cutTime ||
-    climb
+    game.roundEnd ||
+    game.cutTime ||
+    game.climb
   )
     return false;
   if (id === 0) {
     let landed = false,
       target = p;
-    if (contested(town)) {
-      let st = town.siege;
+    if (contested(game.town)) {
+      let st = game.town.siege;
       target = outward(st.port, 0, st.defend ? st.dist : 0.3);
       if (st.defend && !st.ram && !st.cat) return false;
       if (st.defend) {
-        for (let k of ['ram', 'cat']) if (st[k]) hurtMachine(town, k, 104);
-      } else woundGate(town, 330, '火矢');
+        for (let k of ['ram', 'cat']) if (st[k]) hurtMachine(game.town, k, 104);
+      } else woundGate(game.town, 330, '火矢');
       landed = true;
     } else {
-      for (let e of [...(gate || !armyHere ? [] : enemies), ...ambushers14]) {
+      for (let e of [...(game.gate || !game.armyHere ? [] : enemies), ...ambushers14]) {
         if ((e.raider && !e.shown) || e.escaped || e.health <= 0 || dirDistance(e, p) > 14.5)
           continue;
         hitUI(e);
@@ -479,21 +486,21 @@ function cast14(id) {
     if (!landed) return false;
     s.volley = { x: target.x, z: target.z, t: 1.24 };
     sfx('boom');
-    shake = 0.16;
+    game.shake = 0.16;
   } else if (id === 1) {
-    s.until[1] = warClock + 25;
+    s.until[1] = game.warClock + 25;
     note(214, 492, 0.58, 0.27);
     note(416, 782, 0.46, 0.21, 0.14);
   } else {
-    hp = min(100, hp + 25);
+    game.hp = min(100, game.hp + 25);
     if (running14(1)) s.cart.hp = min(100, s.cart.hp + 35);
-    s.until[2] = warClock + 18;
+    s.until[2] = game.warClock + 18;
     note(327, 331, 0.7, 0.29);
     note(491, 493, 0.67, 0.25, 0.16);
   }
   s.charge--;
   s.casts++;
-  s.ready = warClock + 16;
+  s.ready = game.warClock + 16;
   report('軍師施計・' + plans14[id], 1);
   alert14('施計成功　' + plans14[id], 2.5);
   if (s.open) panel14(false);
@@ -501,13 +508,14 @@ function cast14(id) {
 }
 
 function* targets14() {
-  if (!gate && armyHere) yield* enemies;
+  if (!game.gate && game.armyHere) yield* enemies;
   for (let e of ambushers14) if (e.shown) yield e;
-  if (!contested(town)) for (const e of columns252) if (!e.band252.blue && e.health > 0) yield e;
+  if (!contested(game.town))
+    for (const e of columns252) if (!e.band252.blue && e.health > 0) yield e;
 }
 function drawRaiders14(i) {
   for (let e of ambushers14) {
-    if (!e.shown || i >= COUNT + 62 || (ult >= 0 && obstruct17(e))) continue;
+    if (!e.shown || i >= COUNT + 62 || (game.ult >= 0 && obstruct17(e))) continue;
     let c = e.charge > 0.26 && e.charge < 0.5 ? rgb('#ff5826') : e.color;
     let step = e.mode ? 0 : sin(e.run) * 0.46;
     put(shadows, i + 1, e.x, 0.023, e.z, 1.55, 1.13, 1, '#130c06', false, -PI / 2);
@@ -623,7 +631,7 @@ const rain14 = batch(
 );
 const bolts14 = batch(boxG, new T.MeshBasicMaterial(), 52);
 function draw14(dt) {
-  let s = ops14,
+  let s = game.ops14,
     w = s.cart,
     h = wagon14,
     tag = $('tag14'),
@@ -635,30 +643,30 @@ function draw14(dt) {
     h.root.visible = true;
     h.root.position.set(w.x, 0.013 * sin(w.travel * 6), w.z);
     h.root.rotation.y = atan2(-w.ux, -w.uz);
-    h.root.rotation.z = w.hit * 0.33 * sin(time * 41);
+    h.root.rotation.z = w.hit * 0.33 * sin(game.time * 41);
     for (let r of h.wheels) r.rotation.x = -w.travel / 0.6;
-    h.f.rotation.y = -0.83 + 0.31 * sin(5 * time);
+    h.f.rotation.y = -0.83 + 0.31 * sin(5 * game.time);
     circle14.position.set(w.x, 0.057, w.z);
     circle14.visible = true;
-    circle14.scale.setScalar(2.47 + 0.13 * sin(time * 4));
+    circle14.scale.setScalar(2.47 + 0.13 * sin(game.time * 4));
     circle14.material.color.set(w.hit ? '#ff4025' : '#8beaff');
     if (w.hp < 42 && dt > 0) emit(2, w.x, 1.61, w.z, 0, 1.9, 0.46, 1.65, 1.2, '#493629');
   }
   let at = s.campfire;
-  if (!bout && (running14(2) || s.burn > warClock) && dirDistance(at, p) < 55) {
+  if (!bout && (running14(2) || s.burn > game.warClock) && dirDistance(at, p) < 55) {
     cache14.visible = true;
     cache14.position.set(at.x, 0, at.z);
     circle14.visible = running14(2);
     circle14.position.set(at.x, 0.05, at.z);
     circle14.scale.setScalar(4.5);
     circle14.material.color.set('#ffb734');
-    if (dt > 0 && (s.ignite > 0 || s.burn > warClock)) {
+    if (dt > 0 && (s.ignite > 0 || s.burn > game.warClock)) {
       for (let k = 0; k < 3; k++)
         emit(
           1,
-          at.x + sin(time * 42 + k),
+          at.x + sin(game.time * 42 + k),
           0.49,
-          at.z + cos(time * 38 + k) * 0.44,
+          at.z + cos(game.time * 38 + k) * 0.44,
           0.3,
           k + 2,
           0.18,
@@ -670,7 +678,7 @@ function draw14(dt) {
     }
   }
   if (!bout && dt > 0) {
-    if (activeBuff14(1) && speed > 0.1) {
+    if (activeBuff14(1) && game.speed > 0.1) {
       let f = cos(p.dir) * 0.6,
         g = sin(p.dir) * 0.6;
       for (let i of [-1, 1])
@@ -688,12 +696,12 @@ function draw14(dt) {
         );
     }
     if (activeBuff14(2)) {
-      let t = time * 4;
+      let t = game.time * 4;
       for (let i of [-1, 1])
         emit(
           1,
           p.x + i * cos(t) * 1.04,
-          0.66 + ride + fighter.jumpY,
+          0.66 + game.ride + fighter.jumpY,
           p.z + i * sin(t) * 1.04,
           0,
           1.7,
@@ -709,8 +717,8 @@ function draw14(dt) {
       put(
         rain14,
         a,
-        p.x + ((a * 21.43 + time * 3) % 29) - 14,
-        13 - ((a * 3.31 + time * 22) % 13),
+        p.x + ((a * 21.43 + game.time * 3) % 29) - 14,
+        13 - ((a * 3.31 + game.time * 22) % 13),
         p.z + ((a * 17.33) % 27) - 14,
         0.014,
         0.51,
@@ -751,7 +759,7 @@ function draw14(dt) {
   }
   flush(bolts14, b);
   let o = running14(1) ? w : running14(2) ? at : null;
-  if (!o || bout || cutTime || dirDistance(p, o) > 48) return;
+  if (!o || bout || game.cutTime || dirDistance(p, o) > 48) return;
   let q = v(o.x, o === w ? 4.05 : 2.83, o.z).project(camera);
   if (q.z < 0 || q.z > 1 || abs(q.x) > 0.78 || q.y > 0.66 || q.y < -0.51) return;
   tag.hidden = false;
@@ -762,12 +770,12 @@ function draw14(dt) {
       ? '糧車　' + Math.ceil(w.hp) + '%'
       : dirDistance(p, o) > 4.5
         ? '引火點'
-        : mounted
+        : game.mounted
           ? '按 Z 下馬'
           : '按住 X 點火　' + Math.floor((s.ignite / 3) * 100) + '%';
 }
 function map14(a, X, Y) {
-  let s = ops14;
+  let s = game.ops14;
   if (!s || s.result[s.stage]) return;
   let q = [s.source, s.depot, s.grain][s.stage];
   a.save();
@@ -786,7 +794,7 @@ function map14(a, X, Y) {
   }
   a.setLineDash([12, 5]);
   a.beginPath();
-  a.arc(X(q.x), Y(q.z), (q.post ? 32 : 43) + 3 * sin(warClock * 4), 0, TAU);
+  a.arc(X(q.x), Y(q.z), (q.post ? 32 : 43) + 3 * sin(game.warClock * 4), 0, TAU);
   a.stroke();
   a.restore();
 }
@@ -796,37 +804,41 @@ function clock14(n) {
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 }
 function guide14() {
-  let s = ops14;
-  if (!s || bout || !s.track || s.result[s.stage] || (pin && pin !== s.autoRoute)) return null;
-  if (s.stage === 1 && gate) {
+  let s = game.ops14;
+  if (!s || bout || !s.track || s.result[s.stage] || (game.pin && game.pin !== s.autoRoute))
+    return null;
+  if (s.stage === 1 && game.gate) {
     let w = s.cart;
     if (dirDistance(w, p) < 6 && !enemies14()) return s.depot;
     if (
       dirDistance(w, p) < 42 ||
-      town === s.source ||
-      town === s.depot ||
-      (!town && abs((p.x - w.x) * w.uz - (p.z - w.z) * w.ux) < 7)
+      game.town === s.source ||
+      game.town === s.depot ||
+      (!game.town && abs((p.x - w.x) * w.uz - (p.z - w.z) * w.ux) < 7)
     )
       return w;
   }
-  if (s.stage === 2 && town === s.grain) return s.campfire;
-  if (s.stage === 0 && town === s.source && !contested(town))
-    return friendly.find((q) => q.leader && q.army === blueArmy[0] && q.health > 0);
+  if (s.stage === 2 && game.town === s.grain) return s.campfire;
+  if (s.stage === 0 && game.town === s.source && !contested(game.town))
+    return game.friendly.find((q) => q.leader && q.army === game.blueArmy[0] && q.health > 0);
   return null;
 }
 function point14() {
-  let s = ops14;
-  if (!s || s.result[s.stage] || bout || phase !== 'play') return;
+  let s = game.ops14;
+  if (!s || s.result[s.stage] || bout || game.phase !== 'play') return;
   let dest = [s.source, s.cart.travel > s.cart.length / 2 ? s.depot : s.source, s.grain][s.stage];
-  if (s.track && ((s.autoRoute && pin === s.autoRoute) || guide14() || (!pin && town === dest))) {
+  if (
+    s.track &&
+    ((s.autoRoute && game.pin === s.autoRoute) || guide14() || (!game.pin && game.town === dest))
+  ) {
     s.track = false;
     s.arrived = false;
-    if (pin === s.autoRoute) {
-      pin = null;
-      if (gate) planTrip();
+    if (game.pin === s.autoRoute) {
+      game.pin = null;
+      if (game.gate) planTrip();
       else {
-        goalTown = null;
-        route = [];
+        game.goalTown = null;
+        game.route = [];
       }
     }
     s.autoRoute = null;
@@ -835,31 +847,31 @@ function point14() {
   }
   s.track = true;
   s.arrived = true;
-  pin = dest === town ? null : dest;
-  s.autoRoute = pin;
-  if (pin || gate) planTrip(pin);
+  game.pin = dest === game.town ? null : dest;
+  s.autoRoute = game.pin;
+  if (game.pin || game.gate) planTrip(game.pin);
   else {
-    goalTown = null;
-    route = [];
+    game.goalTown = null;
+    game.route = [];
   }
   alert14('追蹤軍令　' + titles14[s.stage]);
 }
 function hud14() {
-  let s = ops14;
+  let s = game.ops14;
   if (!s || bout) return;
   let i = s.stage,
     w = s.cart,
     done = s.result[i],
     msg = '',
     bar = 0,
-    remain = s.deadline - warClock;
+    remain = s.deadline - game.warClock;
   if (done) {
     bar = done === 1 ? 1 : 0;
     msg = i === 0 && !s.source.owned ? '拿下' + s.source.name + '後，護送糧車出城' : s.details[i];
   } else if (!i) {
     bar = clamp(s.assisted / s.need);
     msg =
-      blueArmy[0].at !== s.source
+      game.blueArmy[0].at !== s.source
         ? '以 Tab 調' + allied22(0) + '軍回' + s.source.name + '會合'
         : contested(s.source)
           ? '攻破' + s.source.name + '城門，與' + allied22(0) + '軍會合'
@@ -880,7 +892,9 @@ function hud14() {
   } else {
     bar = s.ignite / 3;
     msg =
-      town === s.grain ? '下馬進入金圈，按住 X 三秒點火' : '奪取' + s.grain.name + '或前往金圈點火';
+      game.town === s.grain
+        ? '下馬進入金圈，按住 X 三秒點火'
+        : '奪取' + s.grain.name + '或前往金圈點火';
   }
   $('title14').textContent = titles14[i];
   $('stock14').textContent = '×' + s.charge;
@@ -898,31 +912,33 @@ function hud14() {
     !!(
       !done &&
       s.track &&
-      (guide14() || (s.autoRoute && pin === s.autoRoute) || (!pin && i === 0 && town === s.source))
+      (guide14() ||
+        (s.autoRoute && game.pin === s.autoRoute) ||
+        (!game.pin && i === 0 && game.town === s.source))
     ),
   );
   $('hint14').textContent = msg;
   $('meter14').style.transform = 'scaleX(' + bar + ')';
   let t = [];
   if (incident14(s.event)) t.push(events14[s.event] + '　' + effects14[s.event]);
-  if (s.cut > warClock) t.push('敵軍斷糧 ' + Math.ceil(s.cut - warClock) + ' 秒');
+  if (s.cut > game.warClock) t.push('敵軍斷糧 ' + Math.ceil(s.cut - game.warClock) + ' 秒');
   for (let j = 1; j < 3; j++)
-    if (activeBuff14(j)) t.push(buffs14[j] + ' ' + Math.ceil(s.until[j] - warClock) + ' 秒');
-  if (t.length > 1) t = [t[Math.floor(warClock / 2.5) % t.length]];
+    if (activeBuff14(j)) t.push(buffs14[j] + ' ' + Math.ceil(s.until[j] - game.warClock) + ' 秒');
+  if (t.length > 1) t = [t[Math.floor(game.warClock / 2.5) % t.length]];
   $('event14').textContent =
-    warClock < s.untilPop
+    game.warClock < s.untilPop
       ? s.popup
       : t.length
         ? t[0]
-        : s.ready > warClock
-          ? '計策冷卻　' + Math.ceil(s.ready - warClock) + ' 秒'
+        : s.ready > game.warClock
+          ? '計策冷卻　' + Math.ceil(s.ready - game.warClock) + ' 秒'
           : '按 C 查看軍令與計策';
   let next = guide14();
-  if (next && i === 1 && gate) {
+  if (next && i === 1 && game.gate) {
     $('mission').textContent = enemies14() ? '擊退截糧伏兵' : '護送至' + s.depot.name;
     $('siegeBars').style.display = 'none';
   }
-  if (next && !contested(town)) {
+  if (next && !contested(game.town)) {
     $('waypoint').hidden = dirDistance(next, p) < 5 || !!enemies14();
     $('waypoint').firstElementChild.style.transform =
       'rotate(' + (atan2(next.x - p.x, p.z - next.z) + follow.view) + 'rad)';
@@ -931,22 +947,32 @@ function hud14() {
   }
 }
 function panel14(open) {
-  let s = ops14;
-  if (!s || (open && (phase !== 'play' || bout || cutTime || climb || mapOpen || roundEnd))) return;
+  let s = game.ops14;
+  if (
+    !s ||
+    (open &&
+      (game.phase !== 'play' ||
+        bout ||
+        game.cutTime ||
+        game.climb ||
+        game.mapOpen ||
+        game.roundEnd))
+  )
+    return;
   s.open = open;
   releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
-  last = performance.now();
+  game.last = performance.now();
   $('council14').hidden = !open;
   if (!open) {
     document.activeElement?.blur();
-    if (phase === 'play') unlock();
+    if (game.phase === 'play') unlock();
     hud14();
     return;
   }
   if (ac) ac.suspend();
-  $('region14').textContent = mission.name + '　・　' + warTime(warClock);
+  $('region14').textContent = game.mission.name + '　・　' + warTime(game.warClock);
   let desc = [
     '攻破' +
       s.source.name +
@@ -964,7 +990,7 @@ function panel14(open) {
         '<article class="' +
         (now ? 'now14' : '') +
         '"><em>' +
-        (r ? (r > 0 ? '已達成' : '未達成') : now ? clock14(s.deadline - warClock) : '待命') +
+        (r ? (r > 0 ? '已達成' : '未達成') : now ? clock14(s.deadline - game.warClock) : '待命') +
         '</em><strong>' +
         ['壹', '貳', '參'][j] +
         '　' +
@@ -978,13 +1004,13 @@ function panel14(open) {
   $('token14').textContent = '令符　' + s.charge + ' / 3';
   $('status14').textContent = !s.charge
     ? '令符不足'
-    : s.ready > warClock
-      ? '計策冷卻中，尚餘 ' + Math.ceil(s.ready - warClock) + ' 秒'
+    : s.ready > game.warClock
+      ? '計策冷卻中，尚餘 ' + Math.ceil(s.ready - game.warClock) + ' 秒'
       : '按 1、2、3 施計，冷卻時間 16 秒';
-  for (let b of $('plans14').children) b.disabled = !s.charge || s.ready > warClock;
+  for (let b of $('plans14').children) b.disabled = !s.charge || s.ready > game.warClock;
 }
 function choose14(i) {
-  if (ops14.open && ops14.charge && ops14.ready <= warClock && !cast14(i))
+  if (game.ops14.open && game.ops14.charge && game.ops14.ready <= game.warClock && !cast14(i))
     $('status14').textContent = '附近沒有可射擊的目標，令符已保留';
 }
 $('open14').onclick = () => panel14(true);

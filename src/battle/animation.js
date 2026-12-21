@@ -1,16 +1,16 @@
 function drawMen() {
   resetBatches23();
   gearCounts.fill(0);
-  stoneCount = flagCount = 0;
+  game.stoneCount = game.flagCount = 0;
   let i = 0;
   put(
     shadows,
     0,
     p.x,
-    0.02 + climbY,
+    0.02 + game.climbY,
     p.z,
-    2.4 + ride * 0.32,
-    1.62 + ride * 3.68,
+    2.4 + game.ride * 0.32,
+    1.62 + game.ride * 3.68,
     1,
     '#190e0b',
     false,
@@ -19,11 +19,11 @@ function drawMen() {
     p.dir,
   );
   for (let e of enemies) {
-    if (bout || !armyHere || contested(town)) break;
-    if (!e.escaped && !e.mode && e.stage23 && !gate) warn23(e);
-    if (e.escaped || (ult >= 0 && obstruct17(e))) continue;
+    if (bout || !game.armyHere || contested(game.town)) break;
+    if (!e.escaped && !e.mode && e.stage23 && !game.gate) warn23(e);
+    if (e.escaped || (game.ult >= 0 && obstruct17(e))) continue;
     let scale =
-      (gate ? clamp(retreatTime * 0.95) : 1) *
+      (game.gate ? clamp(game.retreatTime * 0.95) : 1) *
       e.size *
       (e.mode === 2 && e.health <= 0 ? clamp((1.36 - e.clock) * 3.6) : 1);
     let dx = e.x - p.x,
@@ -33,13 +33,13 @@ function drawMen() {
       dist = max(0.001, hypot(hx, hz)),
       along = (hx * dx + hz * dz) / dist,
       side = abs(hz * dx - hx * dz) / dist;
-    if (lift13 < 0.28 && along > 0.64 && along < dist + 0.56 && side < 1.6 && e.y < 1.8)
+    if (game.lift13 < 0.28 && along > 0.64 && along < dist + 0.56 && side < 1.6 && e.y < 1.8)
       scale *= clamp((side - 0.58) * 1.53 + (0.84 - along) * 0.08);
-    if (cutTime > 0 && general) {
-      let xx = camera.position.x - general.x,
-        zz = camera.position.z - general.z;
-      let rx = e.x - general.x,
-        rz = e.z - general.z;
+    if (game.cutTime > 0 && game.general) {
+      let xx = camera.position.x - game.general.x,
+        zz = camera.position.z - game.general.z;
+      let rx = e.x - game.general.x,
+        rz = e.z - game.general.z;
       if (
         rx * xx + rz * zz > 0 &&
         abs(rx * zz - rz * xx) < 1.59 * hypot(xx, zz) &&
@@ -49,13 +49,13 @@ function drawMen() {
     }
     if (
       scale <= 0.03 ||
-      (lift13 < 0.28 &&
-        !cutTime &&
-        ult < 0 &&
+      (game.lift13 < 0.28 &&
+        !game.cutTime &&
+        game.ult < 0 &&
         (along > dist + 1.1 || side > max(5, dist + 3.7 - along)))
     )
       continue;
-    let stride = e.mode ? 0 : sin(e.run) * (phase === 'ready' ? 0.21 : 0.5),
+    let stride = e.mode ? 0 : sin(e.run) * (game.phase === 'ready' ? 0.21 : 0.5),
       attack = e.kind === BOW ? 0 : sin(clamp((e.charge - 0.19) / 0.5) * PI);
     let c = e.charge > 0.28 && e.charge < 0.51 ? rgb('#ff9b75') : e.color;
     if (e.kind >= RIDER23) body23(e, i, c, scale, stride);
@@ -102,19 +102,31 @@ function drawMen() {
         );
     }
     gear(e, i, c);
-    if (morale > 0) joint(downcast, i, 0, 0, 0, 0, 0, 0, rgb('#ffffff'));
+    if (game.morale > 0) joint(downcast, i, 0, 0, 0, 0, 0, 0, rgb('#ffffff'));
     i++;
   }
   finishBatches23();
   let enemyCount = i;
-  i = bout ? crowd12() : contested(town) ? showSiegeTroops() : drawFriends(i);
-  if (!bout && !contested(town)) i = drawRaiders14(i);
+  i = bout ? crowd12() : contested(game.town) ? showSiegeTroops() : drawFriends(i);
+  if (!bout && !contested(game.town)) i = drawRaiders14(i);
   if (!bout) i = drawRanks252(i);
-  if (general && (general.health > 0 || cutTime > 0) && !broken) {
-    put(shadows, i + 1, general.x, 0.023, general.z, 2.3, 1.76, 1, '#130a07', false, -PI / 2);
+  if (game.general && (game.general.health > 0 || game.cutTime > 0) && !game.broken) {
+    put(
+      shadows,
+      i + 1,
+      game.general.x,
+      0.023,
+      game.general.z,
+      2.3,
+      1.76,
+      1,
+      '#130a07',
+      false,
+      -PI / 2,
+    );
     flush(shadows, i + 2);
   } else flush(shadows, i + 1);
-  flush(downcast, morale > 0 ? enemyCount : 0);
+  flush(downcast, game.morale > 0 ? enemyCount : 0);
   flush(parts[0], i);
   flush(parts[1], 2 * i);
   for (let k = 2; k <= 5; k++) flush(parts[k], gearCounts[k]);
@@ -124,13 +136,17 @@ function drawMen() {
   supportVisual();
 }
 function pose() {
-  hero.position.set(p.x, fighter.jumpY + ride * 0.958 + rideBob + (onWall25() ? climbY : 0), p.z);
+  hero.position.set(
+    p.x,
+    fighter.jumpY + game.ride * 0.958 + game.rideBob + (onWall25() ? game.climbY : 0),
+    p.z,
+  );
   hero.visible = true;
-  if (cutTime > 0 && cutTime < 2.62 && cutTime > 0.47) {
-    let xx = camera.position.x - general.x,
-      zz = camera.position.z - general.z,
-      rx = p.x - general.x,
-      rz = p.z - general.z;
+  if (game.cutTime > 0 && game.cutTime < 2.62 && game.cutTime > 0.47) {
+    let xx = camera.position.x - game.general.x,
+      zz = camera.position.z - game.general.z,
+      rx = p.x - game.general.x,
+      rz = p.z - game.general.z;
     if (
       rx * xx + rz * zz > 0 &&
       abs(rx * zz - rz * xx) < 2.92 * hypot(xx, zz) &&
@@ -142,20 +158,20 @@ function pose() {
   head.rotation.x = 0;
   horsePose();
   animateRig(playerRig, {
-    scholar,
-    ult,
+    scholar: game.scholar,
+    ult: game.ult,
     attack: fighter.attack,
     streak: fighter.streak,
     swing: fighter.swing,
-    walk,
-    speed,
-    ride,
+    walk: game.walk,
+    speed: game.speed,
+    ride: game.ride,
     guardPose: fighter.guardPose,
-    landTime,
+    landTime: game.landTime,
     jumpY: fighter.jumpY,
     running: fighter.running,
   });
-  if (climb) ladderPose();
+  if (game.climb) ladderPose();
   else pose16();
   pose19();
   motion22();
@@ -178,9 +194,9 @@ function animateRig(rig, state) {
   } = state;
   let airbornePose = smooth(jumpY / 0.96),
     bend = landTime / 0.17;
-  beardJoint.rotation.x = -0.12 + 0.067 * sin(time * 3);
-  ribbons.rotation.z = 0.135 * sin(time * 4);
-  let t = time,
+  beardJoint.rotation.x = -0.12 + 0.067 * sin(game.time * 3);
+  ribbons.rotation.z = 0.135 * sin(game.time * 4);
+  let t = game.time,
     a = attack ? clamp(1 - attack / swing) : 0,
     s = streak % 2 ? 1 : -1,
     f = attack ? sin(a * PI) : 0,

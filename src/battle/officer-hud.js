@@ -1,10 +1,10 @@
 function officerHUD() {
-  let g = general,
-    alive = g && g.health > 0 && !broken;
-  $('hud').classList.toggle('cut', cutTime > 0);
+  let g = game.general,
+    alive = g && g.health > 0 && !game.broken;
+  $('hud').classList.toggle('cut', game.cutTime > 0);
   $('officerPanel').hidden = !g || (!alive && (g.health > 0 || g.notice <= 0));
-  $('rout').hidden = morale <= 0;
-  if (morale > 0) $('rout').textContent = '敵軍士氣低落　' + Math.ceil(morale) + ' 秒';
+  $('rout').hidden = game.morale <= 0;
+  if (game.morale > 0) $('rout').textContent = '敵軍士氣低落　' + Math.ceil(game.morale) + ' 秒';
   $('jump').classList.toggle('down', fighter.jumpY > 0);
   $('officerTag').hidden = !alive;
   if (!g) return;
@@ -34,8 +34,8 @@ function officerHUD() {
                 : '';
 }
 function officerLabel() {
-  let g = general;
-  if (!g || g.health <= 0 || broken) return;
+  let g = game.general;
+  if (!g || g.health <= 0 || game.broken) return;
   let tag = $('officerTag'),
     q = v(g.x, 3.03, g.z).project(camera);
   let x = 960 + 960 * q.x,
@@ -53,13 +53,13 @@ function officerLabel() {
   tag.firstElementChild.textContent = txt;
 }
 function officerPan() {
-  if (!cutTime) {
+  if (!game.cutTime) {
     follow.panActive = false;
     return;
   }
-  let t = (3 - cutTime) / 3,
+  let t = (3 - game.cutTime) / 3,
     blend = smooth(t / 0.19) * smooth((1 - t) / 0.235);
-  let g = general,
+  let g = game.general,
     slide = lerp(-3.34, 3.34, smooth(t)),
     height = lerp(2.04, 1.65, t);
   if (!follow.panActive) {
@@ -81,20 +81,27 @@ function officerPan() {
 }
 function officerTimers(dt) {
   for (let c of flashes) c.life = max(0, c.life - dt);
-  if (general) {
-    general.notice = max(0, general.notice - dt);
+  if (game.general) {
+    game.general.notice = max(0, game.general.notice - dt);
   }
-  morale = max(0, morale - dt);
-  cutTime = max(0, cutTime - dt);
-  if (cutTime < 1e-7) cutTime = 0;
-  if (morale < 1e-7) morale = 0;
+  game.morale = max(0, game.morale - dt);
+  game.cutTime = max(0, game.cutTime - dt);
+  if (game.cutTime < 1e-7) game.cutTime = 0;
+  if (game.morale < 1e-7) game.morale = 0;
 }
 function resetEncounter() {
   for (let m of captainModels) m.root.visible = false;
-  general = null;
+  game.general = null;
   targetRing.visible = false;
-  entryTime = 1.6;
-  cutTime = morale = fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = landTime = airSlash = 0;
+  game.entryTime = 1.6;
+  game.cutTime =
+    game.morale =
+    fighter.jumpBuffer =
+    fighter.jumpY =
+    fighter.jumpV =
+    game.landTime =
+    game.airSlash =
+      0;
   for (let c of flashes) c.life = 0;
 }
 const lines = new Model();
@@ -128,4 +135,4 @@ const clashBatch = sprites(clashMap, 32, 0.94);
 clashBatch.renderOrder = 8;
 clashBatch.material.depthTest = false;
 const flashes = Array.from({ length: 32 }, () => ({ life: 0 }));
-let lastClang = -10;
+game.lastClang = -10;

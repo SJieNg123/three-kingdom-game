@@ -14,11 +14,11 @@ function skill18(path, step) {
   return (tour18?.tree[path] || 0) >= step;
 }
 function rescue18() {
-  if (hp > 0 || !tour18.alive || !skill18(1, 3)) return;
+  if (game.hp > 0 || !tour18.alive || !skill18(1, 3)) return;
   tour18.alive = false;
-  hp = 30;
+  game.hp = 30;
   fighter.invul = max(fighter.invul, 2);
-  flash = 0.32;
+  game.flash = 0.32;
   msg('不　屈　・　回復生命', 1.6);
   report('不屈發動　免死一次', 1);
   note(196, 588, 0.53, 0.4);
@@ -37,8 +37,8 @@ function award18() {
     ride21,
     officers: t.officers,
     held: guard15.held,
-    breaches,
-    posts: postsTaken,
+    breaches: game.breaches,
+    posts: game.postsTaken,
     time: max(1, Math.floor(t.time)),
   });
   let { badge, reward, note, title, rise, points, xp, next, stored } = result;
@@ -60,7 +60,7 @@ function award18() {
     ' 點' +
     (stored ? '' : '　請匯出存檔');
   $('train18').hidden = false;
-  if (!automatic && rise) {
+  if (!game.automatic && rise) {
     noteRise18();
   }
 }

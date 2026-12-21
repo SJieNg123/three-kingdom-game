@@ -19,8 +19,8 @@ function clash(e, y) {
     );
   }
   emit(1, x, y, z, 0, 0, 0, 0.19, 1.85, '#69e5ff');
-  if (time - lastClang > 0.08) {
-    lastClang = time;
+  if (game.time - game.lastClang > 0.08) {
+    game.lastClang = game.time;
     note(5630, 1207, 0.174, 0.48, 0, 0.6);
     for (let hz of [761, 1499, 2273, 3491]) note(hz, hz * 0.998, 0.7, 0.155);
   }
@@ -28,21 +28,21 @@ function clash(e, y) {
 function renderClashes(dt) {
   let i = 0;
   for (let f of flashes) {
-    if (f.life <= 0 || cutTime > 0) continue;
+    if (f.life <= 0 || game.cutTime > 0) continue;
     let size = 1.53 + (0.4 - f.life) * 2.1;
     put(clashBatch, i++, f.x, f.y + 0.38 + (0.4 - f.life) * 0.7, f.z, size, size, 1, null, true);
   }
   flush(clashBatch, i);
 }
 function jumpStep(dt) {
-  if (scholar && ult >= 0) {
-    fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = landTime = 0;
+  if (game.scholar && game.ult >= 0) {
+    fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = game.landTime = 0;
     return;
   }
-  landTime = max(0, landTime - dt);
-  if (fighter.jumpBuffer > 0 && fighter.jumpY <= 0 && fighter.jumpV === 0 && !roundEnd) {
+  game.landTime = max(0, game.landTime - dt);
+  if (fighter.jumpBuffer > 0 && fighter.jumpY <= 0 && fighter.jumpV === 0 && !game.roundEnd) {
     fighter.jumpBuffer = 0;
-    fighter.jumpV = 8.88 * (mounted ? steed21.jump : 1);
+    fighter.jumpV = 8.88 * (game.mounted ? steed21.jump : 1);
     note(167, 713, 0.26, 0.32, 0, 1.25);
   }
   fighter.jumpBuffer = max(0, fighter.jumpBuffer - dt);
@@ -51,11 +51,11 @@ function jumpStep(dt) {
   fighter.jumpV -= 21 * dt;
   if (fighter.jumpY <= 0) {
     fighter.jumpV = fighter.jumpY = 0;
-    landTime = 0.17;
+    game.landTime = 0.17;
     if (fighter.fall) {
       fighter.fall = false;
       fighter.down = 0.7;
-      blown = 0;
+      game.blown = 0;
     }
     note(137, 48, 0.28, 0.31);
     note(540, 106, 0.25, 0.28, 0, 0.63);
@@ -76,26 +76,33 @@ function jumpStep(dt) {
 }
 
 function resetRide() {
-  mounted = charging = false;
-  demon = ride = runClock = strideClock = hoofBeat = rideBob = 0;
+  game.mounted = game.charging = false;
+  game.demon = game.ride = game.runClock = game.strideClock = game.hoofBeat = game.rideBob = 0;
   mountRoot.visible = false;
   for (let q of souls) q.life = 0;
   skinHero();
 }
 function toggleRide() {
-  if (onWall25() || climb) {
+  if (onWall25() || game.climb) {
     msg('城牆上無法騎乘', 1.2);
     return;
   }
   if (fighter.roll || fighter.charge) return;
-  if (cutTime > 0 || roundEnd || ult >= 0 || fighter.jumpY > 0 || phase !== 'play') return;
-  mounted = !mounted;
-  runClock = 0;
-  charging = false;
+  if (
+    game.cutTime > 0 ||
+    game.roundEnd ||
+    game.ult >= 0 ||
+    fighter.jumpY > 0 ||
+    game.phase !== 'play'
+  )
+    return;
+  game.mounted = !game.mounted;
+  game.runClock = 0;
+  game.charging = false;
   for (let e of targets14()) e.contact = false;
-  if (general) general.contact = false;
-  if (mounted) msg(steed21.name + '　連續移動 ' + steed21.delay + ' 秒可衝刺', 2);
-  note(mounted ? 183 : 340, mounted ? 491 : 119, 0.38, 0.22, 0, 0, 'triangle');
+  if (game.general) game.general.contact = false;
+  if (game.mounted) msg(steed21.name + '　連續移動 ' + steed21.delay + ' 秒可衝刺', 2);
+  note(game.mounted ? 183 : 340, game.mounted ? 491 : 119, 0.38, 0.22, 0, 0, 'triangle');
   for (let i = 0; i < 22; i++)
     emit(
       2,
@@ -111,23 +118,23 @@ function toggleRide() {
     );
 }
 function rideStatus() {
-  $('rideInfo').hidden = !mounted;
-  $('rideInfo').classList.toggle('gallop', charging);
-  $('rideFill').style.transform = 'scaleX(' + runClock / steed21.delay + ')';
+  $('rideInfo').hidden = !game.mounted;
+  $('rideInfo').classList.toggle('gallop', game.charging);
+  $('rideFill').style.transform = 'scaleX(' + game.runClock / steed21.delay + ')';
   $('rideText').textContent =
     steed21.name +
     '　' +
     steed21.lvl +
     ' 級　' +
-    (charging ? '衝刺中' : '減傷 ' + steed21.guard + '%');
-  $('saddle').lastChild.nodeValue = mounted ? '下馬' : '上馬';
-  $('saddle').classList.toggle('down', mounted);
-  $('soul').hidden = !demon;
-  $('soul').textContent = '魔化　' + Math.ceil(demon) + ' 秒';
+    (game.charging ? '衝刺中' : '減傷 ' + steed21.guard + '%');
+  $('saddle').lastChild.nodeValue = game.mounted ? '下馬' : '上馬';
+  $('saddle').classList.toggle('down', game.mounted);
+  $('soul').hidden = !game.demon;
+  $('soul').textContent = '魔化　' + Math.ceil(game.demon) + ' 秒';
 }
 function onTroopDeath(e) {
   rideKill21();
-  kills++;
+  game.kills++;
   if (e.band252) {
     takeLoss(e.band252, 1);
     if (!e.band252.men) retire(e.band252, '行軍途中潰敗');
@@ -135,7 +142,7 @@ function onTroopDeath(e) {
   if (!e.raider) {
     fallen231(e);
     rescue14(e);
-    dealFallen(town, 1);
+    dealFallen(game.town, 1);
     dropped();
   }
   shatter(e);
@@ -146,10 +153,10 @@ function onCaptainDeath(g, assist = false) {
     if (!assist && bout?.g === g && !bout.done) clue.champion = true;
     else clue.missed = true;
   }
-  if (!assist && guan && demon > 0) clue.demon = true;
+  if (!assist && game.guan && game.demon > 0) clue.demon = true;
   if (!assist && specialWeapon201() && playerId() === 3) {
-    hp = min(heroBase.health, hp + 15);
-    energy = min(100, energy + 25);
+    game.hp = min(heroBase.health, game.hp + 15);
+    game.energy = min(100, game.energy + 25);
     smallSparks(p, '#7debff');
   }
 
@@ -165,14 +172,14 @@ function onCaptainDeath(g, assist = false) {
     g.dark = 0;
   }
   shatter(g);
-  if (assist) aidKills++;
-  else kills++;
-  officerLost(town, g.name);
+  if (assist) game.aidKills++;
+  else game.kills++;
+  officerLost(game.town, g.name);
   for (let c of flashes) c.life = 0;
   follow.panActive = false;
   g.charge = g.guard = g.blockPose = 0;
-  cutTime = 3;
-  morale = 30;
+  game.cutTime = 3;
+  game.morale = 30;
   g.notice = 5.4;
   g.dir = atan2(g.x - p.x, g.z - p.z);
   note(215, 51, 1.32, 0.79, 0, 0, 'triangle');
@@ -192,7 +199,7 @@ function ramTarget(e, officer, ax, az) {
   e.health = max(0, e.health - e.maxHP * steed21.impact);
   hitUI(e);
   let a = rand(1, 3) + (steed21.has(11) ? 1 : 0) + (steed21.affinity === 1 ? 0.7 : 0);
-  if (steed21.affinity === 2) energy = min(100, energy + 3);
+  if (steed21.affinity === 2) game.energy = min(100, game.energy + 3);
   if (steed21.affinity >= 0) smallSparks(e, ['#ff5a24', '#78deff', '#cc91ff'][steed21.affinity]);
   e.guard = e.charge = 0;
   e.wait = 0.78;
@@ -234,48 +241,49 @@ function ram(ax, az) {
     if (e.contact && hypot(e.x - p.x, e.z - p.z) > 2.7) e.contact = false;
     if (ramTarget(e, false, ax, az)) count++;
   }
-  if (general && !gate) {
-    if (general.contact && hypot(general.x - p.x, general.z - p.z) > 2.7) general.contact = false;
-    if (ramTarget(general, true, ax, az)) count++;
+  if (game.general && !game.gate) {
+    if (game.general.contact && hypot(game.general.x - p.x, game.general.z - p.z) > 2.7)
+      game.general.contact = false;
+    if (ramTarget(game.general, true, ax, az)) count++;
   }
   if (count) {
-    combo += count;
-    record = max(record, combo);
-    comboTime = 3.35;
-    pop = 0.21;
-    energy = min(100, energy + count * 1.5);
-    shake = max(shake, 0.055);
+    game.combo += count;
+    game.record = max(game.record, game.combo);
+    game.comboTime = 3.35;
+    game.pop = 0.21;
+    game.energy = min(100, game.energy + count * 1.5);
+    game.shake = max(game.shake, 0.055);
     sfx('hit');
     capture();
   }
 }
 function rideStep(dt, ox, oz) {
-  ride = clamp(ride + (mounted ? 1 : -1) * dt * 4.75);
+  game.ride = clamp(game.ride + (game.mounted ? 1 : -1) * dt * 4.75);
   let dx = p.x - ox,
     dz = p.z - oz,
     moved = hypot(dx, dz);
-  let active = mounted && moved > dt * 0.5 && !cutTime && !roundEnd;
+  let active = game.mounted && moved > dt * 0.5 && !game.cutTime && !game.roundEnd;
   if (!active) {
-    if (charging) {
+    if (game.charging) {
       for (let e of targets14()) e.contact = false;
-      if (general) general.contact = false;
+      if (game.general) game.general.contact = false;
     }
-    runClock = 0;
-    charging = false;
+    game.runClock = 0;
+    game.charging = false;
   } else {
     ride21.distance += min(moved, dt * 35);
-    runClock = min(steed21.delay, runClock + dt);
-    if (runClock >= steed21.delay - 1e-6) {
-      runClock = steed21.delay;
-      if (!charging) {
+    game.runClock = min(steed21.delay, game.runClock + dt);
+    if (game.runClock >= steed21.delay - 1e-6) {
+      game.runClock = steed21.delay;
+      if (!game.charging) {
         note(153, 355, 0.54, 0.38);
         note(615, 129, 0.61, 0.38, 0, 1.1);
       }
-      charging = true;
+      game.charging = true;
     }
-    let phaseBefore = strideClock;
-    strideClock += moved * 1.46;
-    let hoof = Math.floor(strideClock / PI);
+    let phaseBefore = game.strideClock;
+    game.strideClock += moved * 1.46;
+    let hoof = Math.floor(game.strideClock / PI);
     if (hoof !== Math.floor(phaseBefore / PI) && fighter.jumpY < 0.2) {
       note(123, 42, 0.158, 0.46);
       note(464, 131, 0.144, 0.31, 0.044, 1.68);
@@ -293,15 +301,15 @@ function rideStep(dt, ox, oz) {
           '#daa677',
         );
     }
-    if (charging) {
+    if (game.charging) {
       let ax = dx / moved,
         az = dz / moved;
       if (
         fighter.jumpY < 0.85 &&
-        ((armyHere && !gate && !contested(town)) || enemies14() || fieldFoes252())
+        ((game.armyHere && !game.gate && !contested(game.town)) || enemies14() || fieldFoes252())
       )
         ram(ax, az);
-      if (hoofBeat <= 0) {
+      if (game.hoofBeat <= 0) {
         for (let i of [-1, 1]) {
           let x = p.x - i * 0.58 * az,
             z = p.z + i * 0.58 * ax;
@@ -319,10 +327,11 @@ function rideStep(dt, ox, oz) {
           );
           emit(1, x, 0.28 + fighter.jumpY, z, -ax * 2, 0.23, -az * 2, 0.29, 1.13, '#ff5216');
         }
-        hoofBeat = 0.028;
+        game.hoofBeat = 0.028;
       }
-      hoofBeat -= dt;
+      game.hoofBeat -= dt;
     }
   }
-  rideBob = ride * (0.018 * sin(time * 3) + 0.084 * speed * sin(strideClock * 2));
+  game.rideBob =
+    game.ride * (0.018 * sin(game.time * 3) + 0.084 * game.speed * sin(game.strideClock * 2));
 }

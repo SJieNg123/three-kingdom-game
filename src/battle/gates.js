@@ -21,9 +21,9 @@ function aperture252(g) {
   return 6 * door251 * (1 - cos(g.open * PI * 0.5));
 }
 function watch252(dt) {
-  for (const c of atlas.forts) {
+  for (const c of game.atlas.forts) {
     const s = c.siege;
-    if (c === town && contested(c) && !s.defend && !climb && !s.top25) {
+    if (c === game.town && contested(c) && !s.defend && !game.climb && !s.top25) {
       const nearest = nearest252(c, p);
       const cur = s.inner ? s.exterior : s.port;
       if (
@@ -41,28 +41,28 @@ function watch252(dt) {
       }
     }
     warn252(c, p, true);
-    for (const f of forces) if (live(f) && (f.goal || f.wait252 === c)) warn252(c, f, f.blue);
-    if (c === town && !contested(c)) {
-      if (c.owned && armyHere) {
+    for (const f of game.forces) if (live(f) && (f.goal || f.wait252 === c)) warn252(c, f, f.blue);
+    if (c === game.town && !contested(c)) {
+      if (c.owned && game.armyHere) {
         for (const e of enemies) if (e.health > 0 && !e.escaped) warn252(c, e, false);
-        if (general?.health > 0) warn252(c, general, false);
-      } else if (!c.owned) for (const e of friendly) if (activeFriend(e)) warn252(c, e, true);
+        if (game.general?.health > 0) warn252(c, game.general, false);
+      } else if (!c.owned) for (const e of game.friendly) if (activeFriend(e)) warn252(c, e, true);
     }
     if (contested(c) && s.defend) s.port.hold = 0.35;
     if (c.owned) for (const e of ambushers14) if (e.shown && e.health > 0) warn252(c, e, false);
     for (const g of c.entries) {
       g.hold = max(0, g.hold - dt);
       const alert = !g.passed && g.hold > 0;
-      if (alert && !g.alert && c === town && dirDistance(g, p) < 24) {
+      if (alert && !g.alert && c === game.town && dirDistance(g, p) < 24) {
         note(136, 68, 0.38, 0.37);
         note(195, 89, 0.26, 0.29, 0.14);
       }
       g.alert = alert;
       const last = g.open;
       g.open = clamp(last + dt * (alert ? -1 / close252 : 1 / 1.04));
-      if (last > 0 && !g.open && c === town && dirDistance(g, p) < 26) {
+      if (last > 0 && !g.open && c === game.town && dirDistance(g, p) < 26) {
         note(94, 32, 0.54, 0.6);
-        shake = max(shake, 0.071);
+        game.shake = max(game.shake, 0.071);
       }
     }
   }
@@ -90,7 +90,7 @@ function rush252(c, g, blue) {
     unseal(c, '搶門');
   }
   report(c.name + '・' + g.name + (blue ? '我軍搶門成功' : '敵軍突入'), blue ? 2 : -2);
-  if (c === town) {
+  if (c === game.town) {
     msg(
       (blue ? '搶門成功　' : '敵軍突入　') + g.name + '開啟' + (s?.inner ? '，進攻內門' : ''),
       2.5,
@@ -140,7 +140,7 @@ function gateMap252(a, c, x, y) {
   for (const g of c.entries) {
     a.save();
     a.rotate(-g.yaw);
-    a.translate(0, mapOpen ? 22 : 21);
+    a.translate(0, game.mapOpen ? 22 : 21);
     a.fillStyle = '#20170f';
     a.fillRect(-10, -5, 20, 10);
     a.fillStyle = g.alert ? (g.open ? '#ffc14a' : '#ff4339') : '#8bffdd';

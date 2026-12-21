@@ -15,13 +15,13 @@ const close252 = 2.42,
   lip252 = 1.78;
 function terrain252() {
   const old = rng.seed;
-  rng.seed = 21432 + level;
-  const [left, top, right, bottom] = atlas.limits;
+  rng.seed = 21432 + game.level;
+  const [left, top, right, bottom] = game.atlas.limits;
   const palette = [
     ['#94713c', '#bd9957', '#825132', '#cbaa62', '#dc6e24'],
     ['#506d65', '#547e72', '#987b4d', '#c1b575', '#588d98'],
     ['#85634b', '#946d4b', '#a97a53', '#c18345', '#9b4430'],
-  ][level];
+  ][game.level];
   const a = canvas(768, 768);
   a.fillStyle = palette[0];
   a.fillRect(0, 0, 768, 768);
@@ -104,7 +104,7 @@ function terrain252() {
           m.line('#502c20', v(x, -0.2, z), v(x + 0.24, size, z), 0.21, 0.12, 5);
           for (let n = -1; n <= 1; n++)
             m.stone(
-              level === 1
+              game.level === 1
                 ? pick(['#4c6146', '#797949', '#98933f'])
                 : pick(['#e66c21', '#ab3419', '#c64d16']),
               x + 1.55 * n,
@@ -128,7 +128,7 @@ function terrain252() {
   rng.seed = old;
 }
 function onField(x, z) {
-  const [x0, z0, x1, z1] = atlas.limits;
+  const [x0, z0, x1, z1] = game.atlas.limits;
   return x >= x0 && z >= z0 && x <= x1 && z <= z1;
 }
 
@@ -143,7 +143,7 @@ function expand251() {
   const aprons = [];
   townRoot.scale.setScalar(land251);
   for (const n of navNodes) fields(n, ['x', 'z']);
-  for (const c of atlas.cities) {
+  for (const c of game.atlas.cities) {
     if (!c.post) {
       const k = city252 / land251;
       for (const b of [...c.entries, ...c.walls]) {
@@ -168,10 +168,10 @@ function expand251() {
   }
   for (const zone of walkZones) fields(zone, ['x', 'z', 'w', 'd']);
   walkZones.push(...aprons);
-  for (const tile of atlas.tiles) fields(tile, ['x', 'z', 'w', 'h']);
-  for (const road of atlas.links) {
+  for (const tile of game.atlas.tiles) fields(tile, ['x', 'z', 'w', 'h']);
+  for (const road of game.atlas.links) {
     road.length *= land251;
     for (const bounds of road.sections) fields(bounds, [0, 1, 2, 3]);
   }
-  fields(atlas.limits, [0, 1, 2, 3]);
+  fields(game.atlas.limits, [0, 1, 2, 3]);
 }
