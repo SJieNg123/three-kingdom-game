@@ -6,7 +6,7 @@ import { assemble } from '../scripts/assemble.mjs';
 const executablePath =
   process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
 const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-swiftshader'] });
-const suites = { terrain: 40, siege: 73, tactics: 61, morale: 55 };
+const suites = { combat: 44, terrain: 40, siege: 73, tactics: 61, morale: 55 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.
 async function openBattle(build, run) {

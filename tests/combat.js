@@ -1,0 +1,250 @@
+// Core melee checks for the field hero (Lu Bu, the suite's default pick).
+// Inputs go through the real keydown/keyup handlers and time advances with simulate().
+window.runChecks = () => {
+  const checks = [];
+  const ok = (tag, yes, extra) => {
+    if (!yes)
+      throw Error(
+        tag +
+          ' ' +
+          JSON.stringify({
+            extra,
+            hp,
+            streak,
+            step,
+            attack,
+            blocking,
+            guardLeft,
+            guardBroken,
+            invul,
+            jumpY,
+            move: art16.move && { type: art16.move.type, charged: art16.move.charged },
+            hold: art16.hold,
+            roll: art16.roll,
+            fade: art16.fade,
+            parry: art16.parry,
+            reply: art16.reply,
+            stun: war19.stun,
+            fall: war19.fall,
+          }),
+      );
+    checks.push(tag);
+  };
+  const key = (code, down) =>
+    window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }));
+  const tap = (code) => {
+    key(code, true);
+    key(code, false);
+  };
+  let pinned = null;
+  // Keep a test soldier in place, idle and, when asked, raising its guard.
+  const pin = (e, guard) => {
+    pinned = { e, guard, x: e.x, z: e.z };
+  };
+  const tick = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      if (pinned && pinned.e.health > 0 && pinned.e.mode !== 1) {
+        let e = pinned.e;
+        e.x = pinned.x;
+        e.z = pinned.z;
+        e.vx = e.vz = e.charge = 0;
+        e.wait = 9;
+        if (pinned.guard) e.guard = max(e.guard, 0.5);
+      }
+      simulate(1 / 60);
+    }
+  };
+  const seconds = (s) => tick(Math.round(s * 60));
+  // A fresh field battle with nobody within reach, facing -z.
+  function arena() {
+    if (tour18) tour18.paid = true;
+    level = 0;
+    restart();
+    pinned = null;
+    p.dir = 0;
+    // Blows go to the gate while it stands, so open it to fight the garrison in the field.
+    for (let i = 0; i < 4 && contested(town); i++) woundGate(town, town.siege.max, '兵刃');
+    for (let a of missiles) a.active = false;
+    tick(2);
+    invul = 0;
+    return enemies.some((e) => e.health > 0 && hypot(e.x - p.x, e.z - p.z) < 12);
+  }
+  // Move one plain spearman two steps in front of the hero.
+  function dummy(guard = false) {
+    let e = enemies.find((u) => u.health > 0 && u.kind === SPEAR && u.mode !== 1);
+    e.x = p.x;
+    e.z = p.z - 2;
+    e.y = e.vy = 0;
+    e.health = e.maxHealth || e.health;
+    pin(e, guard);
+    return e;
+  }
+
+  // ---- Light attack chain ----
+  ok('isolated arena', !arena() && !contested(town) && armyHere && !general);
+  ok('hero is Lu Bu', guest === 0 && !scholar && !guan);
+  tap('KeyJ');
+  tick(2);
+  ok('light starts chain', streak === 1 && attack > 0 && !art16.move);
+  seconds(0.25);
+  tap('KeyJ');
+  tick(2);
+  ok('press during swing is buffered', streak === 1 && jbuf > 0);
+  seconds(0.2);
+  ok('buffered press continues chain', streak === 2);
+  for (let n = 3; n <= 4; n++) {
+    seconds(0.25);
+    tap('KeyJ');
+    seconds(0.2);
+    ok('light chain step ' + n, streak === n);
+  }
+  seconds(1.4);
+  ok('chain window expires', step <= 0 && attack === 0);
+  tap('KeyJ');
+  tick(2);
+  ok('late press restarts chain', streak === 1);
+
+  // ---- Light attack connects ----
+  arena();
+  let e = dummy(),
+    before = e.health;
+  tap('KeyJ');
+  seconds(0.5);
+  ok('light hit damages soldier', e.health < before, [before, e.health]);
+
+  // ---- Heavy charge ----
+  arena();
+  key('KeyI', true);
+  tick(3);
+  ok('heavy starts charging', !!art16.hold && !art16.hold.released);
+  seconds(0.9);
+  ok('charge caps at 0.8 s', abs(art16.hold.t - 0.8) < 1e-9);
+  key('KeyI', false);
+  tick(2);
+  ok('full charge releases charged heavy', art16.move?.charged === true && art16.move.type === 0);
+  arena();
+  key('KeyI', true);
+  seconds(0.3);
+  key('KeyI', false);
+  tick(2);
+  ok('short hold releases plain heavy', art16.move && art16.move.charged === false);
+
+  // ---- Light into heavy (C moves) ----
+  for (let n = 1; n <= 3; n++) {
+    arena();
+    for (let i = 0; i < n; i++) {
+      tap('KeyJ');
+      seconds(0.45);
+    }
+    key('KeyI', true);
+    tick(2);
+    key('KeyI', false);
+    seconds(0.2);
+    ok('C' + (n + 1) + ' after ' + n + ' light', art16.move?.type === n, n);
+  }
+
+  // ---- Soldier guard: light is blocked, heavy breaks it ----
+  arena();
+  e = dummy(true);
+  before = e.health;
+  tap('KeyJ');
+  seconds(0.45);
+  ok('guard holds against light', e.health < before && e.guard > 0 && e.mode !== 1, [
+    before,
+    e.health,
+    e.guard,
+    e.mode,
+  ]);
+  let chip = before - e.health;
+  arena();
+  e = dummy(true);
+  before = e.health;
+  key('KeyI', true);
+  seconds(0.2);
+  key('KeyI', false);
+  seconds(0.6);
+  ok('heavy breaks guard', e.guard === 0 && (e.mode === 1 || e.health <= 0), [e.guard, e.mode]);
+  ok('heavy outdamages blocked light', before - e.health > chip, [before - e.health, chip]);
+
+  // ---- Hero guard ----
+  arena();
+  key('KeyN', true);
+  seconds(0.4);
+  ok('guard raised', blocking && guardLeft === 6);
+  ok('guard absorbs melee', hurtHero(20) === false && hp === 100 && guardLeft === 4);
+  ok('ranged costs one slot', hurtHero(20, true) === false && guardLeft === 3);
+  hurtHero(20);
+  ok('guard has 1 slot left', guardLeft === 1 && hp === 100);
+  ok('melee breaks spent guard', hurtHero(20) === true && hp < 100 && guardBroken && !blocking);
+  key('KeyN', false);
+  tick(1);
+  ok('release resets guard', !guardBroken && !blocking);
+
+  // ---- Perfect parry and counter ----
+  arena();
+  key('KeyN', true);
+  tick(3);
+  ok('parry window open on raise', art16.parry > 0 && blocking);
+  hurtHero(20);
+  ok('perfect parry', art16.reply > 0 && art16.parries === 1 && hitStop > 0 && hp === 100);
+  ok('hit stop slows time', simulate(1 / 60) < 0.1 / 60);
+  tap('KeyJ');
+  tick(2);
+  ok('counter after parry', art16.move?.type === 7 && art16.reply === 0);
+  key('KeyN', false);
+  arena();
+  key('KeyN', true);
+  seconds(0.4);
+  hurtHero(20);
+  ok('late block is not a parry', art16.reply === 0 && art16.parries === 0 && guardLeft === 4);
+  tap('KeyJ');
+  tick(2);
+  ok('no counter without parry', art16.move?.type !== 7);
+  key('KeyN', false);
+
+  // ---- Ukemi (recovery from a hit) ----
+  arena();
+  hurtHero(20);
+  let hurtHP = hp;
+  ok('hit staggers hero', hurtState19() && hp < 100);
+  tick(2);
+  tap('KeyY');
+  tick(1);
+  ok('ukemi in window', !hurtState19() && art16.recover === true && art16.roll > 0);
+  ok('ukemi keeps damage', hp === hurtHP);
+  arena();
+  hurtHero(20);
+  seconds(0.3);
+  ok('still staggered late', hurtState19() && !timing19());
+  tap('KeyY');
+  tick(1);
+  ok('late ukemi does nothing', hurtState19() && !art16.recover);
+  seconds(0.2);
+  ok('stagger ends on its own', !hurtState19());
+  arena();
+  hurtHero(20);
+  tick(2);
+  key('KeyI', true);
+  tick(1);
+  ok('heavy key cannot ukemi', hurtState19() && !art16.hold);
+  key('KeyI', false);
+
+  // ---- Roll ----
+  arena();
+  tap('KeyY');
+  tick(2);
+  ok('roll starts', art16.roll > 0 && art16.fade > 0);
+  ok('roll avoids damage', hurtHero(20) === false && hp === 100);
+  seconds(1.5);
+  ok('roll ends', art16.roll === 0 && art16.fade === 0);
+
+  // ---- Jump ----
+  arena();
+  tap('Space');
+  seconds(0.2);
+  ok('jump leaves ground', jumpY > 0.5);
+  seconds(2);
+  ok('jump lands', jumpY === 0);
+
+  return checks;
+};
