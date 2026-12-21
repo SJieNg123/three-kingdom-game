@@ -3,8 +3,8 @@
 const columns252 = [];
 function fieldRanks252(dt) {
   columns252.length = 0;
-  if (roundEnd || bout) return;
-  for (const f of forces) {
+  if (game.roundEnd || bout) return;
+  for (const f of game.forces) {
     if (!f.goal || !live(f) || dirDistance(f, p) > 88) continue;
     if (!f.screen252) {
       const before = rng.seed;
@@ -78,7 +78,7 @@ function fieldRanks252(dt) {
       } else {
         e.exposed = max(0, e.exposed - dt);
         const range = dirDistance(e, p);
-        const fight = !f.blue && !contested(town) && range < 7 && dirDistance(f, p) < 11;
+        const fight = !f.blue && !contested(game.town) && range < 7 && dirDistance(f, p) < 11;
         if (fight) {
           tx = p.x;
           tz = p.z;
@@ -103,7 +103,7 @@ function fieldRanks252(dt) {
         e.x += (dx * step) / d;
         e.z += (dz * step) / d;
       }
-      for (const c of atlas.forts) {
+      for (const c of game.atlas.forts) {
         if (abs(e.x - c.x) > edge252 + alarm252 || abs(e.z - c.z) > edge252 + alarm252) continue;
         if (e.health > 0 && !e.mode) warn252(c, e, f.blue);
         collide252(c, e, ox, oz, 0.47, f.blue);

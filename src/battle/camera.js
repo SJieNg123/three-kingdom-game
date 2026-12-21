@@ -37,7 +37,7 @@ function resetCamera() {
 }
 function rotateKey(k) {
   keys.add(k);
-  if (cutTime > 0) return;
+  if (game.cutTime > 0) return;
   follow.manual = 1.65;
   // Even a tap between two frames moves the lens.
   let spin = Number(keys.has('KeyO')) - Number(keys.has('KeyU'));
@@ -84,7 +84,7 @@ function clearance(x, z, yaw, limit) {
     vz = cos(yaw);
   let ix = 1 / (abs(vx) < 1e-8 ? 1e-8 : vx),
     iz = 1 / (abs(vz) < 1e-8 ? 1e-8 : vz);
-  for (let c of atlas.cities) {
+  for (let c of game.atlas.cities) {
     if (abs(x - c.x) > limit + 27 * city252 || abs(z - c.z) > limit + 27 * city252) continue;
     for (let b of c.walls) {
       let a = (b.x - b.w - x) * ix,
@@ -123,7 +123,7 @@ function freeBearing(x, z, dir, limit) {
 function updateOrbit(dt) {
   let f = follow,
     spin = Number(keys.has('KeyO')) - Number(keys.has('KeyU'));
-  if (cutTime > 0 || roundEnd) return;
+  if (game.cutTime > 0 || game.roundEnd) return;
   if (spin) {
     if (spin !== f.turn) {
       f.turn = spin;
@@ -140,12 +140,16 @@ function updateOrbit(dt) {
     f.yaw += advance;
     f.extra -= advance;
   } else {
-    let aim = onWall25() ? town.siege.port.yaw : !automatic && f.moveKey && !bout ? f.axis : p.dir;
+    let aim = onWall25()
+      ? game.town.siege.port.yaw
+      : !game.automatic && f.moveKey && !bout
+        ? f.axis
+        : p.dir;
     let room = onWall25() ? boom251 : clearance(p.x, p.z, aim, boom251 + 0.25);
     let x = p.x - townX(),
       z = p.z - townZ();
     let corner =
-      town &&
+      game.town &&
       !onWall25() &&
       min(abs(x), abs(z)) > 19.55 * city252 &&
       max(abs(x), abs(z)) < 22.5 * city252;
@@ -163,25 +167,30 @@ function updateOrbit(dt) {
       f.side = Math.sign(angleDelta(aim, p.dir));
     } else f.side = 0;
     let gap = angleDelta(aim, f.yaw);
-    let speed = automatic ? 3.35 : 4.65;
-    f.yaw += clamp(gap * (1 - Math.exp(-(automatic ? 5.8 : 8.25) * dt)), -speed * dt, speed * dt);
+    let speed = game.automatic ? 3.35 : 4.65;
+    f.yaw += clamp(
+      gap * (1 - Math.exp(-(game.automatic ? 5.8 : 8.25) * dt)),
+      -speed * dt,
+      speed * dt,
+    );
   }
   f.yaw = angleDelta(f.yaw, 0);
 }
 function lens(dt, realDt = dt) {
   let f = follow;
   if (!bout) updateOrbit(realDt);
-  let u = scholar ? 0 : max(0, ult),
+  let u = game.scholar ? 0 : max(0, game.ult),
     zoom = smooth(u / 0.46) * (1 - smooth((u - 0.51) / 0.27)),
     pull = smooth((u - 0.53) / 0.36) * (1 - smooth((u - 1.05) / 0.58));
-  let music = scholar && ult >= 0 ? smooth(ult / 0.45) * smooth((3 - ult) / 0.48) : 0;
-  let ang = f.yaw + zoom * 0.82 + pull * 0.32 + music * (1.53 + ult * 0.46),
+  let music =
+    game.scholar && game.ult >= 0 ? smooth(game.ult / 0.45) * smooth((3 - game.ult) / 0.48) : 0;
+  let ang = f.yaw + zoom * 0.82 + pull * 0.32 + music * (1.53 + game.ult * 0.46),
     base =
       boom251 +
-      (contested(town) ? 2.15 : 0) -
+      (contested(game.town) ? 2.15 : 0) -
       zoom * 9.99 +
       pull * 2.94 +
-      ride * 2.33 -
+      game.ride * 2.33 -
       music * 7.82;
   let ease = 1 - Math.exp(-16 * realDt);
   camX = lerp(camX, p.x, ease);
@@ -192,41 +201,44 @@ function lens(dt, realDt = dt) {
   let dist = min(base, f.arm);
   let height =
     6.36 +
-    climbY +
-    (contested(town) ? 2.16 : 0) -
+    game.climbY +
+    (contested(game.town) ? 2.16 : 0) -
     music * 3.94 +
-    ride * 1.7 -
+    game.ride * 1.7 -
     zoom * 4.66 +
     pull * 3.31 +
     fighter.jumpY * (0.43 + 0.5 * zoom);
   let pitch =
     -0.186 -
-    (contested(town) ? 0.073 : 0) +
+    (contested(game.town) ? 0.073 : 0) +
     music * 0.027 +
     zoom * 0.262 -
     pull * 0.289 -
-    0.057 * ride * (1 - zoom);
+    0.057 * game.ride * (1 - zoom);
   // Preserve the vertical framing as the boom retracts.
-  pitch += atan2(height - 1.3 - climbY, base) - atan2(height - 1.3 - climbY, dist);
+  pitch += atan2(height - 1.3 - game.climbY, base) - atan2(height - 1.3 - game.climbY, dist);
   camera.position.set(
-    camX + sin(ang) * dist + rand(-shake, shake),
-    height + rand(-shake, shake),
+    camX + sin(ang) * dist + rand(-game.shake, game.shake),
+    height + rand(-game.shake, game.shake),
     camZ + dist * cos(ang),
   );
   camera.rotation.order = 'YXZ';
-  camera.rotation.set(pitch, ang, rand(-shake, shake) * 0.073);
+  camera.rotation.set(pitch, ang, rand(-game.shake, game.shake) * 0.073);
   planView13(realDt);
   if (bout) duelLens12(realDt);
   officerPan();
   f.view = camera.rotation.y;
-  let focus = cutTime > 0 && general && cutTime < 2.65 && cutTime > 0.35 ? general : p;
+  let focus =
+    game.cutTime > 0 && game.general && game.cutTime < 2.65 && game.cutTime > 0.35
+      ? game.general
+      : p;
   let range = hypot(camera.position.x - focus.x, camera.position.z - focus.z);
   // During the steep overhead shot, the depth buffer measures distance along
   // the camera's sight line, including its height above the gatehouse.
   let heroDepth =
     range * cos(camera.rotation.x) - (camera.position.y - 1.1) * sin(camera.rotation.x);
   cameraClear.value =
-    lift13 > 0.1
+    game.lift13 > 0.1
       ? max(range + 0.32, heroDepth + 0.17)
       : bout
         ? max(0.35, range - 3.55)
@@ -245,8 +257,8 @@ function draw(dt, realDt = dt) {
   fieldVisual();
   drawSiege(dt);
   windVisual();
-  weather(time);
-  autumn(time);
+  weather(game.time);
+  autumn(game.time);
   pose();
   camera.updateMatrixWorld();
   draw14(dt);

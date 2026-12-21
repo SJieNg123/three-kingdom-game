@@ -4,15 +4,15 @@ let ac,
   noise,
   beat = 0,
   nextDrum = 0,
-  lastLand = 0,
-  muted = false;
+  lastLand = 0;
+game.muted = false;
 function unlock() {
   if (!ac) {
     let C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
     ac = new C();
     master = ac.createGain();
-    master.gain.value = muted ? 0 : 0.51;
+    master.gain.value = game.muted ? 0 : 0.51;
     let compressor = ac.createDynamicsCompressor();
     master.connect(compressor);
     compressor.connect(ac.destination);
@@ -23,7 +23,7 @@ function unlock() {
   if (ac.state === 'suspended') ac.resume();
 }
 function note(start, end, length, gain, delay = 0, noisy = 0, type = 'sine') {
-  if (!ac || muted || ac.state !== 'running') return;
+  if (!ac || game.muted || ac.state !== 'running') return;
   let t = ac.currentTime + delay,
     g = ac.createGain(),
     s = noisy ? ac.createBufferSource() : ac.createOscillator(),
@@ -70,8 +70,8 @@ function sfx(name) {
     note(141, 26, 1.52, 0.83, 0.16);
     note(867, 48, 1.58, 1.25, 0.23, 0.68);
   }
-  if (name === 'land' && time > lastLand + 0.069) {
-    lastLand = time;
+  if (name === 'land' && game.time > lastLand + 0.069) {
+    lastLand = game.time;
     note(83, 54, 0.19, 0.34);
     note(619, 96, 0.28, 0.37, 0, 0.49);
   }
@@ -99,13 +99,13 @@ function drums() {
   }
 }
 const keys = new Set();
-let autoClock = 0,
-  roundEnd = 0,
-  airborne = 0,
-  gate = false,
-  broken = false,
-  doorTime = 0;
+game.autoClock = 0;
+game.roundEnd = 0;
+game.airborne = 0;
+game.gate = false;
+game.broken = false;
+game.doorTime = 0;
 function msg(t, d = 1) {
   $('message').textContent = t;
-  notify = d;
+  game.notify = d;
 }

@@ -6,26 +6,26 @@ window.runChecks = () => {
   };
   function start(i = 0) {
     if (tour18) tour18.paid = true;
-    level = i;
+    game.level = i;
     restart();
     return camps();
   }
   let c = start(),
-    b = blueArmy[0],
+    b = game.blueArmy[0],
     f = c[0].red;
   const baseline =
-    forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
+    game.forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
     c.map((o) => o.owned).join() +
     rng.seed;
   for (let a of c) if (!a.boss && !a.isHome) preview231(a);
   test(
     'pure preview',
     baseline ===
-      forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
+      game.forces.map((g) => [g.spirit, g.food, g.debt231, g.at?.id]).join() +
         c.map((o) => o.owned).join() +
         rng.seed,
   );
-  const red = enemyBase.red,
+  const red = game.enemyBase.red,
     goal = preview231(c[5]).rows.find((v) => v.f === red).b.after;
   conquered(c[5]);
   for (let i = 0; i < 40; i++) supplyTick(0.5);
@@ -53,8 +53,8 @@ window.runChecks = () => {
   supplyTick(0.5);
   test('route reopened', !(cutoff.risks231 & 2));
   c = start();
-  f = town.red;
-  b = blueArmy[0];
+  f = game.town.red;
+  b = game.blueArmy[0];
   const t = enemies.find((e) => e.kind === BANNER),
     u = enemies[0];
   u.x = t.x;
@@ -79,10 +79,10 @@ window.runChecks = () => {
   shock231(c[4], false);
   shock231(c[4], false);
   test('retake cap', b.spirit === r0 + 5 - 9);
-  unseal(town, '攻城');
-  if (contested(town)) unseal(town, '梯');
+  unseal(game.town, '攻城');
+  if (contested(game.town)) unseal(game.town, '梯');
   f.spirit = 50;
-  f.end13 = warClock + 3;
+  f.end13 = game.warClock + 3;
   changeSpirit(f, -11);
   test('stop at 39', !canRush13(f) && !charging13(f));
   f.spirit = 40;
@@ -100,26 +100,26 @@ window.runChecks = () => {
   muster13(b, true);
   test('cooldown', b.spirit === restored);
   c = start();
-  b = blueArmy[0];
-  f = town.red;
-  unseal(town, '攻城');
-  if (contested(town)) unseal(town, '梯');
+  b = game.blueArmy[0];
+  f = game.town.red;
+  unseal(game.town, '攻城');
+  if (contested(game.town)) unseal(game.town, '梯');
   p.z = 8;
   p.x = 0;
   enterOfficer();
   f.spirit = b.spirit = 60;
-  let other = blueArmy[2],
+  let other = game.blueArmy[2],
     initial = other.spirit;
   test('challenge', challenge12(false));
-  onCaptainDeath(general, false);
+  onCaptainDeath(game.general, false);
   test(
     'duel counted once ' + [b.spirit, f.spirit, other.spirit],
     b.spirit === 72 && f.spirit === 43 && other.spirit === initial + 10,
   );
-  test('low remains', morale === 30);
+  test('low remains', game.morale === 30);
   for (let i = 0; i < 3; i++) {
     c = start(i);
-    b = blueArmy[3];
+    b = game.blueArmy[3];
     let depot = c.find((q) => q.owned && q.post === 1);
     let begin = b.spirit;
     flagColor(depot, false);

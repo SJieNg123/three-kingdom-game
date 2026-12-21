@@ -1,22 +1,22 @@
 function trialSnapshot201() {
   const t = tour18.challenge;
-  const missed = ops14.result.indexOf(-1);
+  const missed = game.ops14.result.indexOf(-1);
   return {
     hero: playerId(),
-    rank: difficulty,
-    stage: level,
+    rank: game.difficulty,
+    stage: game.level,
     demo: tour18.demo,
-    won: victory,
-    kills,
-    duels: wins12,
-    orders: ops14.result.filter((n) => n > 0).length,
-    peak: record,
+    won: game.victory,
+    kills: game.kills,
+    duels: game.wins12,
+    orders: game.ops14.result.filter((n) => n > 0).length,
+    peak: game.record,
     trial: {
-      rescue: ops14.result[0],
+      rescue: game.ops14.result[0],
       breaks: spirit17.breaks,
       mounted: ride21.kos,
       parries: art16.parries,
-      raid: ops14.result[2],
+      raid: game.ops14.result[2],
       lostOrder: titles14[missed],
       gateLost: t.gateLost,
       demon: t.demon,
@@ -26,7 +26,7 @@ function trialSnapshot201() {
   };
 }
 function toggleTrial201() {
-  if (phase !== 'play') return;
+  if (game.phase !== 'play') return;
   let t = tour18.challenge;
   t.pinned = !t.pinned;
   t.preview = 0;
@@ -38,7 +38,7 @@ $('track201').onclick = toggleTrial201;
 function drawTrial201() {
   const t = tour18.challenge,
     box = $('trial201');
-  const active = phase === 'play' && (t.pinned || t.preview > 0);
+  const active = game.phase === 'play' && (t.pinned || t.preview > 0);
   const control = $('track201'),
     hide = !$('hud').classList.contains('details');
   if (control.hidden !== hide) control.hidden = hide;
@@ -76,7 +76,7 @@ function resetTrial201() {
   const api = window.secret201,
     i = playerId(),
     has = api.has(i);
-  const match = api.stage(i) === level && difficulty === 2;
+  const match = api.stage(i) === game.level && game.difficulty === 2;
   tour18.challenge = {
     has,
     match,
@@ -243,7 +243,14 @@ function tintBlade19() {
 
   for (let [obj, pair] of enamel19) if (obj.material === pair[1]) obj.material = pair[0];
   if (!legendary19()) return;
-  let root = guest >= 5 ? armory22[guest - 5] : scholar ? fan : guan ? dragonArm : oldBlade;
+  let root =
+    game.guest >= 5
+      ? armory22[game.guest - 5]
+      : game.scholar
+        ? fan
+        : game.guan
+          ? dragonArm
+          : oldBlade;
   root.traverse((o) => {
     if (!o.isMesh || !o.material?.emissive) return;
     let pair = enamel19.get(o);
@@ -256,10 +263,10 @@ function tintBlade19() {
     mat.emissive.set(
       specialWeapon201()
         ? relicHues201[playerId()]
-        : scholar
+        : game.scholar
           ? '#00aa85'
-          : guan
-            ? demon
+          : game.guan
+            ? game.demon
               ? '#8c27da'
               : '#3675cd'
             : '#ff5916',
@@ -270,14 +277,20 @@ function tintBlade19() {
 }
 function echo19(lightning) {
   if (specialWeapon201() && playerId() === 3) return;
-  if (!legendary19() || gate || contested(town) || roundEnd || (lightning && war19.thunder > 0))
+  if (
+    !legendary19() ||
+    game.gate ||
+    contested(game.town) ||
+    game.roundEnd ||
+    (lightning && war19.thunder > 0)
+  )
     return;
   if (lightning) war19.thunder = specialWeapon201() ? 3 : 5;
   war19.echo = {
     x: p.x,
     z: p.z,
     dir: p.dir,
-    town,
+    town: game.town,
     bout,
     lightning,
     delay: lightning ? 0 : 0.8,
@@ -285,7 +298,14 @@ function echo19(lightning) {
   };
 }
 function detonate19(q) {
-  if (q.town !== town || q.bout !== bout || bout?.done || roundEnd || gate || contested(town))
+  if (
+    q.town !== game.town ||
+    q.bout !== bout ||
+    bout?.done ||
+    game.roundEnd ||
+    game.gate ||
+    contested(game.town)
+  )
     return;
   let thunder = q.lightning,
     r = thunder ? 7 : specialWeapon201() ? 10 : 8,
@@ -296,7 +316,7 @@ function detonate19(q) {
   function affect(e) {
     if (!e || e.health <= 0 || e.escaped || e.body?.roll > 0) return;
     let d = dirDistance(q, e),
-      boss = e === general;
+      boss = e === game.general;
     if (
       d > r ||
       (thunder && (q.x - e.x) * sin(q.dir) + (q.z - e.z) * cos(q.dir) < d * cos(span / 2))
@@ -314,14 +334,14 @@ function detonate19(q) {
       hurl(e, q, 6);
     }
   }
-  affect(general);
+  affect(game.general);
   if (!bout) for (let e of targets14()) affect(e);
   if (hits) {
-    combo += hits;
-    record = max(record, combo);
-    comboTime = 3.35;
-    pop = 0.19;
-    shake = max(shake, 0.09);
+    game.combo += hits;
+    game.record = max(game.record, game.combo);
+    game.comboTime = 3.35;
+    game.pop = 0.19;
+    game.shake = max(game.shake, 0.09);
     capture();
   }
 }

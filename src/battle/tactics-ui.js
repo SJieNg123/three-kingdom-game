@@ -3,12 +3,12 @@ function status24(o) {
   const sec =
     o.phase === 'road' || (o.phase === 'gate' && o.c.red)
       ? ''
-      : ' ' + Math.ceil(max(0, o.ends - warClock)) + '秒';
+      : ' ' + Math.ceil(max(0, o.ends - game.warClock)) + '秒';
   return label + sec;
 }
 function warSignal24() {
   const el = $('signal24');
-  el.hidden = mapOpen || bout || (!plan24 && !foe24);
+  el.hidden = game.mapOpen || bout || (!plan24 && !foe24);
   if (el.hidden) return;
   const text = [plan24, foe24]
     .filter(Boolean)
@@ -33,37 +33,41 @@ function warSignal24() {
   }
 }
 function uiMode24() {
-  $('dispatch').classList.toggle('ops24', board24);
-  $('open24').textContent = board24 ? '軍團調度　F' : '戰術部署　F';
-  $('open24').setAttribute('aria-pressed', board24);
-  $('choices24').hidden = $('planInfo24').hidden = !board24;
+  $('dispatch').classList.toggle('ops24', game.board24);
+  $('open24').textContent = game.board24 ? '軍團調度　F' : '戰術部署　F';
+  $('open24').setAttribute('aria-pressed', game.board24);
+  $('choices24').hidden = $('planInfo24').hidden = !game.board24;
 }
 function toggleBoard24() {
-  if (!mapOpen) return;
-  board24 = !board24;
-  brief231 = false;
-  if (board24) {
+  if (!game.mapOpen) return;
+  game.board24 = !game.board24;
+  game.brief231 = false;
+  if (game.board24) {
     if (plan24) {
-      kind24 = plan24.k;
-      site24 = plan24.c;
-      unit24 = blueArmy.indexOf(plan24.team[0]);
-      if (kind24 === 3) mate24 = blueArmy.indexOf(plan24.team[1]);
+      game.kind24 = plan24.k;
+      game.site24 = plan24.c;
+      game.unit24 = game.blueArmy.indexOf(plan24.team[0]);
+      if (game.kind24 === 3) game.mate24 = game.blueArmy.indexOf(plan24.team[1]);
     } else {
-      site24 = town || pin || camps().find((c) => live(c.red)) || homeBase;
-      const avail = blueArmy.slice(0, 3).filter(full24);
+      game.site24 = game.town || game.pin || camps().find((c) => live(c.red)) || game.homeBase;
+      const avail = game.blueArmy.slice(0, 3).filter(full24);
       const f =
-        selected >= 0 && blueArmy.slice(0, 3).includes(forces[selected])
-          ? forces[selected]
-          : avail.find((f) => f.at === site24) || avail[0] || blueArmy[0];
-      unit24 = blueArmy.indexOf(f);
-      mate24 = blueArmy.indexOf(avail.find((g) => g !== f) || blueArmy[(unit24 + 1) % 3]);
+        game.selected >= 0 && game.blueArmy.slice(0, 3).includes(game.forces[game.selected])
+          ? game.forces[game.selected]
+          : avail.find((f) => f.at === game.site24) || avail[0] || game.blueArmy[0];
+      game.unit24 = game.blueArmy.indexOf(f);
+      game.mate24 = game.blueArmy.indexOf(
+        avail.find((g) => g !== f) || game.blueArmy[(game.unit24 + 1) % 3],
+      );
     }
   }
-  selected = -1;
+  game.selected = -1;
   showOrders();
 }
 function team24() {
-  return kind24 === 3 ? [blueArmy[unit24], blueArmy[mate24]] : [blueArmy[unit24]];
+  return game.kind24 === 3
+    ? [game.blueArmy[game.unit24], game.blueArmy[game.mate24]]
+    : [game.blueArmy[game.unit24]];
 }
 function select24(act) {
   if (act === 'cancel' && plan24) {
@@ -73,32 +77,32 @@ function select24(act) {
   }
   if (plan24) return;
   if (act === 'issue') {
-    if (muster24(ticket24(kind24, site24, team24()))) toggleChart();
+    if (muster24(ticket24(game.kind24, game.site24, team24()))) toggleChart();
     else showOrders();
     return;
   }
   const n = act.endsWith('-') ? -1 : 1;
   if (act.startsWith('site')) {
     const all = camps();
-    site24 = all[(all.indexOf(site24) + n + all.length) % all.length];
+    game.site24 = all[(all.indexOf(game.site24) + n + all.length) % all.length];
   } else if (act.startsWith('unit')) {
-    unit24 = (unit24 + n + 3) % 3;
-    if (mate24 === unit24) mate24 = (mate24 + 3 - n) % 3;
+    game.unit24 = (game.unit24 + n + 3) % 3;
+    if (game.mate24 === game.unit24) game.mate24 = (game.mate24 + 3 - n) % 3;
   } else if (act.startsWith('mate')) {
     do {
-      mate24 = (mate24 + n + 3) % 3;
-    } while (mate24 === unit24);
-  } else if (act.startsWith('kind')) kind24 = (kind24 + 4 + n) % 4;
-  else if (/^[0-3]$/.test(act)) kind24 = +act;
+      game.mate24 = (game.mate24 + n + 3) % 3;
+    } while (game.mate24 === game.unit24);
+  } else if (act.startsWith('kind')) game.kind24 = (game.kind24 + 4 + n) % 4;
+  else if (/^[0-3]$/.test(act)) game.kind24 = +act;
   showOrders();
 }
 function key24(k, repeat) {
-  if (!mapOpen) return false;
+  if (!game.mapOpen) return false;
   if (k === 'KeyF') {
     if (!repeat) toggleBoard24();
     return true;
   }
-  if (!board24) return false;
+  if (!game.board24) return false;
   const a = {
     ArrowLeft: 'site-',
     ArrowRight: 'site+',
@@ -157,11 +161,11 @@ function selector24(act, label, value) {
   );
 }
 function showBoard24() {
-  const c = site24,
+  const c = game.site24,
     t = team24(),
-    q = ticket24(kind24, c, t),
-    a = arts24[kind24],
-    amb = kind24 === 1 && c.owned && !c.red;
+    q = ticket24(game.kind24, c, t),
+    a = arts24[game.kind24],
+    amb = game.kind24 === 1 && c.owned && !c.red;
   $('choices24').innerHTML =
     '<h3>兵 法 四 策</h3>' +
     arts24
@@ -170,7 +174,7 @@ function showBoard24() {
           '<button data-act="' +
           i +
           '" aria-pressed="' +
-          (kind24 === i) +
+          (game.kind24 === i) +
           '" ' +
           (plan24 ? 'disabled' : '') +
           '>' +
@@ -192,10 +196,10 @@ function showBoard24() {
       f.name + '<small>士氣 ' + Math.round(f.spirit) + '</small>',
     );
   let info = amb ? '在敵軍抵達前設伏，削減兵力並阻敵七秒。' : a[2];
-  if (kind24 === 3 && !contested(c)) info = '兩軍到齊後，同時向守軍發起突擊。';
+  if (game.kind24 === 3 && !contested(c)) info = '兩軍到齊後，同時向守軍發起突擊。';
   const effect = amb
     ? '截斷進軍　敵軍士氣 −12'
-    : kind24 === 3 && !contested(c)
+    : game.kind24 === 3 && !contested(c)
       ? '士氣 −10　軍團攻擊 +50%'
       : a[3];
   const eta = q.eta ? '行軍約 ' + q.eta + ' 秒' : '已在據點';
@@ -231,22 +235,22 @@ function showBoard24() {
         '>下達軍令　Enter</button>');
   $('legend10').innerHTML =
     '<span style="color:#83e6ff">主軍</span>　' +
-    (kind24 === 3 ? '<span style="color:#ffd378">協軍</span>　' : '') +
+    (game.kind24 === 3 ? '<span style="color:#ffd378">協軍</span>　' : '') +
     '虛線為行軍路線';
   $('orderText').textContent = plan24
     ? '軍議暫停戰局　・　Tab 返回戰場'
     : '點選地圖據點　・　F 返回調度';
   $('objectives9').innerHTML =
     '軍團士氣須達 40。' +
-    (kind24 === 2
+    (game.kind24 === 2
       ? '敵軍士氣 80 以下才會追擊。'
-      : kind24 === 3
+      : game.kind24 === 3
         ? '兩軍合攻一次，削減城門最大耐久的 28%。'
-        : kind24 === 1
+        : game.kind24 === 1
           ? '我方據點可攔截來軍，交戰區則引敵入藍圈。'
           : '破門後兵分兩翼，合圍時打斷敵兵防禦。') +
     '<br>Q / E 切換主軍　' +
-    (kind24 === 3 ? 'R 切換協軍　' : '') +
+    (game.kind24 === 3 ? 'R 切換協軍　' : '') +
     '戰術結束後整備 18 秒。<br>' +
     (foe24
       ? '敵情　' + foe24.c.name + '・' + arts24[foe24.k][0] + '　' + status24(foe24)
@@ -259,11 +263,11 @@ for (let name of ['choices24', 'planInfo24'])
     if (b && !b.disabled) select24(b.dataset.act);
   };
 function paint24(a, X, Y) {
-  if (!site24) return;
+  if (!game.site24) return;
   a.save();
   const t = team24();
   t.forEach((f, i) => {
-    const path = plan24 ? f.route : route24(f, site24).path;
+    const path = plan24 ? f.route : route24(f, game.site24).path;
     let col = i ? '#ffd573' : '#69edff';
     a.beginPath();
     a.moveTo(X(f.x), Y(f.z));
@@ -295,7 +299,7 @@ function paint24(a, X, Y) {
   a.strokeStyle = '#ffdb79';
   a.lineWidth = 3;
   a.beginPath();
-  a.arc(X(site24.x), Y(site24.z), 34, 0, TAU);
+  a.arc(X(game.site24.x), Y(game.site24.z), 34, 0, TAU);
   a.stroke();
   a.restore();
 }

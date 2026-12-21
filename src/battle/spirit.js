@@ -11,9 +11,10 @@ const links17 = {
   黃忠: '穿雲箭雨',
   陳到: '白毦護陣',
 };
-const id17 = () => (scholar ? 2 : guan ? 1 : 0);
-const powered17 = () => (ult >= 0 ? spirit17?.super : spirit17?.awake > 0);
-const canCast17 = () => energy >= 100 && (!demon || (spirit17?.recast && spirit17.awake > 0));
+const id17 = () => (game.scholar ? 2 : game.guan ? 1 : 0);
+const powered17 = () => (game.ult >= 0 ? spirit17?.super : spirit17?.awake > 0);
+const canCast17 = () =>
+  game.energy >= 100 && (!game.demon || (spirit17?.recast && spirit17.awake > 0));
 function reset17() {
   spirit17 = {
     meter: 0,
@@ -50,23 +51,23 @@ function build17(n) {
   }
 }
 function parry17() {
-  if (guan && (demon > 0 || specialWeapon201())) echo19(true);
-  if (skill18(1, 2)) hp = min(heroBase.health, hp + 6);
+  if (game.guan && (game.demon > 0 || specialWeapon201())) echo19(true);
+  if (skill18(1, 2)) game.hp = min(heroBase.health, game.hp + 6);
   build17(14);
-  if (guan) {
-    hp = min(heroBase.health, hp + 8);
+  if (game.guan) {
+    game.hp = min(heroBase.health, game.hp + 8);
     spirit17.trait = 6;
     smallSparks(p, '#69ffbc');
   }
 }
 function brink17(old) {
   let a = spirit17;
-  if (hp <= 0) return;
-  build17((old - hp) * 0.75);
-  if (old > 25 && hp <= 25 && !a.saved) {
+  if (game.hp <= 0) return;
+  build17((old - game.hp) * 0.75);
+  if (old > 25 && game.hp <= 25 && !a.saved) {
     a.saved = true;
     a.desperate = 8;
-    energy = 100;
+    game.energy = 100;
     build17(100);
     gust(p, 6, TAU, 'fire');
     note(96, 36, 0.8, 0.65);
@@ -80,23 +81,23 @@ function power17() {
     ? 1
     : (powered17() ? 1.25 : 1) *
         (a.desperate ? 1.25 : 1) *
-        (a.trait && !scholar ? (guan ? 1.2 : 1.18) : 1);
+        (a.trait && !game.scholar ? (game.guan ? 1.2 : 1.18) : 1);
 }
 function wake17(auto = false) {
   let a = spirit17;
   if (
     !a ||
-    phase !== 'play' ||
-    mapOpen ||
+    game.phase !== 'play' ||
+    game.mapOpen ||
     guard15?.open ||
-    ops14?.open ||
+    game.ops14?.open ||
     art16?.open ||
-    roundEnd ||
-    cutTime ||
-    climb ||
-    blown ||
+    game.roundEnd ||
+    game.cutTime ||
+    game.climb ||
+    game.blown ||
     fighter.roll ||
-    ult >= 0 ||
+    game.ult >= 0 ||
     bout?.done ||
     bout?.intro > 0 ||
     a.awake > 0
@@ -106,15 +107,15 @@ function wake17(auto = false) {
     if (!auto) msg('命中敵人或完美格擋，累積覺醒', 1.35);
     return;
   }
-  if (!auto && automatic) mode(false);
+  if (!auto && game.automatic) mode(false);
   a.awake = 15;
   a.wakes++;
   a.meter = 0;
   a.recast = true;
-  energy = 100;
+  game.energy = 100;
   gust(p, 6.1, TAU, school16().kind);
-  flash = max(flash, 0.23);
-  shake = 0.095;
+  game.flash = max(game.flash, 0.23);
+  game.shake = 0.095;
   for (let i = 0; i < 63; i++) {
     let t = i * 2.4;
     emit(
@@ -133,7 +134,9 @@ function wake17(auto = false) {
   for (let i = 0; i < 3; i++)
     note(220 * (1 + i * 0.5), 440 * (1 + i * 0.5), 0.65, 0.24, i * 0.08, 0, 'triangle');
   msg(
-    '覺 醒　・　' + (guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][guest - 5] : names17[id17()]) + '降臨',
+    '覺 醒　・　' +
+      (game.guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][game.guest - 5] : names17[id17()]) +
+      '降臨',
     1.19,
   );
 }
@@ -152,17 +155,25 @@ function clock17(dt) {
   ])
     a[k] = max(0, a[k] - dt);
   if (
-    automatic &&
+    game.automatic &&
     a.meter >= 100 &&
-    (bout || contested(town) || (!gate && armyHere) || enemies14())
+    (bout || contested(game.town) || (!game.gate && game.armyHere) || enemies14())
   )
     wake17(true);
 }
 function near17() {
-  if (bout || gate || !armyHere || !town?.red || contested(town) || spirit17.linkCD) return null;
+  if (
+    bout ||
+    game.gate ||
+    !game.armyHere ||
+    !game.town?.red ||
+    contested(game.town) ||
+    spirit17.linkCD
+  )
+    return null;
   let best = null,
     range = 18;
-  for (let s of friendly) {
+  for (let s of game.friendly) {
     if (!s.leader || !activeFriend(s) || !links17[s.army.name]) continue;
     let d = dirDistance(s, p);
     if (d <= range) {
@@ -179,10 +190,10 @@ function cast17() {
   if (a.super) a.casts++;
   a.ally = near17();
   a.linkName = '';
-  a.show = scholar ? 1.32 : 0.97;
+  a.show = game.scholar ? 1.32 : 0.97;
   $('artName17').textContent =
-    guest >= 5
-      ? (a.super ? awakened22 : battleNames22)[guest - 5]
+    game.guest >= 5
+      ? (a.super ? awakened22 : battleNames22)[game.guest - 5]
       : a.super
         ? skills17[id17()]
         : ['炎爆', '魔關羽', '空城絕響'][id17()];
@@ -200,10 +211,10 @@ function join17() {
   if (
     !s ||
     bout ||
-    gate ||
-    !armyHere ||
-    !town?.red ||
-    contested(town) ||
+    game.gate ||
+    !game.armyHere ||
+    !game.town?.red ||
+    contested(game.town) ||
     !activeFriend(s) ||
     dirDistance(s, p) > 18 ||
     a.linkCD
@@ -224,7 +235,7 @@ function join17() {
   note(496, 992, 0.32, 0.3);
   note(748, 1496, 0.34, 0.22, 0.12);
   if (effect === 3) {
-    hp = min(heroBase.health, hp + 15);
+    game.hp = min(heroBase.health, game.hp + 15);
     a.shield = 8;
     return;
   }
@@ -245,8 +256,8 @@ function join17() {
       e.health = max(0, e.health - dmg(112, resistance(e)));
       if (!e.health) {
         fallen231(e);
-        aidKills++;
-        dealFallen(town, 1);
+        game.aidKills++;
+        dealFallen(game.town, 1);
         hurl(e, p, 4);
         e.vy = 5;
         shatter(e);
@@ -261,13 +272,13 @@ function blast17() {
   a.cz = p.z;
   join17();
   if (a.super) note(92, 23, 1.21, 0.74, 0, 0.45);
-  if (guest >= 5) {
+  if (game.guest >= 5) {
     knock(true);
-    songIndex++;
+    game.songIndex++;
     return;
   }
-  if (scholar) return;
-  if (guan) {
+  if (game.scholar) return;
+  if (game.guan) {
     demonPower();
     if (a.super) knock(true);
     else capture();
@@ -280,9 +291,9 @@ function impact17(e, m, big, blocked, boss) {
   let a = spirit17;
   if (blocked) {
     a.breaks++;
-    if (guest === 6 && legendary19()) {
-      hp = min(heroBase.health, hp + (specialWeapon201() ? 5 : 3));
-      if (specialWeapon201()) energy = min(100, energy + 6);
+    if (game.guest === 6 && legendary19()) {
+      game.hp = min(heroBase.health, game.hp + (specialWeapon201() ? 5 : 3));
+      if (specialWeapon201()) game.energy = min(100, game.energy + 6);
     }
     if (boss) {
       e.guard = 0;
@@ -295,16 +306,16 @@ function impact17(e, m, big, blocked, boss) {
       a.lock = 0.15;
       note(1900, 455, 0.24, 0.31, 0, 0.23);
       note(167, 47, 0.24, 0.46);
-      shake = max(shake, 0.09);
+      game.shake = max(game.shake, 0.09);
     }
   }
   if (e.health <= 0) return;
-  if (scholar && !m && fighter.streak === 4) {
+  if (game.scholar && !m && fighter.streak === 4) {
     a.trait = 4;
     e.exposed = max(4, e.exposed || 0);
   }
-  let strong = big || m?.charged || m?.type === 9 || (powered17() && finale);
-  if (!strong || m?.type === 1 || (scholar && m?.type === 2)) return;
+  let strong = big || m?.charged || m?.type === 9 || (powered17() && game.finale);
+  if (!strong || m?.type === 1 || (game.scholar && m?.type === 2)) return;
   if (boss) {
     if (((big && powered17()) || blocked) && !e.knockTime) hurl(e, p, 5.5);
   } else {
@@ -391,29 +402,42 @@ function draw17(dt) {
     base = circles17[0],
     blast = circles17[1],
     n = 0;
-  let hue = guest >= 5 ? palette22[guest - 5] : scholar ? '#4effcd' : guan ? '#cb85ff' : '#ff9625',
-    tone = a.desperate ? '#ff5434' : demon ? hue : school16().color;
+  let hue =
+      game.guest >= 5
+        ? palette22[game.guest - 5]
+        : game.scholar
+          ? '#4effcd'
+          : game.guan
+            ? '#cb85ff'
+            : '#ff9625',
+    tone = a.desperate ? '#ff5434' : game.demon ? hue : school16().color;
   let hot = powered17(),
-    chant = scholar && ult >= 0,
-    charge = ult >= 0 && ult < 0.52;
+    chant = game.scholar && game.ult >= 0,
+    charge = game.ult >= 0 && game.ult < 0.52;
   base.visible = !!(hot || a.desperate || a.shield || chant || charge);
   if (base.visible) {
-    let r = chant ? 4.5 + sin(ult * TAU * 2) * 0.48 : charge ? 4.8 - ult * 5 : mounted ? 2.2 : 1.6;
+    let r = chant
+      ? 4.5 + sin(game.ult * TAU * 2) * 0.48
+      : charge
+        ? 4.8 - game.ult * 5
+        : game.mounted
+          ? 2.2
+          : 1.6;
     base.position.set(p.x, 0.087, p.z);
     base.scale.setScalar(r);
-    base.rotation.z = time * (chant ? 1.27 : 0.57);
+    base.rotation.z = game.time * (chant ? 1.27 : 0.57);
     base.material.color.set(chant ? hue : a.shield && !hot ? '#66caff' : tone);
-    base.material.opacity = chant ? 0.82 : 0.59 + 0.18 * sin(time * 5);
+    base.material.opacity = chant ? 0.82 : 0.59 + 0.18 * sin(game.time * 5);
     for (let i = 0; i < 12; i++) {
-      let t = i * 2.4 + time * 1.68,
-        u = (time * 1.12 + i / 12) % 1,
+      let t = i * 2.4 + game.time * 1.68,
+        u = (game.time * 1.12 + i / 12) % 1,
         d = 1.23 + u * 0.41,
         h = sin(PI * u);
       put(
         shards17,
         n++,
         p.x + d * sin(t),
-        0.25 + u * 2.36 + ride,
+        0.25 + u * 2.36 + game.ride,
         p.z + d * cos(t),
         0.036,
         0.23 * h,
@@ -432,11 +456,11 @@ function draw17(dt) {
       r = (a.super ? 12 : 8) * (0.18 + 0.82 * (1 - (1 - u) ** 3));
     blast.position.set(a.cx, 0.099, a.cz);
     blast.scale.setScalar(r);
-    blast.rotation.z = -time * 0.64;
+    blast.rotation.z = -game.time * 0.64;
     blast.material.color.set(hue);
     blast.material.opacity = 0.94 * (1 - u);
     for (let i = 0; i < 24; i++) {
-      let t = (i * TAU) / 24 + u * (guan ? 1.6 : 0.34),
+      let t = (i * TAU) / 24 + u * (game.guan ? 1.6 : 0.34),
         d = r * (0.8 + 0.17 * sin(i * 16)),
         l = sin(u * PI) * (a.super ? 3.1 : 1.72) * (0.82 + 0.37 * sin(9 * i));
       put(
@@ -450,9 +474,9 @@ function draw17(dt) {
         0.09,
         i % 3 ? hue : '#fff5bc',
         false,
-        scholar ? 1.46 : 0.46,
+        game.scholar ? 1.46 : 0.46,
         t,
-        guan ? 0.76 : 0.17,
+        game.guan ? 0.76 : 0.17,
       );
     }
   }
@@ -479,7 +503,7 @@ function obstruct17(o) {
   let dx = o.x - camera.position.x,
     dz = o.z - camera.position.z;
   if (dx * dx + dz * dz < 5.76) return true;
-  if (ult < 0) return false;
+  if (game.ult < 0) return false;
   let u = p.x - camera.position.x,
     v = p.z - camera.position.z,
     len = u * u + v * v;
@@ -510,7 +534,7 @@ function hud17() {
   if (a.desperate) lines.push('背水一戰 ' + Math.ceil(a.desperate) + '秒');
   if (a.trait)
     lines.push(
-      (guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][guest - 5] : names17[id17()]) +
+      (game.guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][game.guest - 5] : names17[id17()]) +
         ' ' +
         Math.ceil(a.trait) +
         '秒',
@@ -519,12 +543,12 @@ function hud17() {
   if (s) lines.push('K　' + s.army.name + '合擊');
   else if (a.linkCD && !bout) lines.push('合擊 ' + Math.ceil(a.linkCD) + '秒');
   $('ribbon17').textContent = lines.join('　·　');
-  $('ribbon17').hidden = !lines.length || lootNoteTime > 0 || !$('qinCount').hidden;
+  $('ribbon17').hidden = !lines.length || game.lootNoteTime > 0 || !$('qinCount').hidden;
   let q = $('reveal17');
   q.hidden = !(a.show > 0);
   $('hud').classList.toggle('casting17', !q.hidden);
   if (!q.hidden) {
-    let u = smooth(((scholar ? 1.32 : 0.97) - a.show) / 0.16);
+    let u = smooth(((game.scholar ? 1.32 : 0.97) - a.show) / 0.16);
     q.style.opacity = min(u, smooth(a.show / 0.19));
     q.style.transform = 'translateX(' + (u - 1) * 230 + 'px) rotate(-4deg)';
     $('face17').style.transform = 'scale(' + (1.04 + a.show * 0.12) + ')';
@@ -552,21 +576,21 @@ function page17(second) {
   $('moves16').hidden = second;
   $('swap17').textContent = second ? '連招與身法' : '覺醒與合擊';
   if (!second) return;
-  if (guest >= 5) {
-    $('trait17').textContent = tips22[guest - 5];
+  if (game.guest >= 5) {
+    $('trait17').textContent = tips22[game.guest - 5];
     $('super17').textContent =
-      awakened22[guest - 5] +
+      awakened22[game.guest - 5] +
       '　・　' +
       [
         '三輪龍捲覆蓋半徑擴大 25%。',
         '震退半徑擴大 25%，護身減傷 25%。',
         '四輪箭雨半徑再擴大 25%。',
-      ][guest - 5];
+      ][game.guest - 5];
     return;
   }
   let skill = skills17[id17()];
   $('trait17').textContent =
-    (guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][guest - 5] : names17[id17()]) +
+    (game.guest >= 5 ? ['龍膽', '猛虎', '鷹眼'][game.guest - 5] : names17[id17()]) +
     '　・　' +
     [
       '一擊命中八名敵人，攻擊提高 18%，持續 5 秒。',

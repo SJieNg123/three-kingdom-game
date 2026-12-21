@@ -5,7 +5,7 @@ function inside252(c, o) {
 }
 function clear252(a, b) {
   const r = edge252 + lip252 - 0.05;
-  for (const c of atlas.forts) {
+  for (const c of game.atlas.forts) {
     let lo = 0,
       hi = 1;
     for (const k of ['x', 'z']) {
@@ -31,7 +31,7 @@ function clear252(a, b) {
 function graph252() {
   const pts = [],
     r = edge252 + 4;
-  for (const c of atlas.forts)
+  for (const c of game.atlas.forts)
     for (const x of [-r, r]) for (const z of [-r, r]) pts.push({ x: c.x + x, z: c.z + z });
   const cost = pts.map((a) =>
     pts.map((b) => (a === b ? 0 : clear252(a, b) ? dirDistance(a, b) : Infinity)),
@@ -46,7 +46,7 @@ function graph252() {
           via[i][j] = via[i][k];
         }
       }
-  atlas.graph = { pts, cost, via };
+  game.atlas.graph = { pts, cost, via };
 }
 function openPath252(o, dest, blue = true, safe = false) {
   // In avoid-enemy mode prefer approaches supported by a friendly road.
@@ -54,16 +54,16 @@ function openPath252(o, dest, blue = true, safe = false) {
     if (!g || !safe) return 0;
     const r = trackAt(outward(g, 0, 12));
     let cost = r?.network === (blue ? 1 : -1) ? 0 : r ? 13 : 21;
-    for (const a of forces)
+    for (const a of game.forces)
       if (live(a) && a.blue !== blue && a.goal && dirDistance(a, g) < 45) cost += 56;
     return cost;
   };
-  const start = atlas.forts.find((c) => inside252(c, o));
+  const start = game.atlas.forts.find((c) => inside252(c, o));
   if (start === dest) return [dest.node];
   const out = (g) => ({ ...outward(g, 0, 4.5), via252: g });
   const from = start ? start.entries.map(out) : [{ x: o.x, z: o.z }];
   const to = dest.post ? [dest.node] : dest.entries.map(out);
-  const { pts, cost, via } = atlas.graph;
+  const { pts, cost, via } = game.atlas.graph;
   let best = Infinity,
     path = [];
   for (const a of from)
@@ -110,25 +110,25 @@ function legs252(o, ids, blue) {
   return result;
 }
 function routeTo(dest) {
-  if (!atlas || !dest) return [];
+  if (!game.atlas || !dest) return [];
   return [{ x: p.x, z: p.z }, ...openPath252(p, dest, true, secureRoute)];
 }
 function guideTarget() {
-  if (!goalTown || !route.length) return null;
-  if (!automatic && warClock > tripClock) {
-    tripClock = warClock + 0.6;
-    const a = route[max(0, pathIndex - 1)],
-      b = route[pathIndex],
+  if (!game.goalTown || !game.route.length) return null;
+  if (!game.automatic && game.warClock > game.tripClock) {
+    game.tripClock = game.warClock + 0.6;
+    const a = game.route[max(0, game.pathIndex - 1)],
+      b = game.route[game.pathIndex],
       u = b.x - a.x,
       v = b.z - a.z;
     const t = clamp(((p.x - a.x) * u + (p.z - a.z) * v) / max(0.01, u * u + v * v));
     if (hypot(p.x - a.x - u * t, p.z - a.z - v * t) > 9) {
-      route = routeTo(goalTown);
-      pathIndex = 0;
+      game.route = routeTo(game.goalTown);
+      game.pathIndex = 0;
     }
   }
-  let next = route[pathIndex];
-  while (pathIndex < route.length - 1 && dirDistance(next, p) < 1.4) next = route[++pathIndex];
+  let next = game.route[game.pathIndex];
+  while (game.pathIndex < game.route.length - 1 && dirDistance(next, p) < 1.4) next = game.route[++game.pathIndex];
   return next;
 }
 function guideWalk() {
@@ -168,8 +168,8 @@ function approach252(f, n, step) {
 }
 
 function planTrip(dest = null) {
-  if (!dest && raidAlarm) dest = homeBase;
-  let candidates = atlas.cities.filter((c) => c.red);
+  if (!dest && game.raidAlarm) dest = game.homeBase;
+  let candidates = game.atlas.cities.filter((c) => c.red);
   if (candidates.length > 1) candidates = candidates.filter((c) => c.champion == null);
   if (!dest) {
     let best = Infinity;
@@ -184,7 +184,7 @@ function planTrip(dest = null) {
       }
     }
   }
-  goalTown = dest;
-  route = routeTo(dest);
-  pathIndex = 0;
+  game.goalTown = dest;
+  game.route = routeTo(dest);
+  game.pathIndex = 0;
 }

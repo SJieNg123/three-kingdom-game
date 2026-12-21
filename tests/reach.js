@@ -19,7 +19,7 @@ window.runChecks = () => {
   };
   function battle() {
     if (tour18) tour18.paid = true;
-    level = 0;
+    game.level = 0;
     restart();
     p.dir = 0;
     fighter.invul = 9;
@@ -27,7 +27,7 @@ window.runChecks = () => {
 
   // ---- Archers on the wall walk ----
   battle();
-  const s = town.siege,
+  const s = game.town.siege,
     a = s.archers[0];
   const under = outward(s.port, a.l, 0.5);
   p.x = under.x;
@@ -45,10 +45,10 @@ window.runChecks = () => {
   ok('but still strikes the gate', s.hp < gate0);
   siegeAttack(6.37, 10, true, false);
   ok('a ground swing spares them too', a.hp === 2);
-  guest = 7;
+  game.guest = 7;
   siegeAttack(6.37, 10, true, false);
   ok('arrows reach the wall walk', a.hp < 2);
-  guest = 0;
+  game.guest = 0;
   a.hp = 2;
   fighter.jumpY = deck251 - 1;
   siegeAttack(6.37, 10, true, false);
@@ -57,7 +57,8 @@ window.runChecks = () => {
 
   // ---- Soldiers in the air ----
   battle();
-  for (let i = 0; i < 4 && contested(town); i++) woundGate(town, town.siege.max, '兵刃');
+  for (let i = 0; i < 4 && contested(game.town); i++)
+    woundGate(game.town, game.town.siege.max, '兵刃');
   const e = enemies.find((u) => u.health > 0 && u.kind === SPEAR);
   const hold = (y) => {
     e.x = p.x;
@@ -87,17 +88,18 @@ window.runChecks = () => {
 
   // ---- Officers knocked into the air ----
   battle();
-  for (let i = 0; i < 4 && contested(town); i++) woundGate(town, town.siege.max, '兵刃');
-  for (let i = 0; i < 900 && !general; i++) simulate(1 / 60);
-  p.x = general.x;
-  p.z = general.z + 2;
-  hurl(general, p, 5.5);
-  for (let i = 0; i < 90 && airHeight(general) < 2.8; i++) simulate(1 / 60);
-  ok('officer rises above reach', airHeight(general) > REACH.melee, airHeight(general));
+  for (let i = 0; i < 4 && contested(game.town); i++)
+    woundGate(game.town, game.town.siege.max, '兵刃');
+  for (let i = 0; i < 900 && !game.general; i++) simulate(1 / 60);
+  p.x = game.general.x;
+  p.z = game.general.z + 2;
+  hurl(game.general, p, 5.5);
+  for (let i = 0; i < 90 && airHeight(game.general) < 2.8; i++) simulate(1 / 60);
+  ok('officer rises above reach', airHeight(game.general) > REACH.melee, airHeight(game.general));
   ok('a ground swing misses him', officerHit(false, 99) === 0);
-  for (let i = 0; i < 120 && general.airTime > 0; i++) simulate(1 / 60);
-  general.guard = 0;
-  general.body.evade = 0;
+  for (let i = 0; i < 120 && game.general.airTime > 0; i++) simulate(1 / 60);
+  game.general.guard = 0;
+  game.general.body.evade = 0;
   ok('once down he can be struck', officerHit(false, 99) > 0);
   return checks;
 };

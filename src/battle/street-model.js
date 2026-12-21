@@ -225,9 +225,9 @@ function scene25(s, active) {
       if (!kegs[i].visible) continue;
       kegs[i].position.set(k.l / door251, 0, k.d / city252);
       let q = outward(s.port, k.l, k.d),
-        r = 1.36 + 0.12 * sin(time * 6);
+        r = 1.36 + 0.12 * sin(game.time * 6);
       put(marker, count++, q.x, 0.039, q.z, r, r, 1, '#ffac34', false, -PI / 2);
-      if (!mapOpen && Math.floor(time * 36) % 2)
+      if (!game.mapOpen && Math.floor(game.time * 36) % 2)
         emit(0, q.x, 2.32 * rise252, q.z, 0.2, 1.5, 0.24, 0.51, 0.045, '#ffbc31');
     }
   }

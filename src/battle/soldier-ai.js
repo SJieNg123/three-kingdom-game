@@ -7,7 +7,7 @@ function roster23(id) {
   if (k === 2 || k === 16 || k === 31) return IRON23;
   if (k === 9 || k === 22 || k === 37) return BOLT23;
   if (k === 15 || k === 33 || k === 44)
-    return level === 0 ? RIDER23 : level === 1 ? BOLT23 : IRON23;
+    return game.level === 0 ? RIDER23 : game.level === 1 ? BOLT23 : IRON23;
 }
 function chief23(e) {
   return e.kind === ELITE23 && e.id % 48 === 10;
@@ -66,10 +66,10 @@ function bolt23(e) {
     life: 0.96,
     attack: offensive(e),
   });
-  if (time > arrowSound) {
+  if (game.time > game.arrowSound) {
     note(1730, 397, 0.12, 0.17, 0, 0.85);
     note(390, 85, 0.092, 0.15);
-    arrowSound = time + 0.09;
+    game.arrowSound = game.time + 0.09;
   }
 }
 function march23(e, x, z, pace, dt) {
@@ -101,7 +101,7 @@ function special23(e, t, d, urge, dt) {
     }
     return false;
   }
-  if (rider && (e.unhorsed23 || town.red?.spirit < 40)) {
+  if (rider && (e.unhorsed23 || game.town.red?.spirit < 40)) {
     if (e.stage23) cancel23(e);
     return false;
   }
@@ -129,15 +129,16 @@ function special23(e, t, d, urge, dt) {
           e.struck23 = true;
           if (target !== p) hurtFriend(target, offensive(e) * 3.6, e);
           else if (fighter.jumpY < 1.32 && hurtHero(offensive(e) * 1.35)) {
-            blown = 0.29;
-            blowX = x * 12;
-            blowZ = z * 12;
+            game.blown = 0.29;
+            game.blowX = x * 12;
+            game.blowZ = z * 12;
           }
         }
       }
       if (
         e.travel23 < 0.01 ||
-        max(abs(e.x + e.vx * dt - town.x), abs(e.z + e.vz * dt - town.z)) > 21.69 * land251
+        max(abs(e.x + e.vx * dt - game.town.x), abs(e.z + e.vz * dt - game.town.z)) >
+          21.69 * land251
       )
         release23(e, 3.25);
       return true;
@@ -172,7 +173,7 @@ function special23(e, t, d, urge, dt) {
         );
       note(98, 24, 0.25, 0.21, 0, 0.34);
       if (fighter.jumpY < 0.87 && dirDistance(o, p) < 1.87) hurtHero(offensive(e) * 1.29);
-      for (let s of friendly)
+      for (let s of game.friendly)
         if (activeFriend(s) && dirDistance(o, s) < 1.87) hurtFriend(s, offensive(e) * 2.7, e);
       release23(e, 2.34);
     }
@@ -185,10 +186,13 @@ function special23(e, t, d, urge, dt) {
     return true;
   }
   const guard =
-    heavy && !e.swing23 && d < 7 * guard231(town.red) && e.wait > 0.25 / guard231(town.red);
+    heavy &&
+    !e.swing23 &&
+    d < 7 * guard231(game.town.red) &&
+    e.wait > 0.25 / guard231(game.town.red);
   e.guard = guard ? 0.19 : 0;
   let radial = clamp(d - e.slot, -1, 1),
-    side = bolt ? 0.46 * sin(e.id + time) : 0;
+    side = bolt ? 0.46 * sin(e.id + game.time) : 0;
   march23(
     e,
     (-sin(e.dir) * radial + cos(e.dir) * side) * 2,
@@ -215,14 +219,14 @@ function actionAI(e, dt) {
   else e.dir = aim23;
   let urge =
     e.will *
-    redDrive *
-    (fighting24(foe24, town) && detachment24(e) ? 1.3 : 1) *
+    game.redDrive *
+    (fighting24(foe24, game.town) && detachment24(e) ? 1.3 : 1) *
     (incident14(2) ? 1.28 : 1) *
-    (morale > 0 ? 0.75 : 1);
+    (game.morale > 0 ? 0.75 : 1);
   if (e.kind >= RIDER23 && special23(e, target, d, urge, dt)) return;
   e.wait -= dt * urge;
   e.guardWait -= dt;
-  if (gate) {
+  if (game.gate) {
     e.charge = e.guard = 0;
     e.dir += PI;
   } else {
@@ -231,8 +235,8 @@ function actionAI(e, dt) {
       if (!e.guard) e.guardWait = rand(2.6, 4.7);
     } else if (!e.charge) {
       if (inRange && e.wait <= 0) e.charge = 0.001;
-      else if (shield && d < 7.4 * guard231(town.red) && e.guardWait <= 0)
-        e.guard = rand(0.84, 1.46) * guard231(town.red);
+      else if (shield && d < 7.4 * guard231(game.town.red) && e.guardWait <= 0)
+        e.guard = rand(0.84, 1.46) * guard231(game.town.red);
     }
     if (e.charge > 0) {
       let old = e.charge,
@@ -256,27 +260,27 @@ function actionAI(e, dt) {
       }
     }
   }
-  if (charging13(town.red) && !ranged) rate *= 2.25;
+  if (charging13(game.town.red) && !ranged) rate *= 2.25;
   let attacking = e.charge > 0,
     slow = e.guard > 0 || (ranged && attacking);
   let moveScale = slow ? 0.5 : attacking ? 0 : 1;
   let radial = clamp((d - e.slot) * 2, -1, 1),
     lateral = ranged
-      ? sin(time + e.id) * 0.54
+      ? sin(game.time + e.id) * 0.54
       : sin(e.id * 127.7) * (0.09 + 0.35 * clamp(1 - d / 11));
   let norm = max(1, hypot(radial, lateral));
-  let vx = gate ? (3.55 * dx) / d : (rate * (-dx * radial - dz * lateral)) / (d * norm);
-  let vz = gate ? (3.55 * dz) / d : (rate * (-dz * radial + dx * lateral)) / (d * norm);
+  let vx = game.gate ? (3.55 * dx) / d : (rate * (-dx * radial - dz * lateral)) / (d * norm);
+  let vz = game.gate ? (3.55 * dz) / d : (rate * (-dz * radial + dx * lateral)) / (d * norm);
   e.vx = vx * moveScale;
   e.vz = vz * moveScale;
   redRank13(e, target, dt);
-  if (charging13(town.red) && !ranged && d < 1.93 && e.stamp13 !== town.red.stamp13) {
-    e.stamp13 = town.red.stamp13;
+  if (charging13(game.town.red) && !ranged && d < 1.93 && e.stamp13 !== game.town.red.stamp13) {
+    e.stamp13 = game.town.red.stamp13;
     if (target !== p) hurtFriend(target, offensive(e) * 2.2, e);
     else if (fighter.jumpY < 1.14 && hurtHero(offensive(e) * 1.32)) {
-      blown = 0.24;
-      blowX = (-dx / d) * 10;
-      blowZ = (-dz / d) * 10;
+      game.blown = 0.24;
+      game.blowX = (-dx / d) * 10;
+      game.blowZ = (-dz / d) * 10;
     }
   }
   e.run += dt * (hypot(e.vx, e.vz) * 4.2 + 0.34);

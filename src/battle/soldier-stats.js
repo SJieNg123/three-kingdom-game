@@ -1,8 +1,8 @@
-let level = 2,
-  mission = { x: 0, z: 7, goal: 300 },
-  GOAL = 300,
-  seconds = 0,
-  victory = false;
+game.level = 2;
+game.mission = { x: 0, z: 7, goal: 300 };
+game.GOAL = 300;
+game.seconds = 0;
+game.victory = false;
 const sunlight = sky.material;
 const moonlight = new T.MeshBasicMaterial({ map: st, fog: false, depthWrite: false });
 moonlight.onBeforeCompile = (shader) => {
@@ -19,8 +19,8 @@ moonlight.onBeforeCompile = (shader) => {
   wrapHorizon(shader);
 };
 function season() {
-  let night = level === 1,
-    woods = level === 0;
+  let night = game.level === 1,
+    woods = game.level === 0;
   sky.material = night ? moonlight : sunlight;
   sun.color.set(night ? 0x98cbff : woods ? 0xffdd8b : 0xffd399);
   hemi.color.set(night ? 0x97b1d4 : 0xffead9);
@@ -58,14 +58,14 @@ const unitTypes = [
 ];
 const rankNames = ['簡單', '普通', '困難'],
   multipliers = [1, 1.25, 1.5];
-let difficulty = 1;
+game.difficulty = 1;
 const template = { health: 100, attack: 5, defense: 25, will: 1 };
 const heroBase = { health: 100, attack: 70, defense: 40 };
 function unitStats(e, kind) {
   e.generation = (e.generation || 0) + 1;
   e.loss231 = false;
   let type = unitTypes[kind],
-    mult = multipliers[difficulty];
+    mult = multipliers[game.difficulty];
   e.mark = null;
   e.pickAt = 0;
   e.kind = kind;
@@ -130,17 +130,17 @@ function heroAttack() {
     (skill18(0, 1) ? 1.08 : 1) *
     power17() *
     beaconAtk *
-    (demon > 0 ? 1.3 : 1) *
-    (powerTime > 0 ? 1.25 : 1)
+    (game.demon > 0 ? 1.3 : 1) *
+    (game.powerTime > 0 ? 1.25 : 1)
   );
 }
 function heroDefense() {
   return (
     heroBase.defense *
     (skill18(1, 1) ? 1.2 : 1) *
-    (exposed > 0 ? 0.75 : 1) *
-    (demon > 0 ? 1.3 : 1) *
-    (guardTime > 0 ? 1.25 : 1)
+    (game.exposed > 0 ? 0.75 : 1) *
+    (game.demon > 0 ? 1.3 : 1) *
+    (game.guardTime > 0 ? 1.25 : 1)
   );
 }
 function swordModel(rare = false) {
@@ -234,7 +234,7 @@ const flight = batch(
   missiles.length,
 );
 const flightLight = sprites(glowMap, missiles.length, 0.87, true);
-let arrowSound = 0;
+game.arrowSound = 0;
 function fireArrow(e) {
   let a = missiles.find((m) => !m.active);
   if (!a) return;
@@ -255,12 +255,12 @@ function fireArrow(e) {
     vx: u * 13,
     vz: w * 13,
     life: 1.58,
-    attack: e === general ? officerPower231(e) : offensive(e),
-    commander: e === general,
+    attack: e === game.general ? officerPower231(e) : offensive(e),
+    commander: e === game.general,
   });
-  if (time > arrowSound) {
+  if (game.time > game.arrowSound) {
     note(2980, 490, 0.26, 0.12, 0, 1.3);
-    arrowSound = time + 0.23;
+    game.arrowSound = game.time + 0.23;
   }
 }
 function projectiles(dt) {
@@ -269,7 +269,7 @@ function projectiles(dt) {
     a.x += a.vx * dt;
     a.z += a.vz * dt;
     a.life -= dt;
-    if (a.life <= 0 || (gate && !a.commander) || roundEnd) {
+    if (a.life <= 0 || (game.gate && !a.commander) || game.roundEnd) {
       a.active = false;
       continue;
     }
@@ -338,14 +338,15 @@ const warnings = batch(
   COUNT,
 );
 const marks = batch(new T.OctahedronGeometry(1), new T.MeshBasicMaterial(), COUNT);
-let stoneCount, flagCount;
+game.stoneCount = undefined;
+game.flagCount = undefined;
 const boosts = ['#ff572f', '#5db4ff', '#90ff5c'],
   rocks = Array.from({ length: 32 }, () => ({ live: false }));
 function clearSupport() {
   for (let r of rocks) r.live = false;
 }
 function bannerCry() {
-  if (!ac || muted || ac.state !== 'running') return;
+  if (!ac || game.muted || ac.state !== 'running') return;
   note(1400, 790, 0.18, 0.6, 0, 1.1);
   let o = ac.createOscillator(),
     t = ac.currentTime + 0.052;
@@ -399,19 +400,19 @@ function rally(e) {
 }
 const offensive = (e) =>
     e.atk *
-    redPower *
-    (fighting24(foe24, town) && detachment24(e) ? 1.24 : 1) *
+    game.redPower *
+    (fighting24(foe24, game.town) && detachment24(e) ? 1.24 : 1) *
     formation23(e) *
     (e.buff0 > 0 ? 1.25 : 1),
   resistance = (e) =>
-    e.def * redDef * formation23(e) * (e.exposed > 0 ? 0.75 : 1) * (e.buff1 > 0 ? 1.25 : 1),
-  paceOf = (e) => e.speed * min(1.18, max(0.68, redDrive)) * (e.buff2 > 0 ? 1.25 : 1);
+    e.def * game.redDef * formation23(e) * (e.exposed > 0 ? 0.75 : 1) * (e.buff1 > 0 ? 1.25 : 1),
+  paceOf = (e) => e.speed * min(1.18, max(0.68, game.redDrive)) * (e.buff2 > 0 ? 1.25 : 1);
 function scout(e, dt) {
   e.raising = max(0, e.raising - dt);
   if (e.callIn <= 0) rally(e);
   if ((e.roam -= dt) <= 0 || hypot(e.tx - e.x, e.tz - e.z) < 1) {
-    e.tx = town.x + rand(-17, 17);
-    e.tz = town.z + rand(-17, 17);
+    e.tx = game.town.x + rand(-17, 17);
+    e.tz = game.town.z + rand(-17, 17);
     e.roam = rand(4, 9);
   }
   e.dir = atan2(e.x - e.tx, e.z - e.tz);
@@ -426,7 +427,8 @@ function lob(e, dt) {
     d = hypot(dx, dz) || 0.01;
   if (!e.rockCharge) {
     e.dir = atan2(-dx, -dz);
-    e.wait -= dt * e.will * redDrive * (incident14(2) ? 1.28 : 1) * (morale > 0 ? 0.75 : 1);
+    e.wait -=
+      dt * e.will * game.redDrive * (incident14(2) ? 1.28 : 1) * (game.morale > 0 ? 0.75 : 1);
     let drift = clamp((d - 10) * 0.65, -0.78, 1) * paceOf(e) * 0.81;
     e.vx = (dx / d) * drift;
     e.vz = (dz / d) * drift;
@@ -488,7 +490,7 @@ function rockStep(dt) {
 function supportVisual() {
   if (bout) {
     for (let b of [stones, impacts, warnings, marks]) flush(b, 0);
-    flush(standards, flagCount);
+    flush(standards, game.flagCount);
     return;
   }
   let n = 0,
@@ -502,7 +504,7 @@ function supportVisual() {
     let radius = 1.85 * t;
     put(warnings, j++, x, 0.048, z, radius, radius, 1, null, false, -PI / 2);
   }
-  if (armyHere && !gate)
+  if (game.armyHere && !game.gate)
     for (let e of enemies) {
       if (e.health <= 0) continue;
       if (e.rockCharge) danger(e.tx, e.tz, 1 - e.rockCharge / 3);
@@ -514,7 +516,7 @@ function supportVisual() {
           marks,
           k++,
           e.x,
-          e.y + 2 * e.size + 0.1 * cos(time * 4 + e.id),
+          e.y + 2 * e.size + 0.1 * cos(game.time * 4 + e.id),
           e.z,
           0.075,
           0.156,
@@ -527,7 +529,7 @@ function supportVisual() {
       let u = r.u;
       put(
         stones,
-        stoneCount++,
+        game.stoneCount++,
         lerp(r.x, r.tx, u),
         0.4 + (1 - u) * 2.1 + 13 * u * (1 - u),
         lerp(r.z, r.tz, u),
@@ -541,8 +543,8 @@ function supportVisual() {
       );
       danger(r.tx, r.tz, 1);
     }
-  flush(stones, stoneCount);
-  flush(standards, flagCount);
+  flush(stones, game.stoneCount);
+  flush(standards, game.flagCount);
   flush(impacts, n);
   flush(warnings, j);
   flush(marks, k);

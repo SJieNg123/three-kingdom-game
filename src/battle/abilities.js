@@ -39,7 +39,7 @@ const squalls = Array.from({ length: 8 }, () => {
 });
 let gustIndex = 0;
 function gust(o, r, angle, kind, high = 0) {
-  if (o === p) high += climbY;
+  if (o === p) high += game.climbY;
   let q = squalls[gustIndex++ % squalls.length];
   let colors =
     kind === 'ice'
@@ -132,18 +132,18 @@ function drawArts(dt) {
     pos.needsUpdate = true;
   }
   let count = 0;
-  if (armyHere && !gate)
+  if (game.armyHere && !game.gate)
     for (let e of enemies)
       if (e.health > 0 && e.exposed > 0 && !obstruct17(e))
         put(weakenMarks, count++, e.x, 2.19 + e.y, e.z, 0.069, 0.181, 0.069, null);
-  if (general?.exposed > 0 && general.health > 0 && !obstruct17(general))
-    put(weakenMarks, count++, general.x, 2.56, general.z, 0.11, 0.21, 0.11, null);
+  if (game.general?.exposed > 0 && game.general.health > 0 && !obstruct17(game.general))
+    put(weakenMarks, count++, game.general.x, 2.56, game.general.z, 0.11, 0.21, 0.11, null);
   flush(weakenMarks, count);
   barrier.visible = hero.visible && (fighter.blocking || fighter.guardGlow > 0);
   if (barrier.visible) {
     barrier.rotation.y = p.dir + PI;
-    barrier.position.set(p.x, fighter.jumpY + 1.17 + 0.86 * ride, p.z);
-    barrier.scale.set(1.08, 1.27, 1.2 + 0.48 * ride);
+    barrier.position.set(p.x, fighter.jumpY + 1.17 + 0.86 * game.ride, p.z);
+    barrier.scale.set(1.08, 1.27, 1.2 + 0.48 * game.ride);
     barrier.material.opacity = 0.125 + 0.33 * clamp(fighter.guardGlow * 6);
   }
 }
@@ -168,7 +168,7 @@ function hurl(e, source, force) {
     d = 1;
   }
   e.guard = e.charge = 0;
-  if (e === general) {
+  if (e === game.general) {
     Object.assign(e, {
       knockTime: 2.37,
       knockAge: 0,
@@ -215,10 +215,10 @@ function songPulse(i) {
     hits = 0;
   gust(p, r, TAU, 'song');
   pluck(i);
-  if (contested(town)) {
+  if (contested(game.town)) {
     if (i === 5 && (street25() || onWall25()))
-      for (let e of town.siege.crew)
-        if (e.health > 0 && dirDistance(e, p) <= r) impact25(town.siege, e, 0, true);
+      for (let e of game.town.siege.crew)
+        if (e.health > 0 && dirDistance(e, p) <= r) impact25(game.town.siege, e, 0, true);
     if (i < 5)
       siegeAttack(
         r,
@@ -228,7 +228,7 @@ function songPulse(i) {
       );
     return;
   }
-  if ((gate || !armyHere) && !enemies14() && !fieldFoes252()) return;
+  if ((game.gate || !game.armyHere) && !enemies14() && !fieldFoes252()) return;
   function affect(e) {
     if (!e || e.health <= 0 || hypot(e.x - p.x, e.z - p.z) > r) return;
     hits++;
@@ -240,7 +240,7 @@ function songPulse(i) {
       hurl(e, p, powered17() ? rand(19, 24) : rand(12, 17));
       return;
     }
-    let def = e === general ? captainDefense(e) : resistance(e);
+    let def = e === game.general ? captainDefense(e) : resistance(e);
     e.health = max(
       0,
       e.health -
@@ -253,9 +253,9 @@ function songPulse(i) {
         ),
     );
     if (i === 0) e.exposed = max(e.exposed || 0, 2.51);
-    if (e === general) staggerOfficer(e, 0.86);
+    if (e === game.general) staggerOfficer(e, 0.86);
     if (e.health === 0) {
-      if (e === general) onCaptainDeath(e);
+      if (e === game.general) onCaptainDeath(e);
       else {
         onTroopDeath(e);
         hurl(e, p, 4);
@@ -264,17 +264,17 @@ function songPulse(i) {
     }
     emit(1, e.x, 1.33, e.z, 0, 0.63, 0, 0.28, 1.02, '#46e8dc');
   }
-  if (!gate) affect(general);
+  if (!game.gate) affect(game.general);
   if (!bout) for (let e of targets14()) affect(e);
   if (hits) {
-    combo += hits;
-    record = max(record, combo);
-    comboTime = 3.35;
-    pop = 0.21;
+    game.combo += hits;
+    game.record = max(game.record, game.combo);
+    game.comboTime = 3.35;
+    game.pop = 0.21;
   }
   if (i === 5) {
-    shake = 0.19;
-    flash = 0.29;
+    game.shake = 0.19;
+    game.flash = 0.29;
     note(2147, 84, 0.65, 0.5, 0, 0.79);
   }
   capture();
@@ -292,7 +292,7 @@ function blockHit(ranged) {
   if (bout) parry12();
   else parry16();
   spendGuard(ranged);
-  clash(p, 1.48 + fighter.jumpY + ride);
+  clash(p, 1.48 + fighter.jumpY + game.ride);
   return true;
 }
 function stance(dt) {
@@ -304,13 +304,13 @@ function stance(dt) {
     fighter.guardLeft = 0;
   }
   if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) fighter.runLocked = false;
-  fighter.blocking = canGuard() && !!guarding && ult < 0 && !cutTime && !roundEnd;
+  fighter.blocking = canGuard() && !!guarding && game.ult < 0 && !game.cutTime && !game.roundEnd;
   fighter.guardPose = lerp(fighter.guardPose, +fighter.blocking, 1 - Math.exp(-22 * dt));
 }
 function actionHUD() {
   $('runHint').classList.toggle('down', fighter.running);
   $('guardHint').classList.toggle('down', fighter.blocking);
-  $('guardMeter').hidden = !(keys.has('KeyN') || bout?.autoGuard) || cutTime > 0;
+  $('guardMeter').hidden = !(keys.has('KeyN') || bout?.autoGuard) || game.cutTime > 0;
   $('guardMeter').classList.toggle('spent', fighter.guardBroken);
   $('guardText').textContent = fighter.guardBroken
     ? '格擋耗盡　鬆開 N'
@@ -319,19 +319,20 @@ function actionHUD() {
       : '待防禦';
   for (let i = 0; i < 6; i++)
     $('guardSlots').children[i].classList.toggle('filled', i < fighter.guardLeft);
-  $('weak').hidden = exposed <= 0;
-  $('qinCount').hidden = !scholar || (ult < 0 && !qinTail);
-  $('qinCount').textContent = '琴音　' + '◆'.repeat(songIndex) + '◇'.repeat(6 - songIndex);
+  $('weak').hidden = game.exposed <= 0;
+  $('qinCount').hidden = !game.scholar || (game.ult < 0 && !game.qinTail);
+  $('qinCount').textContent =
+    '琴音　' + '◆'.repeat(game.songIndex) + '◇'.repeat(6 - game.songIndex);
 }
 function resetArts() {
   fighter.running = fighter.blocking = fighter.guardBroken = fighter.runLocked = false;
   fighter.guardLeft =
     fighter.guardGlow =
     fighter.guardPose =
-    songIndex =
-    exposed =
-    blown =
-    qinTail =
+    game.songIndex =
+    game.exposed =
+    game.blown =
+    game.qinTail =
       0;
   for (let q of squalls) {
     q.life = 0;
@@ -341,29 +342,29 @@ function resetArts() {
 }
 
 function hurtHero(value, ranged = false, pulse = false, projectile = false) {
-  if (ult >= 0 || roundEnd || cutTime > 0 || fighter.evade > 0) return false;
+  if (game.ult >= 0 || game.roundEnd || game.cutTime > 0 || fighter.evade > 0) return false;
   if (!pulse && blockHit(ranged)) return false;
   if (!pulse && fighter.invul > 0) return false;
   if (projectile && mod19(4)) value *= 0.9;
-  let oldHP = hp;
-  hp = max(
+  let oldHP = game.hp;
+  game.hp = max(
     0,
-    hp -
+    game.hp -
       dmg(value, heroDefense()) *
         (spirit17.desperate ? 0.65 : 1) *
         (spirit17.shield && !bout ? 0.75 : 1) *
-        (mounted ? 1 - steed21.guard / 100 : 1) *
+        (game.mounted ? 1 - steed21.guard / 100 : 1) *
         (activeBuff14(2) && !bout ? 0.7 : 1),
   );
   brink17(oldHP);
-  hurt = 0.76;
+  game.hurt = 0.76;
   if (!pulse) stagger19();
   fighter.invul = bout ? 0.39 : 1.55;
-  shake = 0.086;
+  game.shake = 0.086;
   sfx('hit');
-  energy = min(100, energy + 8);
+  game.energy = min(100, game.energy + 8);
   rescue18();
-  if (hp === 0) {
+  if (game.hp === 0) {
     if (bout) resolve12('loss');
     warFinish(false, bout ? '單挑敗北，主角陣亡' : '主角陣亡');
   }

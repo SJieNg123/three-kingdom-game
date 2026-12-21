@@ -1,13 +1,13 @@
 // Red Hare. The rider and horse share the ground contact and heading.
-let mounted = false,
-  ride = 0,
-  runClock = 0,
-  charging = false,
-  strideClock = 0,
-  hoofBeat = 0,
-  rideBob = 0,
-  guan = false,
-  demon = 0;
+game.mounted = false;
+game.ride = 0;
+game.runClock = 0;
+game.charging = false;
+game.strideClock = 0;
+game.hoofBeat = 0;
+game.rideBob = 0;
+game.guan = false;
+game.demon = 0;
 const mountRoot = group(scene),
   horseBack = group(mountRoot),
   neckJoint = group(horseBack, 0, 1.49, -0.71),
@@ -151,13 +151,13 @@ function redHare() {
 redHare();
 // Only nearby portions of the battlefield contribute to scene drawing.
 function nearTerrain() {
-  for (let q of atlas.tiles) {
+  for (let q of game.atlas.tiles) {
     q.mesh.visible =
       p.x > q.x - 142 && p.x < q.x + q.w + 142 && p.z > q.z - 142 && p.z < q.z + q.h + 142;
   }
 }
 function terrainPiece(obj, x, z, w, h) {
-  atlas.tiles.push({ mesh: obj, x, z, w, h });
+  game.atlas.tiles.push({ mesh: obj, x, z, w, h });
 }
 const relayMounts = [-1, 1].map((side) => {
   let o = mountRoot.clone(true);
@@ -216,10 +216,10 @@ function prepare21() {
   $('earned21').hidden = true;
 }
 function rideKill21() {
-  if (!mounted) return;
+  if (!game.mounted) return;
   ride21.kos++;
   if (steed21.has(5) && ride21.kos % 10 === 0) {
-    hp = min(heroBase.health, hp + 5);
+    game.hp = min(heroBase.health, game.hp + 5);
     smallSparks(p, '#91ffa2');
   }
 }
@@ -238,8 +238,8 @@ function saddleModel21() {
 function post21() {
   const l = items[3];
   l.live = !tour18.demo;
-  l.x = [-12, 12, 0][level] * land251;
-  l.z = [3, 5, -12][level] * land251;
+  l.x = [-12, 12, 0][game.level] * land251;
+  l.z = [3, 5, -12][game.level] * land251;
   l.root.position.set(l.x, 0, l.z);
 }
 function pin21(a, X, Y) {
@@ -264,36 +264,37 @@ function pin21(a, X, Y) {
 
 function relayHorses() {
   for (let { o, neck, side } of relayMounts) {
-    o.visible = town?.post === 2;
+    o.visible = game.town?.post === 2;
     if (o.visible) {
-      o.position.set(town.x + side * 11.74 * land251, 0, town.z - 6.21 * land251);
-      neck.rotation.x = 0.11 * Math.sin(time * 2 + side) + 0.14;
+      o.position.set(game.town.x + side * 11.74 * land251, 0, game.town.z - 6.21 * land251);
+      neck.rotation.x = 0.11 * Math.sin(game.time * 2 + side) + 0.14;
     }
   }
 }
 
 function horsePose() {
-  mountRoot.visible = ride > 0.001 && hero.visible;
+  mountRoot.visible = game.ride > 0.001 && hero.visible;
   if (!mountRoot.visible) return;
-  mountRoot.position.set(p.x, fighter.jumpY - 0.07 * (1 - ride), p.z);
+  mountRoot.position.set(p.x, fighter.jumpY - 0.07 * (1 - game.ride), p.z);
   mountRoot.rotation.y = p.dir;
-  mountRoot.scale.setScalar(0.42 + 0.58 * ride);
-  horseBack.position.y = rideBob;
-  horseBack.rotation.x = speed * 0.044 * sin(strideClock + 0.35);
-  neckJoint.rotation.x = 0.066 * sin(time * 2.7) + speed * (0.087 + 0.11 * sin(strideClock));
-  horseTail.rotation.x = -0.59 * speed + 0.121 * sin(time * 5);
-  horseTail.rotation.y = 0.244 * cos(time * 4.5);
+  mountRoot.scale.setScalar(0.42 + 0.58 * game.ride);
+  horseBack.position.y = game.rideBob;
+  horseBack.rotation.x = game.speed * 0.044 * sin(game.strideClock + 0.35);
+  neckJoint.rotation.x =
+    0.066 * sin(game.time * 2.7) + game.speed * (0.087 + 0.11 * sin(game.strideClock));
+  horseTail.rotation.x = -0.59 * game.speed + 0.121 * sin(game.time * 5);
+  horseTail.rotation.y = 0.244 * cos(game.time * 4.5);
   for (let { thigh, shin, foot, s, front } of horseLegs) {
-    let a = strideClock + (front ? 0 : PI * 0.94) + s * 0.77;
+    let a = game.strideClock + (front ? 0 : PI * 0.94) + s * 0.77;
     let lift = max(0, sin(a)),
       bend = front ? -1 : 1;
-    let flex = speed * (0.096 + lift * 0.91) + smooth(fighter.jumpY) * 0.57;
-    thigh.rotation.x = (front ? 0.053 : -0.216) + speed * cos(a) * 0.573 - bend * flex * 0.41;
+    let flex = game.speed * (0.096 + lift * 0.91) + smooth(fighter.jumpY) * 0.57;
+    thigh.rotation.x = (front ? 0.053 : -0.216) + game.speed * cos(a) * 0.573 - bend * flex * 0.41;
     shin.rotation.x = (front ? -0.109 : 0.414) + bend * flex;
     foot.rotation.x = -thigh.rotation.x - shin.rotation.x;
     let reach = 0.618 * cos(thigh.rotation.x) + 0.541 * cos(thigh.rotation.x + shin.rotation.x);
     thigh.position.y =
-      lerp(1.34, reach + 0.192 + lift * 0.271, speed * 0.77 + 0.23) + rideBob * 0.22;
+      lerp(1.34, reach + 0.192 + lift * 0.271, game.speed * 0.77 + 0.23) + game.rideBob * 0.22;
   }
 }
 const oldHead = head.children.slice(),

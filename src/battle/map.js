@@ -1,10 +1,10 @@
 function markers(a, X, Y) {
-  for (let f of forces) {
+  for (let f of game.forces) {
     if (f.out || !f.goal) continue;
     let x = X(f.x),
       y = Y(f.z),
       color = f.blue ? '#6aeaff' : '#ff7350';
-    if (mapOpen) {
+    if (game.mapOpen) {
       a.save();
       a.beginPath();
       a.moveTo(x, y);
@@ -35,9 +35,9 @@ function markers(a, X, Y) {
   for (let c of camps()) {
     let x = X(c.x),
       y = Y(c.z);
-    if (c === pin || (c.red && (c.owned || c === town || onStation(c).length))) {
-      a.lineWidth = c === pin ? 4 : 3;
-      a.strokeStyle = c === pin ? '#fff58f' : c.owned ? '#ff7947' : '#ffc580';
+    if (c === game.pin || (c.red && (c.owned || c === game.town || onStation(c).length))) {
+      a.lineWidth = c === game.pin ? 4 : 3;
+      a.strokeStyle = c === game.pin ? '#fff58f' : c.owned ? '#ff7947' : '#ffc580';
       a.beginPath();
       a.arc(x, y, c.mapW * 0.65 + 2, 0, TAU);
       a.stroke();
@@ -46,16 +46,16 @@ function markers(a, X, Y) {
 }
 
 function paintMap() {
-  if (!atlas) return;
+  if (!game.atlas) return;
   const a = $('chart').getContext('2d'),
-    L = atlas.limits,
+    L = game.atlas.limits,
     scale = min(488 / (L[2] - L[0]), 465 / (L[3] - L[1]));
   const X = (x) => 268 + (x - (L[0] + L[2]) * 0.5) * scale,
     Y = (z) => 255 + (z - (L[1] + L[3]) * 0.5) * scale;
   a.clearRect(0, 0, 536, 520);
   a.lineCap = 'round';
   a.lineJoin = 'round';
-  a.fillStyle = mapOpen ? ['#211d14', '#0d1d2b', '#241614'][level] : '#0c110fc9';
+  a.fillStyle = game.mapOpen ? ['#211d14', '#0d1d2b', '#241614'][game.level] : '#0c110fc9';
   a.fillRect(0, 0, 536, 520);
   a.strokeStyle = '#cda16619';
   a.lineWidth = 1;
@@ -67,14 +67,14 @@ function paintMap() {
     a.lineTo(536, i);
     a.stroke();
   }
-  if (mapOpen)
+  if (game.mapOpen)
     for (let j = 0; j < 86; j++) {
       let x = (j * 139) % 530,
         z = (j * 83 + 9) % 510;
-      a.strokeStyle = level === 1 ? '#5591a72d' : '#dfba7730';
+      a.strokeStyle = game.level === 1 ? '#5591a72d' : '#dfba7730';
       a.lineWidth = 2;
       a.beginPath();
-      if (level === 1) {
+      if (game.level === 1) {
         a.moveTo(x, z);
         a.quadraticCurveTo(x + 8, z - 6, x + 18, z);
         a.quadraticCurveTo(x + 26, z - 6, x + 34, z);
@@ -97,13 +97,20 @@ function paintMap() {
     a.stroke();
   }
   mapRoads(a, X, Y);
-  if (route.length && (!town || gate || pin)) {
+  if (game.route.length && (!game.town || game.gate || game.pin)) {
     a.setLineDash([6, 12]);
-    for (let i = max(1, pathIndex); i < route.length; i++)
-      segment(route[i - 1].x, route[i - 1].z, route[i].x, route[i].z, '#ffdd6b', 5);
+    for (let i = max(1, game.pathIndex); i < game.route.length; i++)
+      segment(
+        game.route[i - 1].x,
+        game.route[i - 1].z,
+        game.route[i].x,
+        game.route[i].z,
+        '#ffdd6b',
+        5,
+      );
     a.setLineDash([]);
   }
-  for (let c of atlas.cities) {
+  for (let c of game.atlas.cities) {
     let x = X(c.x),
       y = Y(c.z),
       w = scale * 43,
@@ -114,7 +121,7 @@ function paintMap() {
     drawSite(a, c, x, y, w);
     gateMap252(a, c, x, y);
   }
-  if (mapOpen && !board24 && !brief231) {
+  if (game.mapOpen && !game.board24 && !game.brief231) {
     a.save();
     a.textAlign = 'left';
     a.font = 'bold 17px serif';
@@ -126,15 +133,15 @@ function paintMap() {
     a.fillText('閉門', 126, 26);
     a.restore();
   }
-  if (mapOpen && board24) paint24(a, X, Y);
-  else if (mapOpen && brief231) mark231(a, X, Y);
+  if (game.mapOpen && game.board24) paint24(a, X, Y);
+  else if (game.mapOpen && game.brief231) mark231(a, X, Y);
   else {
     markers(a, X, Y);
     map14(a, X, Y);
     trace15(a, X, Y);
   }
   a.save();
-  if (!brief231 && !board24) pin21(a, X, Y);
+  if (!game.brief231 && !game.board24) pin21(a, X, Y);
   a.translate(X(p.x), Y(p.z));
   a.rotate(-follow.view);
   a.fillStyle = '#fff5a844';
@@ -172,24 +179,24 @@ function paintMap() {
   a.fill();
 }
 function toggleChart() {
-  board24 = false;
-  if (phase !== 'play' || bout) return;
-  brief231 = false;
-  focus231 = null;
-  side231 = false;
+  game.board24 = false;
+  if (game.phase !== 'play' || bout) return;
+  game.brief231 = false;
+  game.focus231 = null;
+  game.side231 = false;
   uiMode231();
-  mapOpen = !mapOpen;
-  $('mapWrap').classList.toggle('large', mapOpen);
-  $('mapHint').textContent = mapOpen ? 'Tab　收起地圖' : 'Tab　戰場圖';
-  $('dispatch').hidden = !mapOpen;
-  selected = -1;
-  if (mapOpen) {
+  game.mapOpen = !game.mapOpen;
+  $('mapWrap').classList.toggle('large', game.mapOpen);
+  $('mapHint').textContent = game.mapOpen ? 'Tab　收起地圖' : 'Tab　戰場圖';
+  $('dispatch').hidden = !game.mapOpen;
+  game.selected = -1;
+  if (game.mapOpen) {
     releaseTechnique();
     keys.clear();
     fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
     showOrders();
   }
   paintMap();
-  last = performance.now();
+  game.last = performance.now();
 }
 $('mapWrap').onclick = chooseMap;

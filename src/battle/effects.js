@@ -36,11 +36,11 @@ function strikeFX(e, big) {
       rand(-6, 6),
       rand(0.19, 0.61),
       rand(0.017, 0.042),
-      scholar
+      game.scholar
         ? i % 2
           ? '#21ff95'
           : '#abffdd'
-        : demon
+        : game.demon
           ? i % 2
             ? '#f1d8ff'
             : '#ba50ff'
@@ -57,8 +57,8 @@ function strikeFX(e, big) {
     1,
     0,
     0.22,
-    scholar ? 2 : 2.8,
-    scholar ? '#12ff85' : demon ? '#d272ff' : '#ffd236',
+    game.scholar ? 2 : 2.8,
+    game.scholar ? '#12ff85' : game.demon ? '#d272ff' : '#ffd236',
   );
 }
 function ringFire() {
@@ -123,7 +123,7 @@ function updateParticles(dt) {
     if (q.kind === 2 && k < 420) put(dust, k++, q.x, q.y, q.z, w * (2 - r), w, 1, q.c, true);
   }
   for (let a = 0; a < 123; a++) {
-    let t = time + a * 99,
+    let t = game.time + a * 99,
       x = p.x + sin(a * 34) * 9 + sin(t * 0.72) * 1.25,
       z = p.z - 2 + cos(a * 72) * 7,
       y = (a * 0.913 + t * 0.45) % 5.4,
@@ -134,7 +134,7 @@ function updateParticles(dt) {
   if (beam && beam.left > 0) {
     beam.left -= dt;
     let f = smooth(beam.left / 0.75),
-      w = f * (0.9 + 0.12 * sin(time * 15));
+      w = f * (0.9 + 0.12 * sin(game.time * 15));
     for (let a = 0; a < 4; a++)
       put(
         lightFX,
@@ -216,24 +216,25 @@ for (let i = 0; i < 7; i++) {
   o.renderOrder = 5;
   bands.push(o);
 }
-let wave = -1,
-  wx = 0,
-  wz = 0,
-  wd = 0,
-  wside = 1,
-  finale = false;
+game.wave = -1;
+game.wx = 0;
+game.wz = 0;
+game.wd = 0;
+game.wside = 1;
+game.finale = false;
 function effects(dt) {
-  let explosion = ult >= 0.52,
-    age = explosion ? ult - 0.52 : wave,
+  let explosion = game.ult >= 0.52,
+    age = explosion ? game.ult - 0.52 : game.wave,
     radius = explosion ? 1.3 + 14.8 * (1 - (1 - clamp(age / 1.04)) ** 2) : 1.7 + age * 9;
   for (let i = 0; i < bands.length; i++) {
     let o = bands[i],
       fire = i > 3,
       ring = i === 3 || fire,
       life = explosion ? 0.99 : ring ? 0.48 : 0.36;
-    o.visible = !scholar && guest < 5 && age >= 0 && age < life && (explosion ? ring : !fire);
+    o.visible =
+      !game.scholar && game.guest < 5 && age >= 0 && age < life && (explosion ? ring : !fire);
     if (!o.visible) continue;
-    let dark = guan && (demon > 0 || explosion);
+    let dark = game.guan && (game.demon > 0 || explosion);
     o.material.map = dark ? shadowSlash : fire ? inferno : streakMap;
     o.material.blending = dark ? T.NormalBlending : T.AdditiveBlending;
     let pos = o.geometry.attributes.position,
@@ -244,7 +245,8 @@ function effects(dt) {
       let u = j / 128,
         a = ring
           ? u * TAU
-          : -wd + wside * ((u - 0.5) * (finale ? 6.27 : 4.65) + (t - 0.37) * 2.9 + i * 0.085),
+          : -game.wd +
+            game.wside * ((u - 0.5) * (game.finale ? 6.27 : 4.65) + (t - 0.37) * 2.9 + i * 0.085),
         s = sin(a),
         c = cos(a);
       let height =
@@ -265,17 +267,17 @@ function effects(dt) {
           : ring
             ? 0.087
             : 0.89 +
-              airSlash +
-              (0.62 - 0.18 * i) * s * wside +
+              game.airSlash +
+              (0.62 - 0.18 * i) * s * game.wside +
               0.19 * cos(a * 2) +
               0.34 * f +
               0.14 * i;
-        pos.setXYZ(k * 129 + j, wx + r * s, y + climbY, wz - r * c);
+        pos.setXYZ(k * 129 + j, game.wx + r * s, y + game.climbY, game.wz - r * c);
       }
     }
     pos.needsUpdate = true;
   }
-  if (!scholar && ult >= 0 && ult < 0.51) {
+  if (!game.scholar && game.ult >= 0 && game.ult < 0.51) {
     for (let i = 0; i < 7; i++) {
       let a = rand(0, TAU),
         r = rand(0.3, 2.2);
@@ -289,7 +291,7 @@ function effects(dt) {
         -cos(a),
         0.36,
         0.033,
-        guan ? '#cf81ff' : gold,
+        game.guan ? '#cf81ff' : gold,
       );
     }
   }
@@ -297,29 +299,29 @@ function effects(dt) {
   drawArts(dt);
   renderVolley22(dt);
   flare.color.set(
-    guest >= 5
-      ? palette22[guest - 5]
-      : scholar
+    game.guest >= 5
+      ? palette22[game.guest - 5]
+      : game.scholar
         ? 0x55ffac
-        : guan && (demon || ult >= 0)
+        : game.guan && (game.demon || game.ult >= 0)
           ? 0x9936ff
           : 0xff7814,
   );
-  flare.position.set(p.x, 1.83 + ride, p.z + 0.89);
-  flare.intensity = scholar
-    ? ult >= 0
-      ? 4 + 6 * sin(ult * TAU) ** 2
+  flare.position.set(p.x, 1.83 + game.ride, p.z + 0.89);
+  flare.intensity = game.scholar
+    ? game.ult >= 0
+      ? 4 + 6 * sin(game.ult * TAU) ** 2
       : 0
-    : ult >= 0
-      ? ult < 0.52
-        ? ult * 29
-        : 68 * (1 - smooth((ult - 0.52) / 0.78))
-      : wave >= 0
-        ? 8 * clamp(1 - wave / 0.32)
-        : demon
-          ? 3 + 0.9 * sin(time * 32)
+    : game.ult >= 0
+      ? game.ult < 0.52
+        ? game.ult * 29
+        : 68 * (1 - smooth((game.ult - 0.52) / 0.78))
+      : game.wave >= 0
+        ? 8 * clamp(1 - game.wave / 0.32)
+        : game.demon
+          ? 3 + 0.9 * sin(game.time * 32)
           : 0;
-  $('flash').style.opacity = flash;
-  $('blood').style.opacity = hurt;
+  $('flash').style.opacity = game.flash;
+  $('blood').style.opacity = game.hurt;
   updateParticles(dt);
 }

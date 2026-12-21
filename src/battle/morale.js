@@ -1,27 +1,27 @@
 // A corps has one strategic position. In the player's sector its soldiers
 // fight individually, elsewhere a half-second battle tick resolves losses.
-let homeBase,
-  enemyBase,
-  forces = [],
-  blueArmy = [],
-  operations = [],
-  chronicle = [],
-  warClock = 0,
-  warStep = 0,
-  warEnd = '',
-  raidAlarm = false,
-  pin = null,
-  selected = -1,
-  aidKills = 0,
-  orders = 0,
-  newsSerial = 0,
-  warVersion = -1;
-let friendly = [],
-  bluePower = 1,
-  redPower = 1,
-  redDrive = 1,
-  redDef = 1;
-const camps = () => atlas.cities;
+game.homeBase = undefined;
+game.enemyBase = undefined;
+game.forces = [];
+game.blueArmy = [];
+game.operations = [];
+game.chronicle = [];
+game.warClock = 0;
+game.warStep = 0;
+game.warEnd = '';
+game.raidAlarm = false;
+game.pin = null;
+game.selected = -1;
+game.aidKills = 0;
+game.orders = 0;
+let newsSerial = 0;
+game.warVersion = -1;
+game.friendly = [];
+game.bluePower = 1;
+game.redPower = 1;
+game.redDrive = 1;
+game.redDef = 1;
+const camps = () => game.atlas.cities;
 const live = (f) => f && f.men > 0 && f.spirit > 0 && !f.out;
 const strength = (f) =>
   supplyPower(f) *
@@ -50,15 +50,15 @@ const mood = (n) =>
             : '潰敗';
 // A preview runs the same road search as the campaign, with one hypothetical
 // ownership change. It never writes to a location, a corps, or the RNG.
-let network231 = null,
-  brief231 = false,
-  focus231 = null,
-  side231 = false,
-  dispatch231 = null;
+game.network231 = null;
+game.brief231 = false;
+game.focus231 = null;
+game.side231 = false;
+game.dispatch231 = null;
 function mapState231(flip = null) {
   const own = (c) => (c === flip ? !c.owned : c.owned);
   const linked = new Set();
-  for (const root of [homeBase, enemyBase]) {
+  for (const root of [game.homeBase, game.enemyBase]) {
     const q = [root];
     linked.add(root);
     for (const c of q)
@@ -106,7 +106,7 @@ function risks231(f, net) {
     const r = knownRoad(f);
     road = !!r && [r.a, r.b].some((a) => net.own(a) === f.blue && net.linked.has(a));
   }
-  const fire = !f.blue && ops14?.cut > warClock;
+  const fire = !f.blue && game.ops14?.cut > game.warClock;
   const stock = net.grain[k] && !fire;
   const lostSignal = n && !n.signal[k] && (c.seen231[k] || n.signal[1 - k]);
   const flanked = n && n.border[1 - k] >= 2 && n.lost[k];
@@ -126,7 +126,8 @@ function title231(f) {
 }
 function news231(title, text, side) {
   report(text, side);
-  if (phase === 'play' && !roundEnd) dispatch231 = { title, text, until: warClock + 3 };
+  if (game.phase === 'play' && !game.roundEnd)
+    game.dispatch231 = { title, text, until: game.warClock + 3 };
 }
 function shift231(f, amt) {
   if (!live(f)) return;
@@ -164,11 +165,11 @@ function losses231(f, k) {
   const hit = lines - f.lines231;
   f.lines231 = lines;
   changeSpirit(f, -hit * 3);
-  if (!f.aux && (f.at === town || lines === 3))
+  if (!f.aux && (f.at === game.town || lines === 3))
     report(title231(f) + '前隊受挫，士氣 −' + hit * 3, f.blue ? -1 : 1);
 }
 function fallen231(e) {
-  const f = town?.red;
+  const f = game.town?.red;
   if (!f || e.raider || e.loss231) return;
   e.loss231 = true;
   const flag = e.kind === BANNER;
@@ -185,7 +186,7 @@ function fallen231(e) {
   changeSpirit(f, -amt);
   news231(
     flag ? '斬旗' : '破陣',
-    town.name + (flag ? '軍旗倒下' : '精英隊長敗退') + '，守軍士氣 −' + amt,
+    game.town.name + (flag ? '軍旗倒下' : '精英隊長敗退') + '，守軍士氣 −' + amt,
     1,
   );
 }
@@ -193,7 +194,7 @@ function shock231(c, blue) {
   const key = blue ? 'taken231' : 'lost231';
   if (c[key]) return;
   c[key] = true;
-  for (let f of forces)
+  for (let f of game.forces)
     if (live(f)) {
       if (blue) changeSpirit(f, f.blue ? (f.at === c ? 16 : 5) : -5);
       else if (f.blue) changeSpirit(f, -9);
@@ -231,7 +232,7 @@ function replace231(f) {
 // Field support ends at the duel boundary. The commander keeps their
 // difficulty-specific base attack, and receives one field modifier only.
 function officerPower231(g) {
-  const f = town?.red;
+  const f = game.town?.red;
   if (bout || !f) return g.atk;
   return g.atk * moralePower231(f) * supplyPower(f);
 }
@@ -239,12 +240,12 @@ function officerPower231(g) {
 const changeSpirit = shift231;
 // Average morale of one side's armies still in the field, as the top bar shows it.
 function averageSpirit(blue) {
-  const g = forces.filter((f) => f.blue === blue && !f.out);
+  const g = game.forces.filter((f) => f.blue === blue && !f.out);
   return g.length ? g.reduce((n, f) => n + f.spirit, 0) / g.length : 0;
 }
 function report(text, side = 0) {
-  chronicle.unshift({ text, side, stamp: warClock, id: ++newsSerial });
-  if (chronicle.length > 32) chronicle.pop();
+  game.chronicle.unshift({ text, side, stamp: game.warClock, id: ++newsSerial });
+  if (game.chronicle.length > 32) game.chronicle.pop();
   if (side === -2) {
     note(330, 165, 0.68, 0.46);
     note(330, 165, 0.7, 0.45, 0.35);

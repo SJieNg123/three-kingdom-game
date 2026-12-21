@@ -49,7 +49,7 @@ function defend15(c, wasOurs) {
       d.paid.add(c);
       d.reserve += 20;
     }
-    if (!c.post && !c.boss && !d.next && !d.wave) d.next = warClock + 3;
+    if (!c.post && !c.boss && !d.next && !d.wave) d.next = game.warClock + 3;
   }
 }
 function fell15(c) {
@@ -65,7 +65,7 @@ function spot15(c) {
   if (!c?.owned) return null;
   if (c.red)
     return { kind: 3, name: c.red.name, text: contested(c) ? '城門受攻' : '據點交戰', sec: 0 };
-  let f = forces.find((a) => !a.blue && live(a) && a.goal === c);
+  let f = game.forces.find((a) => !a.blue && live(a) && a.goal === c);
   if (f) {
     let length = 0,
       last = f;
@@ -83,12 +83,17 @@ function spot15(c) {
       kind: 2,
       name: f.name,
       text: '敵軍進逼',
-      sec: Math.ceil(length / v + max(0, (f.stopUntil || 0) - warClock)),
+      sec: Math.ceil(length / v + max(0, (f.stopUntil || 0) - game.warClock)),
     };
   }
   let g = guard15.plan;
   if (g?.target === c)
-    return { kind: 1, name: g.name, text: '敵軍集結', sec: Math.ceil(max(0, g.at - warClock)) };
+    return {
+      kind: 1,
+      name: g.name,
+      text: '敵軍集結',
+      sec: Math.ceil(max(0, g.at - game.warClock)),
+    };
   return null;
 }
 function urgent15() {
@@ -108,9 +113,9 @@ function urgent15() {
 function priority231(c) {
   const future = mapState231(c);
   let worst = 0;
-  for (const f of blueArmy)
+  for (const f of game.blueArmy)
     if (live(f)) {
-      worst = max(worst, risks231(f, future).penalty - risks231(f, network231).penalty);
+      worst = max(worst, risks231(f, future).penalty - risks231(f, game.network231).penalty);
     }
   return min(18, worst) + (c.post === 1 ? 6 : c.post === 3 ? 4 : 0);
 }
@@ -135,15 +140,15 @@ function forecast15() {
     }
   }
   if (!choices.length) {
-    d.next = warClock + 4;
+    d.next = game.warClock + 4;
     return;
   }
   let q = choices.sort((a, b) => b.score - a.score)[0];
   d.wave++;
   d.last = q.target;
-  q.name = ['曹仁', '于禁', '樂進', '李典'][(level + d.wave - 1) % 4];
-  q.at = warClock + [17, 14, 11][difficulty];
-  q.size = 88 + level * 12 + difficulty * 24 + (d.wave - 1) * 15;
+  q.name = ['曹仁', '于禁', '樂進', '李典'][(game.level + d.wave - 1) % 4];
+  q.at = game.warClock + [17, 14, 11][game.difficulty];
+  q.size = 88 + game.level * 12 + game.difficulty * 24 + (d.wave - 1) * 15;
   d.plan = q;
   d.next = 0;
   report(q.name + '於' + q.from.name + '集結，將襲' + q.target.name, -2);
@@ -152,7 +157,7 @@ function advanceFront15() {
   let d = guard15,
     q = d.plan;
   if (!q) {
-    if (d.next && warClock >= d.next) forecast15();
+    if (d.next && game.warClock >= d.next) forecast15();
     return;
   }
   let c = q.target;
@@ -160,9 +165,9 @@ function advanceFront15() {
     if (q.from.owned || !q.from.linked || !live(q.from.red)) {
       d.blocked++;
       report(q.from.name + '援路被截，' + q.name + '退兵', 2);
-      for (let f of blueArmy) changeSpirit(f, 5);
+      for (let f of game.blueArmy) changeSpirit(f, 5);
     } else report(q.name + '軍取消出擊', 1);
-  } else if (warClock >= q.at) {
+  } else if (game.warClock >= q.at) {
     const f = createCorps(q.name, false, q.from, q.size, 69, '反撲');
     f.assault15 = true;
     f.food = SACK;
@@ -170,11 +175,11 @@ function advanceFront15() {
     f.at = null;
     f.goal = c;
     f.route = openPath252(f, c, false);
-    operations.push({ f, from: q.from, dest: c, started: true });
+    game.operations.push({ f, from: q.from, dest: c, started: true });
     report(q.name + '率兵來襲，速援' + c.name, -2);
   } else return;
   d.plan = null;
-  if (d.wave < level + 1) d.next = warClock + 55;
+  if (d.wave < game.level + 1) d.next = game.warClock + 55;
 }
 function cost15(c) {
   let w = c.watch;
@@ -198,30 +203,30 @@ function valid15(c, k) {
   if (k === 2)
     return c.red ? '交戰中無法撤防' : w.incoming ? '援兵行軍中' : !w.men ? '目前無駐兵' : '';
   if (k === 3)
-    return c === town
+    return c === game.town
       ? '已在此地'
       : !spot15(c)
         ? '暫無敵情'
-        : d.recall > warClock
-          ? '冷卻 ' + Math.ceil(d.recall - warClock) + ' 秒'
-          : ult >= 0 || blown > 0 || cutTime || climb || bout
+        : d.recall > game.warClock
+          ? '冷卻 ' + Math.ceil(d.recall - game.warClock) + ' 秒'
+          : game.ult >= 0 || game.blown > 0 || game.cutTime || game.climb || bout
             ? '動作結束後可用'
             : '';
   return '';
 }
 function dispatch15(c, k) {
-  if (valid15(c, k) || roundEnd || bout) return false;
+  if (valid15(c, k) || game.roundEnd || bout) return false;
   let w = c.watch,
     d = guard15;
   if (!k) {
     w.incoming = cost15(c);
     d.reserve -= w.incoming;
-    w.arrive = warClock + 6;
+    w.arrive = game.warClock + 6;
     report(w.incoming + ' 名援兵馳援' + c.name, 1);
   }
   if (k === 1) {
     d.wood--;
-    w.build = warClock + 8;
+    w.build = game.warClock + 8;
     report(c.name + '動工修築箭樓', 1);
   }
   if (k === 2) {
@@ -232,24 +237,24 @@ function dispatch15(c, k) {
   }
   if (k === 3) {
     if (d.open) panel15(false);
-    if (mapOpen) toggleChart();
-    if (automatic) mode(false);
+    if (game.mapOpen) toggleChart();
+    if (game.automatic) mode(false);
     cancelTechnique();
-    d.recall = warClock + 60;
-    pin = null;
-    ops14.autoRoute = null;
-    ops14.track = false;
+    d.recall = game.warClock + 60;
+    game.pin = null;
+    game.ops14.autoRoute = null;
+    game.ops14.track = false;
     fighter.jumpY =
       fighter.jumpV =
       fighter.jumpBuffer =
-      runClock =
+      game.runClock =
       fighter.attack =
       fighter.step =
-      hitStop =
+      game.hitStop =
       fighter.jbuf =
       fighter.kbuf =
         0;
-    charging = fighter.running = fighter.blocking = false;
+    game.charging = fighter.running = fighter.blocking = false;
     releaseTechnique();
     keys.clear();
     if (contested(c)) {
@@ -259,7 +264,7 @@ function dispatch15(c, k) {
     changeTown(c);
     resetCamera();
     fighter.invul = max(fighter.invul, 2.2);
-    flash = 0.45;
+    game.flash = 0.45;
     report('主將親赴' + c.name + '回援', 2);
     msg('烽火回援　' + c.name, 2.5);
   }
@@ -268,12 +273,12 @@ function dispatch15(c, k) {
 }
 function auto15() {
   let d = guard15;
-  if (!automatic || warClock < d.autoThink) return;
-  d.autoThink = warClock + 3;
+  if (!game.automatic || game.warClock < d.autoThink) return;
+  d.autoThink = game.warClock + 3;
   let c = urgent15();
   if (!c) return;
   if (c.watch.men < 40) dispatch15(c, 0);
-  if (c === homeBase || d.plan?.target === c || (c.red && !c.post)) dispatch15(c, 1);
+  if (c === game.homeBase || d.plan?.target === c || (c.red && !c.post)) dispatch15(c, 1);
 }
 function sentry15(c, n) {
   let side = n % 2 === 0 ? 1 : -1;
@@ -286,11 +291,11 @@ function fort15(c) {
   return { x: c.x - 16 * land251, z: c.z + 4 * land251 };
 }
 function drawGuard15(show) {
-  if (!town?.owned || !town.watch?.men) return;
-  let w = town.watch;
+  if (!game.town?.owned || !game.town.watch?.men) return;
+  let w = game.town.watch;
   for (let n = 0; n < Math.ceil(w.men / 10); n++) {
-    let o = sentry15(town, n);
-    let aim = town.red ? clamp((w.shot - 1.46) * 1.8) : 0;
+    let o = sentry15(game.town, n);
+    let aim = game.town.red ? clamp((w.shot - 1.46) * 1.8) : 0;
     show({ kind: BOW, id: 200 + n, guard: 0, charge: aim, run: 0 }, o.x, o.z, 0, 0, aim, false, {
       end13: 0,
     });
@@ -318,7 +323,7 @@ function landing15(dt) {
       c = a.c,
       e = a.target;
     a.t += dt / a.flight;
-    if (c !== town || !c.red || !c.owned) {
+    if (c !== game.town || !c.red || !c.owned) {
       d.shot.splice(j, 1);
       continue;
     }
@@ -332,7 +337,7 @@ function landing15(dt) {
       if (!e.health) {
         fallen231(e);
         dealFallen(c, 1);
-        aidKills++;
+        game.aidKills++;
         hurl(e, a.from, 3);
         e.vy = 4;
         capture();
@@ -350,14 +355,14 @@ function barrage15(c) {
   if (contested(c)) {
     let g = c.siege,
       k = g.ram ? 'ram' : 'cat';
-    if (c !== town) hurtMachine(c, k, shots * 8 * strength);
+    if (c !== game.town) hurtMachine(c, k, shots * 8 * strength);
     else
       for (let i = 0; i < shots; i++) {
         let o = outward(g, (k === 'ram' ? -1.28 : 3.02) + sin(i) * 0.53, k === 'ram' ? g.dist : 12);
         launch15(c, k, o, i);
         d.shot.at(-1).damage = 8 * strength;
       }
-  } else if (c === town) {
+  } else if (c === game.town) {
     let grunts = enemies.filter((e) => e.health > 0 && !e.escaped);
     if (!grunts.length) return;
     for (let i = 0; i < shots; i++) {
@@ -365,12 +370,12 @@ function barrage15(c) {
       d.shot.at(-1).damage = 115 * strength;
     }
   } else {
-    w.pressure += (shots * strength * 0.88) / multipliers[difficulty];
+    w.pressure += (shots * strength * 0.88) / multipliers[game.difficulty];
     let n = min(Math.floor(w.pressure), max(0, c.required - c.fallen));
     w.pressure -= Math.floor(w.pressure);
     if (n) {
       dealFallen(c, n);
-      aidKills += n;
+      game.aidKills += n;
       c.army = null;
     }
     if (c.fallen >= c.required && c.duels < c.officers && w.men) {
@@ -379,12 +384,12 @@ function barrage15(c) {
         w.captain = 0;
         officerLost(c, r.name);
         c.commander = null;
-        aidKills++;
+        game.aidKills++;
       }
     }
     if (c.fallen >= c.required && c.duels >= c.officers) conquered(c);
   }
-  if (c === town) note(1630, 372, 0.26, 0.13, 0, 1.1);
+  if (c === game.town) note(1630, 372, 0.26, 0.13, 0, 1.1);
 }
 function tick15() {
   advanceFront15();
@@ -392,7 +397,7 @@ function tick15() {
   for (let c of camps()) {
     if (!c.owned) continue;
     let w = c.watch;
-    if (w.incoming && w.arrive <= warClock) {
+    if (w.incoming && w.arrive <= game.warClock) {
       if (c.linked) {
         w.men += w.incoming;
         report(c.name + '駐兵抵達', 1);
@@ -403,7 +408,7 @@ function tick15() {
       w.incoming = 0;
       w.arrive = 0;
     }
-    if (w.build && w.build <= warClock) {
+    if (w.build && w.build <= game.warClock) {
       w.build = 0;
       w.tower = true;
       if (contested(c)) {
@@ -417,7 +422,7 @@ function tick15() {
     w.siegeTime += 0.5;
     w.shot += 0.5;
     if (w.men) {
-      w.loss += (contested(c) ? 0.088 : 0.34) * multipliers[difficulty] * (w.tower ? 0.65 : 1);
+      w.loss += (contested(c) ? 0.088 : 0.34) * multipliers[game.difficulty] * (w.tower ? 0.65 : 1);
       if (w.loss >= 1) {
         w.loss -= 1;
         w.men--;
@@ -480,14 +485,14 @@ function draw15(dt) {
       if (dirDistance(o, p) > 105) continue;
       t.visible = true;
       t.position.set(o.x, 0, o.z);
-      t.scale.y = w.build ? clamp(1 - (w.build - warClock) / 8, 0.05, 1) : 1;
+      t.scale.y = w.build ? clamp(1 - (w.build - game.warClock) / 8, 0.05, 1) : 1;
       if (dt && dirDistance(o, p) < 43) {
         if (w.build)
           emit(
             2,
-            o.x + 1.6 * sin(time * 13),
+            o.x + 1.6 * sin(game.time * 13),
             t.scale.y * 7,
-            o.z + 1.63 * cos(time * 18),
+            o.z + 1.63 * cos(game.time * 18),
             0.05,
             1,
             0.6,
@@ -503,7 +508,7 @@ function draw15(dt) {
     }
   if (!bout)
     for (let a of guard15.shot) {
-      if (a.c !== town || b >= 16) continue;
+      if (a.c !== game.town || b >= 16) continue;
       let e = a.target,
         g = a.from,
         u = a.t,
@@ -544,7 +549,7 @@ function trace15(a, X, Y) {
       a.strokeStyle = '#ff8c4b';
       a.lineWidth = 4;
       a.beginPath();
-      a.arc(x, y, 35 + sin(warClock * 6) * 4, 0, TAU);
+      a.arc(x, y, 35 + sin(game.warClock * 6) * 4, 0, TAU);
       a.stroke();
     }
     if (c.watch?.tower) {
@@ -582,22 +587,35 @@ function hud15() {
 }
 function panel15(open) {
   let d = guard15;
-  if (!d || (open && (phase !== 'play' || bout || ops14.open || cutTime || roundEnd || climb)))
+  if (
+    !d ||
+    (open &&
+      (game.phase !== 'play' ||
+        bout ||
+        game.ops14.open ||
+        game.cutTime ||
+        game.roundEnd ||
+        game.climb))
+  )
     return;
   d.open = open;
   releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
-  last = performance.now();
+  game.last = performance.now();
   $('screen15').hidden = !open;
   if (open) {
     if (ac) ac.suspend();
-    d.selected = urgent15() || (pin?.owned ? pin : null) || (town?.owned ? town : null) || homeBase;
+    d.selected =
+      urgent15() ||
+      (game.pin?.owned ? game.pin : null) ||
+      (game.town?.owned ? game.town : null) ||
+      game.homeBase;
     show15();
   } else {
     document.activeElement?.blur();
-    if (mapOpen) showOrders();
-    if (phase === 'play') unlock();
+    if (game.mapOpen) showOrders();
+    if (game.phase === 'play') unlock();
     paintMap();
     hud15();
   }
@@ -608,8 +626,8 @@ function show15() {
     w = c.watch,
     t = spot15(c),
     q = d.plan;
-  $('exit15').textContent = mapOpen ? '返回軍議　P' : '返回戰場　P';
-  $('region15').textContent = mission.name + '　' + warTime(warClock);
+  $('exit15').textContent = game.mapOpen ? '返回軍議　P' : '返回戰場　P';
+  $('region15').textContent = game.mission.name + '　' + warTime(game.warClock);
   $('men15').textContent = d.reserve;
   $('wood15').textContent = d.wood;
   $('type15').textContent =
@@ -645,7 +663,7 @@ function show15() {
     : w.tower
       ? '箭樓已落成'
       : w.build
-        ? '箭樓施工 ' + Math.ceil(w.build - warClock) + ' 秒'
+        ? '箭樓施工 ' + Math.ceil(w.build - game.warClock) + ' 秒'
         : '未建箭樓';
   $('bar15').firstElementChild.style.transform = 'scaleX(' + w.men / 80 + ')';
   $('actions15').children[1].querySelector('small').textContent = c.post
@@ -657,7 +675,7 @@ function show15() {
     b.disabled = !!why;
     b.lastElementChild.textContent = why || labels[i];
     if (!i && w.incoming)
-      b.lastElementChild.textContent = Math.ceil(w.arrive - warClock) + ' 秒抵達';
+      b.lastElementChild.textContent = Math.ceil(w.arrive - game.warClock) + ' 秒抵達';
     if (i === 1 && !why) b.lastElementChild.textContent = '木材 1　8 秒';
   });
   let urgent = urgent15(),
@@ -685,7 +703,7 @@ function atlas15() {
   const d = guard15,
     a = $('land15').getContext('2d');
   let sites = camps(),
-    points = atlas.links.flatMap((r) => r.line);
+    points = game.atlas.links.flatMap((r) => r.line);
   let lo = Math.min(...points.map((o) => o.x)),
     hi = Math.max(...points.map((o) => o.x)),
     top = Math.min(...points.map((o) => o.z)),
@@ -693,7 +711,7 @@ function atlas15() {
   let X = (x) => 113 + (708 * (x - lo)) / (hi - lo),
     Y = (z) => 58 + (489 * (z - top)) / (end - top);
   let bg = a.createRadialGradient(465, 305, 52, 465, 305, 542);
-  bg.addColorStop(0, level === 1 ? '#203643' : '#3c3628');
+  bg.addColorStop(0, game.level === 1 ? '#203643' : '#3c3628');
   bg.addColorStop(1, '#14130f');
   a.fillStyle = bg;
   a.fillRect(0, 0, 952, 666);
@@ -710,7 +728,7 @@ function atlas15() {
     let x = ((k * 167 + 81) % 975) - 11,
       z = (k * 93 + 73) % 650,
       y = 12 + ((k * 19) % 30);
-    if (level === 1) {
+    if (game.level === 1) {
       for (let j = 0; j < 4; j++)
         path(
           [
@@ -763,7 +781,7 @@ function atlas15() {
       1,
     );
   }
-  for (let r of atlas.links) {
+  for (let r of game.atlas.links) {
     let pts = r.line.map((o) => [X(o.x), Y(o.z)]);
     path(pts, '#120d0a', 11);
     path(pts, '#605244', 7);
@@ -814,7 +832,7 @@ function atlas15() {
   }
   if (d.plan)
     arrow(d.plan.road.a === d.plan.from ? d.plan.road.line : [...d.plan.road.line].reverse());
-  for (let f of forces) if (!f.blue && f.goal && live(f)) arrow([f, ...f.route]);
+  for (let f of game.forces) if (!f.blue && f.goal && live(f)) arrow([f, ...f.route]);
   a.save();
   a.translate(891, 60);
   for (let j = 0; j < 4; j++) {
@@ -836,9 +854,9 @@ function atlas15() {
   a.restore();
   let x = X(p.x),
     z = Y(p.z);
-  if (town && hypot(x - X(town.x), z - Y(town.z)) < 49) {
-    x = X(town.x) - 47;
-    z = Y(town.z);
+  if (game.town && hypot(x - X(game.town.x), z - Y(game.town.z)) < 49) {
+    x = X(game.town.x) - 47;
+    z = Y(game.town.z);
   }
   a.save();
   a.translate(x, z);

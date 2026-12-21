@@ -62,8 +62,8 @@ const scrolls16 = [
   },
 ];
 const school16 = () =>
-  guest >= 5 ? battleBook22[guest - 5] : scrolls16[scholar ? 2 : guan ? 1 : 0];
-const cap16 = () => (combo >= 50 ? 8 : combo >= 20 ? 6 : 4);
+  game.guest >= 5 ? battleBook22[game.guest - 5] : scrolls16[game.scholar ? 2 : game.guan ? 1 : 0];
+const cap16 = () => (game.combo >= 50 ? 8 : game.combo >= 20 ? 6 : 4);
 let art16;
 function reset16() {
   resetTechnique();
@@ -86,7 +86,8 @@ function call16(t, d = 0.72) {
   art16.linger = d;
 }
 function guard16() {
-  if (ult >= 0 || blown || fighter.roll || cutTime || bout?.intro || bout?.done) return;
+  if (game.ult >= 0 || game.blown || fighter.roll || game.cutTime || bout?.intro || bout?.done)
+    return;
   if (bout) readyGuard12();
   else openParry();
 }
@@ -94,9 +95,9 @@ function parry16() {
   if (bout || !takeParry()) return;
   art16.parries++;
   parry17();
-  energy = min(100, energy + 12);
-  shake = 0.092;
-  hitStop = 0.09;
+  game.energy = min(100, game.energy + 12);
+  game.shake = 0.092;
+  game.hitStop = 0.09;
   call16('完美格擋', 0.56);
   note(1840, 610, 0.37, 0.42);
   note(2910, 1120, 0.44, 0.22, 0.052);
@@ -104,7 +105,7 @@ function parry16() {
     emit(
       0,
       p.x,
-      fighter.jumpY + ride + 1.38,
+      fighter.jumpY + game.ride + 1.38,
       p.z,
       rand(-7, 7),
       rand(-1, 9),
@@ -118,7 +119,7 @@ function parry16() {
 function clock16(dt) {
   tickTechnique(dt);
   art16.linger = max(0, art16.linger - dt);
-  if (ult >= 0 || blown > 0 || roundEnd || cutTime) {
+  if (game.ult >= 0 || game.blown > 0 || game.roundEnd || game.cutTime) {
     releaseTechnique();
     fighter.roll = fighter.evade = 0;
   }
@@ -131,18 +132,35 @@ function clock16(dt) {
 }
 function press16(k) {
   if (isHurt()) {
-    if (k !== 'KeyI' && !cutTime && !roundEnd && !bout?.done && !bout?.intro && ult < 0 && !climb)
+    if (
+      k !== 'KeyI' &&
+      !game.cutTime &&
+      !game.roundEnd &&
+      !bout?.done &&
+      !bout?.intro &&
+      game.ult < 0 &&
+      !game.climb
+    )
       recover19();
     return;
   }
-  if (roundEnd || cutTime || blown > 0 || ult >= 0 || bout?.done || bout?.intro || climb) return;
+  if (
+    game.roundEnd ||
+    game.cutTime ||
+    game.blown > 0 ||
+    game.ult >= 0 ||
+    bout?.done ||
+    bout?.intro ||
+    game.climb
+  )
+    return;
   if (k === 'KeyI') {
     if (!fighter.roll && !fighter.charge) {
       startCharge();
       interruptRun();
     }
   } else {
-    if (mounted) {
+    if (game.mounted) {
       call16('下馬後可翻滾');
       return;
     }
@@ -153,7 +171,7 @@ function press16(k) {
 }
 function tumble16(x, z) {
   fighter.rollQueued = 0;
-  if (mounted || fighter.jumpY > 0 || fighter.rollCool) return;
+  if (game.mounted || fighter.jumpY > 0 || fighter.rollCool) return;
   const dir = hypot(x, z) > 0.01 ? atan2(-x, -z) : p.dir;
   interruptRun();
   beginRoll(dir);
@@ -162,13 +180,13 @@ function tumble16(x, z) {
 }
 function airTarget16() {
   let best = null,
-    dist = scholar ? 14.5 : 9.3;
+    dist = game.scholar ? 14.5 : 9.3;
   function consider(e) {
     if (
       !e ||
       e.health <= 0 ||
       e.escaped ||
-      !(e === general ? e.body.fall : e.mode === 1 && e.y > 0.1)
+      !(e === game.general ? e.body.fall : e.mode === 1 && e.y > 0.1)
     )
       return;
     let l = dirDistance(p, e);
@@ -177,14 +195,14 @@ function airTarget16() {
       best = e;
     }
   }
-  if (!gate) consider(general);
+  if (!game.gate) consider(game.general);
   if (!bout) for (let e of targets14()) consider(e);
   return best;
 }
 function technique16(type, charged = false) {
   let w = school16(),
-    r = scholar ? 12 : guan ? 6.6 : 5.95,
-    span = scholar ? PI * 0.7 : PI * 1.22;
+    r = game.scholar ? 12 : game.guan ? 6.6 : 5.95,
+    span = game.scholar ? PI * 0.7 : PI * 1.22;
   let power = 1.96,
     length = 0.53,
     travel = 0,
@@ -192,18 +210,18 @@ function technique16(type, charged = false) {
     pierce = true;
   switch (type) {
     case 1:
-      r = scholar ? 13 : 8;
-      span = scholar ? PI * 0.87 : PI * 1.56;
+      r = game.scholar ? 13 : 8;
+      span = game.scholar ? PI * 0.87 : PI * 1.56;
       power = 0.29;
       length = 0.43;
       break;
     case 2:
-      if (scholar) {
+      if (game.scholar) {
         r = 13.4;
         span = TAU;
         power = 0.64;
         kind = 'wind';
-      } else if (guan) {
+      } else if (game.guan) {
         r = 7.4;
         span = TAU;
         power = 1.38;
@@ -216,57 +234,57 @@ function technique16(type, charged = false) {
       }
       break;
     case 3:
-      r = scholar ? 14 : guan ? 9.3 : 8.6;
+      r = game.scholar ? 14 : game.guan ? 9.3 : 8.6;
       span = TAU;
       power = 3.45;
       length = 0.69;
       break;
     case 4:
-      r = scholar ? 12 : 6.6;
-      span = scholar ? PI * 0.82 : PI * 1.16;
-      travel = scholar ? 2.3 : 4.25;
+      r = game.scholar ? 12 : 6.6;
+      span = game.scholar ? PI * 0.82 : PI * 1.16;
+      travel = game.scholar ? 2.3 : 4.25;
       power = 1.57;
       length = 0.47;
       break;
     case 5:
-      r = scholar ? 14.8 : 9.6;
+      r = game.scholar ? 14.8 : 9.6;
       span = TAU;
       power = 1.21;
       length = 0.345;
       break;
     case 6:
-      r = scholar ? 12 : 8.7;
+      r = game.scholar ? 12 : 8.7;
       span = TAU;
       power = 3.1;
       length = 0.57;
       break;
     case 7:
-      r = scholar ? 13.2 : 7.4;
+      r = game.scholar ? 13.2 : 7.4;
       span = TAU;
       power = 2;
       length = 0.43;
       break;
     case 8:
-      r = scholar ? 13 : 7.2;
-      span = scholar ? PI * 0.9 : TAU;
+      r = game.scholar ? 13 : 7.2;
+      span = game.scholar ? PI * 0.9 : TAU;
       power = 2.1;
       length = 0.44;
       break;
     case 9:
-      r = scholar ? 15 : 9.1;
+      r = game.scholar ? 15 : 9.1;
       span = TAU;
       power = 3.49;
       length = 0.58;
       break;
   }
-  if (guest === 5) {
+  if (game.guest === 5) {
     if (type === 2) {
       travel = 6.2;
       r = 11;
       span = 1.04;
     }
     r += range22();
-  } else if (guest === 6) {
+  } else if (game.guest === 6) {
     if (type === 2) {
       travel = 0;
       r = 8.7;
@@ -274,7 +292,7 @@ function technique16(type, charged = false) {
     }
     power *= 1.16;
     length *= 1.09;
-  } else if (guest === 7) {
+  } else if (game.guest === 7) {
     if (type !== 6) {
       r = (type === 2 ? 24 : type === 3 || type === 9 ? 14 : 18) + range22();
       span = type === 3 || (type >= 5 && type !== 8) ? TAU : type === 2 ? 0.94 : 1.46;
@@ -285,7 +303,7 @@ function technique16(type, charged = false) {
     power *= 1.62;
     r *= 1.22 * (skill18(0, 2) ? 1.2 : 1);
   }
-  if (guan && demon) kind = 'dark';
+  if (game.guan && game.demon) kind = 'dark';
   return {
     type,
     kind,
@@ -320,7 +338,7 @@ function launch16(m) {
   }
   if (m.type === 5) {
     fighter.chaseWindow = 0;
-    if (!mounted) {
+    if (!game.mounted) {
       fighter.jumpY = max(0.05, fighter.jumpY);
       fighter.jumpV = fighter.jumpY < 0.22 ? 8.8 : 2.25;
     }
@@ -328,7 +346,7 @@ function launch16(m) {
   }
   if (m.type === 6) {
     fighter.jumpV = -15;
-    airSlash = 0;
+    game.airSlash = 0;
   }
   if (m.type <= 3 || m.type === 6) a.heavies++;
   call16((m.charged ? '蓄力・' : '') + school16().names[m.type], 0.79);
@@ -354,27 +372,27 @@ function start16(strike, x, z) {
     launch16(technique16(7));
     return;
   }
-  let target = fighter.chaseWindow && !mounted && airTarget16();
+  let target = fighter.chaseWindow && !game.mounted && airTarget16();
   if (target) {
     if (aim19() === null) p.dir = atan2(p.x - target.x, p.z - target.z);
     launch16(technique16(5));
     return;
   }
   if (
-    automatic &&
-    !gate &&
+    game.automatic &&
+    !game.gate &&
     !fighter.jumpY &&
     !bout &&
     fighter.step > 0 &&
     fighter.streak === 2 &&
-    time >= a.autoAt &&
-    !contested(town)
+    game.time >= a.autoAt &&
+    !contested(game.town)
   ) {
-    a.autoAt = time + 5.8;
+    a.autoAt = game.time + 5.8;
     launch16(technique16(2));
     return;
   }
-  if (fighter.running && !mounted && fighter.jumpY === 0 && hypot(x, z) > 0.01) {
+  if (fighter.running && !game.mounted && fighter.jumpY === 0 && hypot(x, z) > 0.01) {
     p.dir = atan2(-x, -z);
     launch16(technique16(4));
     return;
@@ -392,15 +410,15 @@ function start16(strike, x, z) {
   fighter.move = null;
   war19.action++;
   fighter.attack = fighter.swing =
-    guest === 5
+    game.guest === 5
       ? fighter.streak === 4
         ? 0.485
         : 0.317
-      : guest === 6
+      : game.guest === 6
         ? fighter.streak === 4
           ? 0.72
           : 0.524
-        : guest === 7
+        : game.guest === 7
           ? fighter.streak === 4
             ? 0.55
             : 0.39
@@ -415,7 +433,7 @@ function start16(strike, x, z) {
 }
 function motion16(dt, x, z) {
   let m = fighter.move;
-  if ((fighter.attack > 0 || fighter.charge) && !fighter.roll && ult < 0) {
+  if ((fighter.attack > 0 || fighter.charge) && !fighter.roll && game.ult < 0) {
     let turn = aim19();
     if (turn !== null) {
       p.dir = turn;
@@ -433,14 +451,14 @@ function motion16(dt, x, z) {
     dist = dt * (fighter.recovered ? 7 : 6.7 + 9.3 * sin(PI * u));
     x = z = 0;
     if (rand() < 0.45) emit(2, p.x, 0.16, p.z, 0, 0.81, 0, 0.31, 0.94, '#bf9766');
-  } else if (m && fighter.attack > 0 && m.travel && !mounted) {
+  } else if (m && fighter.attack > 0 && m.travel && !game.mounted) {
     let v = smooth(clamp((1 - fighter.attack / fighter.swing) / 0.42));
     dist = m.travel * (v - m.progress);
     m.progress = v;
     dir = m.dir;
     x = z = 0;
   }
-  if (dist > 0 && !cutTime && !roundEnd) {
+  if (dist > 0 && !game.cutTime && !game.roundEnd) {
     let nx = p.x - dist * sin(dir),
       nz = p.z - dist * cos(dir);
     if (onWall25() || onField(nx, p.z)) p.x = nx;
@@ -451,7 +469,7 @@ function motion16(dt, x, z) {
       let touch = (e) => {
         if (e && e.health > 0 && !e.body?.roll && dirDistance(p, e) < 1.8) m.path.add(e);
       };
-      touch(general);
+      touch(game.general);
       if (!bout) for (let e of targets14()) touch(e);
     }
   }
@@ -479,7 +497,7 @@ function onContact16(m, e, boss) {
       e.twist = 0.53;
     }
     fighter.chaseWindow = 1.02;
-  } else if (m.type === 2 && scholar) {
+  } else if (m.type === 2 && game.scholar) {
     e.exposed = max(4, e.exposed || 0);
     let d = dirDistance(p, e);
     if (!boss) {
@@ -507,7 +525,7 @@ function onContact16(m, e, boss) {
     e.vy = 2.76;
     e.vx *= 0.4;
     e.vz *= 0.4;
-  } else if (m.type === 2 && guan && !m.again && !boss) {
+  } else if (m.type === 2 && game.guan && !m.again && !boss) {
     e.vy = 3.7;
     e.vx *= 0.25;
     e.vz *= 0.25;
@@ -515,14 +533,14 @@ function onContact16(m, e, boss) {
 }
 function impact16(m) {
   let color = m.kind === 'dark' ? '#c48cff' : school16().color;
-  let y = fighter.jumpY + ride * 0.81;
+  let y = fighter.jumpY + game.ride * 0.81;
   gust(p, m.r, m.span, m.kind, y);
   if (m.charged || [3, 6, 9].includes(m.type)) {
     gust(p, m.r * 0.77, TAU, m.kind === 'wind' ? 'song' : m.kind, 0.68);
-    shake = max(shake, 0.14);
+    game.shake = max(game.shake, 0.14);
     note(147, 31, 0.53, 0.58, 0, 0.86);
   }
-  if (m.type === 1 || m.type === 6 || (m.type === 2 && scholar)) {
+  if (m.type === 1 || m.type === 6 || (m.type === 2 && game.scholar)) {
     for (let i = 0; i < 32; i++) {
       let ang = p.dir + m.span * (i / 31 - 0.5),
         r = m.type === 2 ? m.r : rand(1, m.r * 0.7);
@@ -577,16 +595,16 @@ function pose16() {
       arm.rotation.z += s * 0.43 * f;
       elbow.rotation.x += f * 0.55;
     }
-    halberd.rotation.set(-0.52 * f, -0.88 * f, scholar ? 0.74 : 0.06);
-  } else if (m && fighter.attack > 0 && ult < 0) {
+    halberd.rotation.set(-0.52 * f, -0.88 * f, game.scholar ? 0.74 : 0.06);
+  } else if (m && fighter.attack > 0 && game.ult < 0) {
     let t = clamp(1 - fighter.attack / fighter.swing),
       u = sin(t * PI),
       sw = smooth((t - 0.03) / 0.71),
       f = m.type;
     let lift = f === 1 || f === 5,
-      spin = f === 3 || f === 8 || f === 9 || (f === 2 && guan);
+      spin = f === 3 || f === 8 || f === 9 || (f === 2 && game.guan);
     if (spin) body.rotation.y = -0.21 + TAU * (f === 2 ? 2 : 1) * smooth(t);
-    else if (f === 4 || (f === 2 && !scholar)) {
+    else if (f === 4 || (f === 2 && !game.scholar)) {
       body.rotation.set(-0.45 * u, -0.21 - 0.6 * u, -0.13 * u);
     } else if (lift) {
       body.rotation.x += 0.48 * u;
@@ -601,7 +619,7 @@ function pose16() {
     right.rotation.z += u * (spin ? 0.28 : -0.32);
     el.rotation.x -= 0.66 * u;
     arms[0].arm.rotation.x += 0.51 * u;
-    if (scholar) {
+    if (game.scholar) {
       fan.rotation.x += 0.49 * u;
       halberd.rotation.y += 0.71 * sin(TAU * t);
     } else {
@@ -635,21 +653,22 @@ pulse16.rotation.x = -PI / 2;
 pulse16.visible = false;
 function light16(dt) {
   let q = fighter.charge,
-    hue = demon ? '#c577ff' : school16().color;
-  pulse16.visible = !!(q && q.t > 0.115 && !fighter.attack && ult < 0 && !cutTime);
+    hue = game.demon ? '#c577ff' : school16().color;
+  pulse16.visible = !!(q && q.t > 0.115 && !fighter.attack && game.ult < 0 && !game.cutTime);
   if (!pulse16.visible) return;
   let k = clamp(q.t / 0.8),
-    r = 2.6 - 1.45 * k + 0.066 * cos(time * 14);
+    r = 2.6 - 1.45 * k + 0.066 * cos(game.time * 14);
   pulse16.position.set(p.x, 0.063, p.z);
   pulse16.scale.setScalar(r);
   pulse16.material.color.set(k > 0.99 ? '#fffad2' : hue);
   if (!dt) return;
   for (let j = 0; j < 3; j++) {
-    let angle = time * 7.8 + (TAU * j) / 3,
+    let angle = game.time * 7.8 + (TAU * j) / 3,
       x = sin(angle) * r,
       z = cos(angle) * r;
-    emit(1, p.x + x, 0.17 + ride, p.z + z, -3 * x, 3.85, -3 * z, 0.37, 0.49, hue);
-    if (k > 0.99) emit(0, p.x + x, 0.18 + ride, p.z + z, 0, rand(2, 7), 0, 0.37, 0.042, '#fff9b7');
+    emit(1, p.x + x, 0.17 + game.ride, p.z + z, -3 * x, 3.85, -3 * z, 0.37, 0.49, hue);
+    if (k > 0.99)
+      emit(0, p.x + x, 0.18 + game.ride, p.z + z, 0, rand(2, 7), 0, 0.37, 0.042, '#fff9b7');
   }
 }
 
@@ -662,7 +681,7 @@ function hud16() {
     q = fighter.charge,
     reply = fighter.counterWindow;
   let now = fighter.step > 0 ? min(fighter.streak, t) : 0;
-  $('form16').style.setProperty('--lit', demon ? '#d69aff' : w.color);
+  $('form16').style.setProperty('--lit', game.demon ? '#d69aff' : w.color);
   $('stage16').textContent = ['四段', '六段', '八段'][t / 2 - 2];
   for (let i = 0; i < 8; i++) {
     let el = blocks16.children[i];
@@ -678,13 +697,13 @@ function hud16() {
           : '準備重擊'
     : reply > 0
       ? 'J　完美反擊'
-      : fighter.chaseWindow && !mounted && airTarget16()
+      : fighter.chaseWindow && !game.mounted && airTarget16()
         ? 'J　浮空追擊'
         : a.linger > 0
           ? a.tag
           : fighter.jumpY > 0.04
             ? 'I　' + w.names[6]
-            : fighter.running && !mounted
+            : fighter.running && !game.mounted
               ? 'J　' + w.names[4]
               : now
                 ? 'I　' + w.names[min(3, now)]
@@ -700,12 +719,12 @@ function hud16() {
     : title;
   let bar = $('gauge16').firstElementChild;
   bar.style.transform =
-    'scaleX(' + clamp(q ? q.t / 0.8 : reply ? reply / 2 : comboTime / 3.35) + ')';
+    'scaleX(' + clamp(q ? q.t / 0.8 : reply ? reply / 2 : game.comboTime / 3.35) + ')';
   bar.style.background = q ? '#fff499' : reply ? '#7fefff' : 'var(--lit)';
   $('strong16').classList.toggle('down', !!q || !!(fighter.move && fighter.attack));
   $('evade16').classList.toggle('down', fighter.roll > 0);
-  $('evade16').classList.toggle('off16', fighter.rollCool > 0 || mounted);
-  $('evade16').lastChild.nodeValue = mounted
+  $('evade16').classList.toggle('off16', fighter.rollCool > 0 || game.mounted);
+  $('evade16').lastChild.nodeValue = game.mounted
     ? '步戰'
     : fighter.rollCool > 0
       ? fighter.rollCool.toFixed(1) + '秒'
@@ -716,12 +735,12 @@ function manual16(open) {
   if (
     !a ||
     (open &&
-      (phase !== 'play' ||
+      (game.phase !== 'play' ||
         guard15.open ||
-        ops14.open ||
-        roundEnd ||
-        mapOpen ||
-        cutTime ||
+        game.ops14.open ||
+        game.roundEnd ||
+        game.mapOpen ||
+        game.cutTime ||
         bout?.done))
   )
     return;
@@ -729,7 +748,7 @@ function manual16(open) {
   releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
-  last = performance.now();
+  game.last = performance.now();
   $('book16').hidden = !open;
   if (!open) {
     document.activeElement?.blur();

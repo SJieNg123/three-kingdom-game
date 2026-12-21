@@ -1,6 +1,6 @@
 function requestSiege(k) {
-  if (!contested(town) || roundEnd || climb || ult >= 0 || cutTime) return;
-  let s = town.siege;
+  if (!contested(game.town) || game.roundEnd || game.climb || game.ult >= 0 || game.cutTime) return;
+  let s = game.town.siege;
   if (s.top25) {
     if (k === 'KeyL') {
       leaveWall25(s, false);
@@ -14,7 +14,7 @@ function requestSiege(k) {
   }
   if (k === 'KeyL') {
     if (s.defend || fighter.jumpY > 0.01) return;
-    if (mounted) {
+    if (game.mounted) {
       msg('請先按 Z 下馬', 1.4);
       return;
     }
@@ -30,7 +30,13 @@ function requestSiege(k) {
     fighter.guardLeft = 0;
     releaseTechnique();
     keys.clear();
-    climb = { s, t: 0, u, d, approach: max(0.38, hypot(u - ladderX, d - 4.76 * city252) / 8.4) };
+    game.climb = {
+      s,
+      t: 0,
+      u,
+      d,
+      approach: max(0.38, hypot(u - ladderX, d - 4.76 * city252) / 8.4),
+    };
     p.dir = s.port.yaw;
     follow.manual = 0;
     note(168, 344, 0.36, 0.38);
@@ -39,7 +45,7 @@ function requestSiege(k) {
     if (s.defend) {
       s.ramCD = 4;
       aimVolley(s, s.ram ? 'ram' : 'cat', true);
-      if (s.inside && !automatic) s.watch = 1.46;
+      if (s.inside && !game.automatic) s.watch = 1.46;
     } else if (s.ram) {
       s.boost = 4.2;
       s.ramCD = 6;
@@ -51,13 +57,13 @@ function requestSiege(k) {
       if (s.reloadDefense > 0) return;
       s.reloadDefense = 5.8;
       s.counter = { who: s.cat ? 'cat' : 'ram', t: 0 };
-      if (s.inside && !automatic) s.watch = 1.84;
+      if (s.inside && !game.automatic) s.watch = 1.84;
       note(119, 435, 0.35, 0.55, 0, 1.25);
     } else siegeShot(s);
   }
 }
 function traverseLadder(dt) {
-  let b = climb,
+  let b = game.climb,
     g = b.s.port;
   b.t += dt;
   let start = clamp(b.t / b.approach),
@@ -67,15 +73,16 @@ function traverseLadder(dt) {
   p.x = q.x;
   p.z = q.z;
   p.dir = g.yaw;
-  climbY = deck251 * rise;
-  walk += dt * (rise > 0 ? 9 : 14);
-  speed = 0.78;
+  game.climbY = deck251 * rise;
+  game.walk += dt * (rise > 0 ? 9 : 14);
+  game.speed = 0.78;
   if (rise >= 1) occupy25(b.s);
 }
 function ladderPose() {
-  hero.position.y += climbY;
-  if (climb.t < climb.approach || climb.t > climb.approach + 2.22 * rise252) return;
-  let t = walk;
+  hero.position.y += game.climbY;
+  if (game.climb.t < game.climb.approach || game.climb.t > game.climb.approach + 2.22 * rise252)
+    return;
+  let t = game.walk;
   halberd.visible = false;
   body.rotation.set(-0.27, 0.08 * sin(t), 0.03 * cos(t));
   for (let { s, arm, elbow } of arms) {
@@ -89,31 +96,31 @@ function ladderPose() {
   }
 }
 function frontCollision(oldX = p.x, oldZ = p.z) {
-  if (climb) return;
+  if (game.climb) return;
   if (onWall25()) {
-    wallWalk25(town.siege);
+    wallWalk25(game.town.siege);
     return;
   }
-  for (const c of atlas.forts) collide252(c, p, oldX, oldZ, mounted ? 0.84 : 0.51, true);
+  for (const c of game.atlas.forts) collide252(c, p, oldX, oldZ, game.mounted ? 0.84 : 0.51, true);
   if (street25()) {
-    const s = town.siege;
-    if (inside252(town, p)) wallWalk25(s);
+    const s = game.town.siege;
+    if (inside252(game.town, p)) wallWalk25(s);
   }
 }
 function siegeAutomation() {
-  if (onWall25()) return auto25(town.siege);
-  let s = town.siege,
+  if (onWall25()) return auto25(game.town.siege);
+  let s = game.town.siege,
     port = s.port,
     l = s.defend ? (s.ram ? -1.28 : 3.02) : 1.12,
     d = s.defend ? (s.ram ? s.dist : 12) : 3.07;
   if (s.defend && s.inside) d = -3.5;
   if (
     !s.defend &&
-    !inside252(town, p) &&
+    !inside252(game.town, p) &&
     depth11(s.inner ? s.exterior : port, p) < 1.8 &&
     abs(lateral11(port, p)) > 10
   ) {
-    const t = openPath252(p, town)[0];
+    const t = openPath252(p, game.town)[0];
     return [t.x - p.x, t.z - p.z, false];
   }
   let q = outward(port, l, d),
@@ -130,8 +137,9 @@ function siegeAutomation() {
 }
 
 function watchWall() {
-  let s = town?.siege;
-  if (!s?.watch || !s.closed || !s.inside || ult >= 0 || speed > 0.26 || roundEnd) return;
+  let s = game.town?.siege;
+  if (!s?.watch || !s.closed || !s.inside || game.ult >= 0 || game.speed > 0.26 || game.roundEnd)
+    return;
   let g = s.port,
     cam = outward(g, -3.81, 1.87),
     target = outward(g, 0.45, 8.6);

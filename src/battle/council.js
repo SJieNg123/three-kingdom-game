@@ -3,35 +3,35 @@ function warHud() {
   noticeUI(averageSpirit(true), averageSpirit(false));
   $('spBlue').style.transform = 'scaleX(' + averageSpirit(true) / 100 + ')';
   $('spRed').style.transform = 'scaleX(' + averageSpirit(false) / 100 + ')';
-  $('alarm').hidden = !raidAlarm;
-  if (raidAlarm)
+  $('alarm').hidden = !game.raidAlarm;
+  if (game.raidAlarm)
     $('alarm').textContent =
-      '本陣遇襲　守備 ' + Math.ceil(100 - homeBase.breach) + '%　｜　Tab 調兵';
+      '本陣遇襲　守備 ' + Math.ceil(100 - game.homeBase.breach) + '%　｜　Tab 調兵';
   logisticsHUD();
-  let list = chronicle.filter((x) => warClock - x.stamp < 7.8).slice(0, 3);
+  let list = game.chronicle.filter((x) => game.warClock - x.stamp < 7.8).slice(0, 3);
   let mark = newsSerial * 10 + list.length;
-  if (warVersion !== mark) {
+  if (game.warVersion !== mark) {
     $('battleLog').innerHTML = list
       .map((r) => '<span class="' + (r.side < 0 ? 'loss' : 'gain') + '">' + r.text + '</span>')
       .join('');
-    warVersion = mark;
+    game.warVersion = mark;
   }
 }
 function uiMode231() {
   uiMode24();
   const u = $('dispatch');
-  u.classList.toggle('intel231', brief231);
-  $('brief231').textContent = brief231 ? '軍團調度　V' : '戰場弱點　V';
-  $('brief231').setAttribute('aria-pressed', brief231);
-  $('pick231').hidden = $('effects231').hidden = !brief231;
+  u.classList.toggle('intel231', game.brief231);
+  $('brief231').textContent = game.brief231 ? '軍團調度　V' : '戰場弱點　V';
+  $('brief231').setAttribute('aria-pressed', game.brief231);
+  $('pick231').hidden = $('effects231').hidden = !game.brief231;
 }
 function toggle231() {
-  board24 = false;
-  brief231 = !brief231;
-  selected = -1;
-  if (brief231) {
-    side231 = false;
-    focus231 = null;
+  game.board24 = false;
+  game.brief231 = !game.brief231;
+  game.selected = -1;
+  if (game.brief231) {
+    game.side231 = false;
+    game.focus231 = null;
   }
   showOrders();
 }
@@ -44,8 +44,8 @@ function select231(c) {
       : '擊敗主將、攻占本陣即可獲勝';
     return;
   }
-  focus231 = c;
-  side231 = c.owned;
+  game.focus231 = c;
+  game.side231 = c.owned;
   showOrders();
 }
 // Forecast 20 s at rest, without mutating or advancing the campaign.
@@ -63,9 +63,9 @@ function forecast231(f, net, site) {
 function preview231(c) {
   const net = mapState231(c),
     rows = [];
-  for (let f of forces) {
+  for (let f of game.forces) {
     if (!live(f) || (f === c.red && !c.owned)) continue;
-    const a = forecast231(f, network231, null),
+    const a = forecast231(f, game.network231, null),
       b = forecast231(f, net, c);
     let loss = a.after - b.after;
     const score =
@@ -100,18 +100,18 @@ function reason231(q) {
 let current231 = null;
 function showForecast231() {
   const all = camps()
-    .filter((c) => c.owned === side231 && !c.isHome && !c.boss)
+    .filter((c) => c.owned === game.side231 && !c.isHome && !c.boss)
     .map(preview231)
     .sort((a, b) => b.score - a.score);
-  current231 = all.find((a) => a.c === focus231) || all[0];
-  const c = (focus231 = current231?.c);
+  current231 = all.find((a) => a.c === game.focus231) || all[0];
+  const c = (game.focus231 = current231?.c);
   const pick = $('pick231'),
     info = $('effects231');
   pick.innerHTML =
     '<div class="tabs231"><button data-side="0" aria-pressed="' +
-    !side231 +
+    !game.side231 +
     '">攻敵弱點</button><button data-side="1" aria-pressed="' +
-    side231 +
+    game.side231 +
     '">我方要地</button></div><div class="choices231">' +
     all
       .map(({ c, rows }) => {
@@ -120,7 +120,7 @@ function showForecast231() {
           '<button data-place="' +
           c.id +
           '" aria-pressed="' +
-          (focus231 === c) +
+          (game.focus231 === c) +
           '"><i>' +
           symbol231(c) +
           '</i><b>' +
@@ -157,7 +157,7 @@ function showForecast231() {
       (warn.sec ? '約 ' + warn.sec + ' 秒後抵達。' : '請立即派兵增援。');
   info.innerHTML =
     '<h3><em>' +
-    (side231 ? '失守' : '攻取') +
+    (game.side231 ? '失守' : '攻取') +
     '</em>' +
     c.name +
     '</h3><p>' +
@@ -188,14 +188,14 @@ function showForecast231() {
       })
       .join('') || '<p>其餘軍團的士氣及補給狀況不變。</p>') +
     '</div><button id="guideAim231">' +
-    (side231 ? '設定救援指引' : '設定進攻指引') +
+    (game.side231 ? '設定救援指引' : '設定進攻指引') +
     '</button>';
   $('guideAim231').onclick = () => {
-    pin = c === town ? null : c;
-    if (pin || gate) planTrip(pin);
-    brief231 = false;
-    selected = -1;
-    showOrders((pin ? '指引已設定　' : '目前位於　') + c.name + '　・　可選左側軍團增援');
+    game.pin = c === game.town ? null : c;
+    if (game.pin || game.gate) planTrip(game.pin);
+    game.brief231 = false;
+    game.selected = -1;
+    showOrders((game.pin ? '指引已設定　' : '目前位於　') + c.name + '　・　可選左側軍團增援');
   };
   const chosen = pick.querySelector('[data-place][aria-pressed="true"]');
   if (chosen) chosen.parentElement.scrollTop = max(0, chosen.offsetTop - 220);
@@ -204,15 +204,15 @@ $('pick231').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.side != null) {
-    side231 = !!Number(b.dataset.side);
-    focus231 = null;
+    game.side231 = !!Number(b.dataset.side);
+    game.focus231 = null;
     showOrders();
   } else select231(camps()[+b.dataset.place]);
 };
 function mark231(a, X, Y) {
-  if (!focus231) return;
-  const x = X(focus231.x),
-    y = Y(focus231.z);
+  if (!game.focus231) return;
+  const x = X(game.focus231.x),
+    y = Y(game.focus231.z);
   a.save();
   a.strokeStyle = '#ffdb77';
   a.lineWidth = 3;
@@ -225,7 +225,7 @@ function mark231(a, X, Y) {
     if (
       !f.at ||
       seen.has(f.at) ||
-      f.at === focus231 ||
+      f.at === game.focus231 ||
       (q.a.flags === q.b.flags && q.a.signal === q.b.signal)
     )
       continue;
@@ -250,8 +250,8 @@ function mark231(a, X, Y) {
 }
 function browse231(k) {
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
-    side231 = k === 'ArrowRight';
-    focus231 = null;
+    game.side231 = k === 'ArrowRight';
+    game.focus231 = null;
     showOrders();
     return;
   }
@@ -269,11 +269,11 @@ function lineUp(f) {
     ? '併入援軍'
     : f.out
       ? '已撤離'
-      : f.stopUntil > warClock
+      : f.stopUntil > game.warClock
         ? '途中交戰'
         : f.goal
           ? '前往' + f.goal.name
-          : f.at?.red && (onStation(f.at).length || f.at === town)
+          : f.at?.red && (onStation(f.at).length || f.at === game.town)
             ? '交戰・' + f.at.name
             : (f.hold ? '駐守・' : '') + (f.at?.name || '行軍');
   let count = f.men;
@@ -284,7 +284,7 @@ function lineUp(f) {
     ' data-unit="' +
     f.id +
     '" class="force ' +
-    (selected === f.id ? 'chosen ' : '') +
+    (game.selected === f.id ? 'chosen ' : '') +
     (f.out ? 'out' : '') +
     '" style="--army:' +
     (f.blue ? '#81dcff' : '#ff977b') +
@@ -313,19 +313,19 @@ function lineUp(f) {
 }
 function showOrders(tip = '') {
   uiMode231();
-  tipBack = null;
+  game.tipBack = null;
   refresh10();
   map13();
-  $('warTime').textContent = warTime(warClock);
-  $('unsetPin').textContent = selected >= 0 ? '恢復軍團自主行動' : '恢復自動指引';
-  $('battleTitle').textContent = mission.name + '　・　曠野奇襲';
-  $('ourForces').innerHTML = blueArmy.map(lineUp).join('');
-  $('theirForces').innerHTML = forces
+  $('warTime').textContent = warTime(game.warClock);
+  $('unsetPin').textContent = game.selected >= 0 ? '恢復軍團自主行動' : '恢復自動指引';
+  $('battleTitle').textContent = game.mission.name + '　・　曠野奇襲';
+  $('ourForces').innerHTML = game.blueArmy.map(lineUp).join('');
+  $('theirForces').innerHTML = game.forces
     .filter((f) => !f.blue && !f.aux)
     .sort((a, b) => +a.out - +b.out)
     .map(lineUp)
     .join('');
-  $('history9').innerHTML = chronicle
+  $('history9').innerHTML = game.chronicle
     .map(
       (r) =>
         '<div class="' +
@@ -339,33 +339,33 @@ function showOrders(tip = '') {
     .join('');
   $('objectives9').innerHTML =
     '攻占' +
-    enemyBase.name +
+    game.enemyBase.name +
     '，擊敗主將' +
-    warriorNames[enemyBase.champion] +
+    warriorNames[game.enemyBase.champion] +
     '。我方本陣失守或主角陣亡即敗。<br>本陣守備 ' +
-    Math.ceil(100 - homeBase.breach) +
+    Math.ceil(100 - game.homeBase.breach) +
     '%　　指引目標　' +
-    (pin?.name || goalTown?.name || '自動');
+    (game.pin?.name || game.goalTown?.name || '自動');
   $('orderText').textContent =
     tip ||
-    (selected >= 0
-      ? '已選 ' + forces[selected].name + ' 軍　・　點選城池或據點派遣'
+    (game.selected >= 0
+      ? '已選 ' + game.forces[game.selected].name + ' 軍　・　點選城池或據點派遣'
       : '點地圖設定指引　・　先選左側軍團可調兵');
-  if (board24) showBoard24();
-  else if (brief231) showForecast231();
+  if (game.board24) showBoard24();
+  else if (game.brief231) showForecast231();
   paintMap();
 }
 $('ourForces').onclick = (e) => {
   let b = e.target.closest('button[data-unit]');
   if (!b) return;
   let id = +b.dataset.unit;
-  selected = selected === id ? -1 : id;
+  game.selected = game.selected === id ? -1 : id;
   showOrders();
 };
 $('fold').onclick = () => toggleChart();
 $('unsetPin').onclick = () => {
-  if (selected >= 0) {
-    let f = forces[selected];
+  if (game.selected >= 0) {
+    let f = game.forces[game.selected];
     if (serving24(f)) finish24(plan24, '改派軍團，撤回軍令', plan24.phase === 'strike');
     f.order = null;
     f.post = null;
@@ -378,22 +378,22 @@ $('unsetPin').onclick = () => {
         .sort((a, b) => dirDistance(f, a) - dirDistance(f, b))[0];
       if (c) sendTo(f, c, false);
     }
-    selected = -1;
+    game.selected = -1;
     report(f.name + '軍恢復自主行動', 1);
     showOrders(f.name + '軍恢復自主行動');
     return;
   }
-  pin = null;
-  selected = -1;
-  if (gate) planTrip();
+  game.pin = null;
+  game.selected = -1;
+  if (game.gate) planTrip();
   else {
-    route = [];
-    goalTown = null;
+    game.route = [];
+    game.goalTown = null;
   }
   showOrders('已恢復自動指引');
 };
 function chooseMap(e) {
-  if (!mapOpen) {
+  if (!game.mapOpen) {
     toggleChart();
     return;
   }
@@ -401,27 +401,27 @@ function chooseMap(e) {
   let x = ((e.clientX - r.left) * 536) / r.width,
     z = ((e.clientY - r.top) * 520) / r.height;
   let c = nodeAt(x, z);
-  if (board24) {
+  if (game.board24) {
     if (c && !plan24) {
-      site24 = c;
+      game.site24 = c;
       showOrders();
     }
     return;
   }
-  if (brief231) {
+  if (game.brief231) {
     if (c) select231(c);
     return;
   }
   if (!c) {
-    if (selected !== -1) {
-      selected = -1;
+    if (game.selected !== -1) {
+      game.selected = -1;
       showOrders();
     } else toggleChart();
     return;
   }
   let text;
-  if (selected >= 0) {
-    let f = forces[selected];
+  if (game.selected >= 0) {
+    let f = game.forces[game.selected];
     if (serving24(f)) finish24(plan24, '改派軍團，撤回軍令', plan24.phase === 'strike');
     f.hold = false;
     f.order = c;
@@ -433,17 +433,17 @@ function chooseMap(e) {
       f.rest = 0;
       report(f.name + '軍留守' + c.name, 1);
     }
-    orders++;
+    game.orders++;
     text = f.name + '軍奉命' + (f.at === c ? '留守' : '前往') + c.name;
-    selected = -1;
+    game.selected = -1;
   } else {
-    pin = c === town ? null : c;
-    if (pin || gate) planTrip(pin);
+    game.pin = c === game.town ? null : c;
+    if (game.pin || game.gate) planTrip(game.pin);
     else {
-      route = [];
-      goalTown = null;
+      game.route = [];
+      game.goalTown = null;
     }
-    text = pin ? '指引已設定　・　' + c.name : '已抵達' + c.name;
+    text = game.pin ? '指引已設定　・　' + c.name : '已抵達' + c.name;
   }
   showOrders(text);
 }

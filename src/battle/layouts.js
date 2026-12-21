@@ -134,9 +134,9 @@ const trackInfo = [
   ['棧橋', 0.8, '#86bdcb'],
 ];
 function addRoute(i, j, type, ...corners) {
-  const a = atlas.cities[i],
-    b = atlas.cities[j];
-  if (level === 1 && type === 2) type = 4;
+  const a = game.atlas.cities[i],
+    b = game.atlas.cities[j];
+  if (game.level === 1 && type === 2) type = 4;
   let line = [a.node, ...corners.map((q) => point(...q)), b.node];
   let road = {
     a,
@@ -148,7 +148,7 @@ function addRoute(i, j, type, ...corners) {
     label: trackInfo[type][0],
     sections: [],
   };
-  atlas.links.push(road);
+  game.atlas.links.push(road);
   a.links.push(road);
   b.links.push(road);
   for (let k = 1; k < line.length; k++) {
@@ -170,7 +170,7 @@ function addRoute(i, j, type, ...corners) {
   return road;
 }
 function trackAt(o) {
-  for (let r of atlas.links)
+  for (let r of game.atlas.links)
     for (let [x, z, u, w] of r.sections) if (o.x >= x && o.x <= u && o.z >= z && o.z <= w) return r;
   return null;
 }
@@ -180,7 +180,7 @@ function opposite(r, c) {
 function waypoints(from, ids) {
   let out = [];
   for (let id of ids) {
-    let to = atlas.cities[id],
+    let to = game.atlas.cities[id],
       r = from.links.find((l) => opposite(l, from) === to);
     out.push(...(r.a === from ? r.line : r.line.slice().reverse()).slice(1));
     from = to;

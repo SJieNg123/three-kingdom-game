@@ -6,7 +6,7 @@ function routeDecor(road, a, b, model) {
   for (let i = 27; i < length - 24; i += kind === 1 ? 12 : 7) {
     let x = a.x + dx * i,
       z = a.z + dz * i;
-    if (atlas.cities.some((c) => !c.post && max(abs(c.x - x), abs(c.z - z)) < 31)) continue;
+    if (game.atlas.cities.some((c) => !c.post && max(abs(c.x - x), abs(c.z - z)) < 31)) continue;
     if (kind === 1) {
       for (let sign of [-1, 1]) {
         let d = v(x - dx * 0.64, 0.012, z - dz * 0.64),
@@ -111,7 +111,7 @@ function makePost(c, root) {
       b.box(gold, x, 7.13, z, 2.66, 0.098, 0.095);
       let f = mesh(
         new T.PlaneGeometry(2.4, 4.22, 7, 12),
-        new T.MeshLambertMaterial({ map: redCloth, side: T.DoubleSide, alphaTest: 0.3 }),
+        new T.MeshLambertMaterial({ map: game.redCloth, side: T.DoubleSide, alphaTest: 0.3 }),
         root,
         false,
       );
@@ -146,31 +146,31 @@ function makePost(c, root) {
   frame.add(root, fortMaterial, false);
 }
 
-let atlas = null,
-  town = null,
-  goalTown = null,
-  haste = 0,
-  route = [],
-  pathIndex = 0,
-  retreatTime = 0,
-  tripClock = 0,
-  mapOpen = false,
-  armyHere = false;
-const townX = () => town?.x || 0,
-  townZ = () => town?.z || 0;
+game.atlas = null;
+game.town = null;
+game.goalTown = null;
+game.haste = 0;
+game.route = [];
+game.pathIndex = 0;
+game.retreatTime = 0;
+game.tripClock = 0;
+game.mapOpen = false;
+game.armyHere = false;
+const townX = () => game.town?.x || 0,
+  townZ = () => game.town?.z || 0;
 const townRoot = group(scene),
   propsRoot = group(scene);
-let zhuCloth,
-  guanCloth,
-  towerPrefab,
-  redCloth,
-  blueCloth,
-  localObstacles = [],
-  mapLayer = null,
+game.zhuCloth = undefined;
+game.guanCloth = undefined;
+game.towerPrefab = undefined;
+game.redCloth = undefined;
+game.blueCloth = undefined;
+game.localObstacles = [];
+let mapLayer = null,
   travelDir = 0,
-  heading = '',
-  mapAge = 0,
-  guide = null;
+  heading = '';
+game.mapAge = 0;
+game.guide = null;
 const navNodes = [],
   walkZones = [];
 function point(x, z) {
@@ -190,23 +190,23 @@ function layRoad(a, b, stone, road) {
   a.edges.push(b);
   b.edges.push(a);
   walkZones.push({ x, z, w: w / 2 + width, d: d / 2 + width });
-  stone.box(level === 1 ? wood : brick, x, -0.49, z, w + 12.45, 0.86, d + 12.45);
+  stone.box(game.level === 1 ? wood : brick, x, -0.49, z, w + 12.45, 0.86, d + 12.45);
   let u = w === 0 ? 1 : 0,
     dx = Math.sign(b.x - a.x),
     dz = Math.sign(b.z - a.z);
   for (let i = 0; i <= w + d; i += 2) {
     let xx = a.x + i * dx,
       zz = a.z + i * dz;
-    if (atlas.cities.some((c) => abs(xx - c.x) < 24 && abs(zz - c.z) < 24)) continue;
+    if (game.atlas.cities.some((c) => abs(xx - c.x) < 24 && abs(zz - c.z) < 24)) continue;
     let mat =
       road.type === 1
         ? pick(['#a48d71', '#b1936b'])
         : road.type === 2
           ? pick(['#704a2c', '#633829'])
-          : level === 1
+          : game.level === 1
             ? pick(['#714534', '#88523b', '#693e32'])
             : pick(['#8f735d', '#88715b', '#86705f']);
-    let n = level === 1 ? 1 : 4;
+    let n = game.level === 1 ? 1 : 4;
     for (let k = 0; k < n; k++) {
       let off = ((k - (n - 1) / 2) * 13.2) / n;
       stone.box(
@@ -219,7 +219,7 @@ function layRoad(a, b, stone, road) {
         u ? 1.96 : 13.2 / n - 0.03,
       );
     }
-    if (level === 1)
+    if (game.level === 1)
       for (let m of [-0.5, 0, 0.5])
         stone.box(
           '#482d23',
@@ -240,13 +240,13 @@ function layRoad(a, b, stone, road) {
       )
         continue;
       if (i < 7 || i > w + d - 7 || i % 18 !== 0) continue;
-      stone.box(level === 1 ? wood : brick, bx, 0.12, bz, 0.46, 0.24, 0.46);
+      stone.box(game.level === 1 ? wood : brick, bx, 0.12, bz, 0.46, 0.24, 0.46);
       if (i % 6 === 0) {
         stone.cyl(wood, bx, 0.71, bz, 0.14, 0.19, 1.48, 6);
         stone.cyl(rim, bx, 1.39, bz, 0.2, 0.18, 0.18, 6);
         if (i % 18 === 0) {
           stone.box(wood, bx, 2.19, bz, 0.16, 1.78, 0.16);
-          stone.box(level === 1 ? '#ffb43e' : '#be2012', bx, 3.13, bz, 0.68, 1.1, 0.68);
+          stone.box(game.level === 1 ? '#ffb43e' : '#be2012', bx, 3.13, bz, 0.68, 1.1, 0.68);
           for (let h of [2.58, 3.13, 3.68]) stone.box(gold, bx, h, bz, 0.75, 0.073, 0.75);
           stone.cyl(tile, bx, 3.87, bz, 0.13, 0.76, 0.44, 4);
         }

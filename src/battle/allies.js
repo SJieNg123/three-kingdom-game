@@ -1,7 +1,12 @@
 function joinCompany(f) {
-  if (!town || !live(f) || !f.blue || friendly.some((s) => s.army === f && s.sector === town))
+  if (
+    !game.town ||
+    !live(f) ||
+    !f.blue ||
+    game.friendly.some((s) => s.army === f && s.sector === game.town)
+  )
     return;
-  let center = blueArmy.indexOf(f),
+  let center = game.blueArmy.indexOf(f),
     pos = center === 0 ? 0 : center === 1 ? -5 : 5;
   f.anchor13 = null;
   for (let i = 0; i < SQUAD; i++) {
@@ -9,9 +14,9 @@ function joinCompany(f) {
       side = i % 2 ? -1 : 1;
     Object.assign(s, {
       army: f,
-      sector: town,
-      x: town.x + pos + (i ? side * (2.98 + Math.floor((i - 1) / 4) * 1.71) : -2.65),
-      z: town.z + (town.isHome ? 8 : 5.7) + (i % 4 < 2 ? -0.55 : 2.1) + rand(-0.6, 0.6),
+      sector: game.town,
+      x: game.town.x + pos + (i ? side * (2.98 + Math.floor((i - 1) / 4) * 1.71) : -2.65),
+      z: game.town.z + (game.town.isHome ? 8 : 5.7) + (i % 4 < 2 ? -0.55 : 2.1) + rand(-0.6, 0.6),
       y: 0,
       dir: 0,
       run: 0,
@@ -33,8 +38,13 @@ function joinCompany(f) {
       roll: 0,
       rockCharge: 0,
     });
-    if (!contested(town)) {
-      let a = lineOrigin13(f, town, onStation(town).indexOf(f), onStation(town).length);
+    if (!contested(game.town)) {
+      let a = lineOrigin13(
+        f,
+        game.town,
+        onStation(game.town).indexOf(f),
+        onStation(game.town).length,
+      );
       a.sin = sin(a.yaw);
       a.cos = cos(a.yaw);
       position13(s, f);
@@ -42,12 +52,12 @@ function joinCompany(f) {
       s.z = s.tz13;
       s.dir = a.yaw;
     }
-    friendly.push(s);
+    game.friendly.push(s);
   }
 }
 function syncFriends() {
-  friendly.length = 0;
-  if (town) for (let f of onStation(town)) joinCompany(f);
+  game.friendly.length = 0;
+  if (game.town) for (let f of onStation(game.town)) joinCompany(f);
   for (let e of enemies) {
     e.mark = null;
     e.pickAt = 0;
@@ -55,22 +65,22 @@ function syncFriends() {
 }
 function soldierTarget(e) {
   if (
-    !friendly.length ||
+    !game.friendly.length ||
     e.id % 4 === 0 ||
     ((e.kind === BOW || e.kind === BOLT23) && e.id % 2 === 0)
   )
     return p;
-  if (e.mark && (!activeFriend(e.mark) || e.mark.sector !== town)) e.mark = null;
-  if (e.pickAt > time) return e.mark || p;
-  e.pickAt = time + rand(0.3, 0.65);
+  if (e.mark && (!activeFriend(e.mark) || e.mark.sector !== game.town)) e.mark = null;
+  if (e.pickAt > game.time) return e.mark || p;
+  e.pickAt = game.time + rand(0.3, 0.65);
   let best = (e.x - p.x) ** 2 + (e.z - p.z) ** 2;
   best *= e.id % 3 === 0 ? 2.2 : 0.88;
   let target = null;
-  for (let s of friendly)
+  for (let s of game.friendly)
     if (activeFriend(s)) {
       let d = (s.x - e.x) ** 2 + (s.z - e.z) ** 2;
       if (beats13(e.kind, s.kind)) d *= 0.59;
-      if (s.leader && town.red?.spirit >= 60) d *= 0.66;
+      if (s.leader && game.town.red?.spirit >= 60) d *= 0.66;
       if (d < best) {
         target = s;
         best = d;
@@ -81,7 +91,11 @@ function soldierTarget(e) {
 }
 function activeFriend(s) {
   return (
-    s.army.at === town && s.sector === town && s.health > 0 && live(s.army) && s.slot < s.army.men
+    s.army.at === game.town &&
+    s.sector === game.town &&
+    s.health > 0 &&
+    live(s.army) &&
+    s.slot < s.army.men
   );
 }
 function smallSparks(o, color) {
@@ -90,8 +104,9 @@ function smallSparks(o, color) {
 }
 function hurtFriend(s, value, e = null) {
   if (!activeFriend(s)) return;
-  if (e && town?.red) {
-    value *= matchup13(e.kind, s.kind) * bonus13(town.red, e.kind) * (s.army.form === 1 ? 0.73 : 1);
+  if (e && game.town?.red) {
+    value *=
+      matchup13(e.kind, s.kind) * bonus13(game.town.red, e.kind) * (s.army.form === 1 ? 0.73 : 1);
     if (s.guard && e.kind !== SPEAR && !(s.army.spirit < 40 && e.kind >= RIDER23)) {
       value *= 0.28;
       clash(s, 1.14);
@@ -110,20 +125,25 @@ function hurtFriend(s, value, e = null) {
   }
 }
 function allyStrike(s, e, arrow = false) {
-  if (!e || e.health <= 0 || (!arrow && dirDistance(s, e) > 3.55) || (e === general && cutTime > 0))
+  if (
+    !e ||
+    e.health <= 0 ||
+    (!arrow && dirDistance(s, e) > 3.55) ||
+    (e === game.general && game.cutTime > 0)
+  )
     return;
-  if (e === general && e.body.roll > 0) return;
+  if (e === game.general && e.body.roll > 0) return;
   let block = e.guard > 0 && s.kind !== SPEAR && (e.kind !== IRON23 || front23(e, s));
   let hit =
     bonus13(s.army, s.kind) *
-    (e === general ? 1 : matchup13(s.kind, e.kind)) *
-    signal(town, true) *
+    (e === game.general ? 1 : matchup13(s.kind, e.kind)) *
+    signal(game.town, true) *
     supplyPower(s.army) *
     (s.leader ? 107 : 38) *
     moralePower231(s.army) *
     (block ? 0.23 : 1);
   smallSparks(e, block ? '#87e0ff' : '#ffbc62');
-  if (e === general) {
+  if (e === game.general) {
     e.health = max(e.champion != null ? 1 : 0, e.health - dmg(hit * 0.61, captainDefense(e)));
     if (e.health <= 0) onCaptainDeath(e, true);
     return;
@@ -132,8 +152,8 @@ function allyStrike(s, e, arrow = false) {
   if (e.health <= 0) {
     fallen231(e);
     rescue14(e);
-    dealFallen(town, 1);
-    aidKills++;
+    dealFallen(game.town, 1);
+    game.aidKills++;
     hurl(e, s, 2.8);
     e.vy = 3.66;
   } else if (s.leader && !block && e.mode === 0) {
@@ -143,33 +163,33 @@ function allyStrike(s, e, arrow = false) {
   }
 }
 function friendsStep(dt) {
-  if (!town || roundEnd) return;
-  let red = town.red;
-  redDrive = red ? strength(red) : 1;
-  redDef = guard231(red);
-  redPower = moralePower231(red) * signal(town, false) * supplyPower(red);
-  leaders13(dt, town);
-  for (let s of friendly) {
+  if (!game.town || game.roundEnd) return;
+  let red = game.town.red;
+  game.redDrive = red ? strength(red) : 1;
+  game.redDef = guard231(red);
+  game.redPower = moralePower231(red) * signal(game.town, false) * supplyPower(red);
+  leaders13(dt, game.town);
+  for (let s of game.friendly) {
     let f = s.army;
-    if (!live(f) || f.at !== town || s.slot >= f.men) continue;
+    if (!live(f) || f.at !== game.town || s.slot >= f.men) continue;
     if (s.health <= 0) {
       if ((s.respawn -= dt) > 0) continue;
       s.health = s.leader ? 620 : 94;
-      s.x = town.x + rand(-6, 6);
-      s.z = town.z + 18;
+      s.x = game.town.x + rand(-6, 6);
+      s.z = game.town.z + 18;
       s.charge = 0;
       s.aim = null;
     }
     const ox = s.x,
       oz = s.z;
     station13(s, dt);
-    if (!town.post) collide252(town, s, ox, oz, 0.4, true);
+    if (!game.town.post) collide252(game.town, s, ox, oz, 0.4, true);
   }
-  for (let i = 0; i < friendly.length; i++) {
-    let a = friendly[i];
+  for (let i = 0; i < game.friendly.length; i++) {
+    let a = game.friendly[i];
     if (!activeFriend(a)) continue;
-    for (let j = i + 1; j < friendly.length; j++) {
-      let b = friendly[j];
+    for (let j = i + 1; j < game.friendly.length; j++) {
+      let b = game.friendly[j];
       if (!activeFriend(b)) continue;
       let x = b.x - a.x,
         z = b.z - a.z,
@@ -227,9 +247,9 @@ function drawFriends(i) {
       hz = camera.position.z - p.z;
     let along = (hx * dx + hz * dz) / max(0.1, hypot(hx, hz)),
       side = abs(hz * dx - hx * dz) / max(0.1, hypot(hx, hz));
-    if (ult >= 0 && obstruct17({ x, z })) return;
+    if (game.ult >= 0 && obstruct17({ x, z })) return;
     if (
-      (lift13 < 0.28 &&
+      (game.lift13 < 0.28 &&
         ((along > 0.5 && along < hypot(hx, hz) + 1 && side < 1.64) ||
           side > 19 - along ||
           along > 11)) ||
@@ -258,8 +278,8 @@ function drawFriends(i) {
     );
     joint(livery, j, 0, 0, 0, 0, 0, 0, rgb('#ffffff'));
     if (leader) {
-      joint(commandFlags, k++, 0, 0, 0, 0, 0.24 * sin(time * 4), 0, rgb('#ffffff'));
-      let tag = unitTags[blueArmy.indexOf(f)],
+      joint(commandFlags, k++, 0, 0, 0, 0, 0.24 * sin(game.time * 4), 0, rgb('#ffffff'));
+      let tag = unitTags[game.blueArmy.indexOf(f)],
         q = v(x, 3.41, z).project(camera);
       if (
         !far &&
@@ -268,8 +288,8 @@ function drawFriends(i) {
         abs(q.x) < 0.61 &&
         q.y < 0.58 &&
         q.y > -0.46 &&
-        !cutTime &&
-        ult < 0
+        !game.cutTime &&
+        game.ult < 0
       ) {
         tag.hidden = false;
         tag.style.left = 960 + q.x * 960 + 'px';
@@ -295,20 +315,20 @@ function drawFriends(i) {
     put(blueDots, j++, x, leader ? 2.76 : 2.08, z, 0.082, 0.12, 0.082, null);
     i++;
   }
-  for (let s of friendly)
+  for (let s of game.friendly)
     if (activeFriend(s)) show(s, s.x, s.z, s.dir, s.run, s.charge, s.leader, s.army);
-  for (let f of blueArmy)
+  for (let f of game.blueArmy)
     if (live(f) && f.goal && dirDistance(f, p) < 36) {
       for (let n = 0; n < min(9, f.men); n++) {
         let [u, w] = slots13[f.form][n];
         let x = f.x + cos(f.dir) * u + sin(f.dir) * w,
           z = f.z - sin(f.dir) * u + cos(f.dir) * w;
         show(
-          { kind: roles13[n], id: n, charge: 0, run: time * 12 + n },
+          { kind: roles13[n], id: n, charge: 0, run: game.time * 12 + n },
           x,
           z,
           f.dir,
-          time * 12 + n,
+          game.time * 12 + n,
           0,
           n === 1,
           f,

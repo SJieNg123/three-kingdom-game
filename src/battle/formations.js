@@ -77,17 +77,17 @@ const beats13 = (a, b) =>
   (a === RIDER23 && b === BOW) ||
   (a === BOLT23 && b === SPEAR);
 const matchup13 = (a, b) => (beats13(a, b) ? 1.45 : beats13(b, a) ? 0.75 : 1);
-const routing13 = (f) => !!f && f.retreat13 > warClock;
-const charging13 = (f) => !!f && f.end13 > warClock && !routing13(f);
-const grouping13 = (f) => !!f && f.group13 > warClock;
+const routing13 = (f) => !!f && f.retreat13 > game.warClock;
+const charging13 = (f) => !!f && f.end13 > game.warClock && !routing13(f);
+const grouping13 = (f) => !!f && f.group13 > game.warClock;
 const active13 = (f) =>
   live(f) && f.at && !contested(f.at) && f.at.red && f.at.red.men > 0 && (f.blue || f.at.red === f);
 const orderKeys13 = ['Digit1', 'Digit2', 'Digit3', 'KeyQ', 'KeyR'];
-let nCharge13 = 0,
-  nRally13 = 0,
-  nRout13 = 0;
+game.nCharge13 = 0;
+game.nRally13 = 0;
+game.nRout13 = 0;
 function initialize13(f) {
-  let form = f.blue ? ([0, 1, 2, 1][blueArmy.length] ?? 0) : f.id % 3;
+  let form = f.blue ? ([0, 1, 2, 1][game.blueArmy.length] ?? 0) : f.id % 3;
   Object.assign(f, {
     form,
     retreat13: 0,
@@ -121,20 +121,24 @@ function fieldPower13(f, enemy) {
 }
 function canRush13(f) {
   return (
-    active13(f) && !routing13(f) && !grouping13(f) && f.spirit >= 40 && warClock >= f.chargeReady
+    active13(f) &&
+    !routing13(f) &&
+    !grouping13(f) &&
+    f.spirit >= 40 &&
+    game.warClock >= f.chargeReady
   );
 }
 function startRush13(f) {
   if (!canRush13(f)) return false;
-  f.end13 = warClock + 4.5;
-  f.chargeReady = warClock + 18;
+  f.end13 = game.warClock + 4.5;
+  f.chargeReady = game.warClock + 18;
   f.stamp13++;
-  if (f.blue) nCharge13++;
-  if (f.at === town) {
+  if (f.blue) game.nCharge13++;
+  if (f.at === game.town) {
     note(f.blue ? 177 : 119, 42, 0.74, 0.55);
     note(244, 336, 0.59, 0.18, 0.08, 0, 'triangle');
     bannerCry();
-    let q = f.anchor13 || town;
+    let q = f.anchor13 || game.town;
     for (let i = 0; i < 22; i++)
       emit(
         0,
@@ -149,22 +153,22 @@ function startRush13(f) {
         f.blue ? '#81e8ff' : '#ff5422',
       );
   }
-  if (f.blue || f.at === town) report(f.name + '軍發起衝鋒', f.blue ? 1 : -1);
+  if (f.blue || f.at === game.town) report(f.name + '軍發起衝鋒', f.blue ? 1 : -1);
   return true;
 }
 function muster13(f, manual = true) {
-  if (!live(f) || (manual && f.rallyReady > warClock)) return false;
+  if (!live(f) || (manual && f.rallyReady > game.warClock)) return false;
   let fled = f.retreat13 > 0;
   f.retreat13 = 0;
   f.end13 = 0;
-  f.group13 = warClock + (manual ? 4 : 2.25);
+  f.group13 = game.warClock + (manual ? 4 : 2.25);
   f.spirit = min(
     100,
     max(f.spirit + (manual ? 15 : 0), fled ? (manual ? 45 : f.starving ? 25 : 35) : 0),
   );
   if (manual) {
-    f.rallyReady = warClock + 28;
-    nRally13++;
+    f.rallyReady = game.warClock + 28;
+    game.nRally13++;
     note(391, 392, 0.53, 0.27);
     note(522, 523, 0.69, 0.36, 0.22);
   }
@@ -179,21 +183,21 @@ function morale13(f) {
   if (f.retreat13) {
     if (!routing13(f)) {
       muster13(f, false);
-    } else if (f.blue && automatic && warClock >= f.rallyReady) muster13(f);
+    } else if (f.blue && game.automatic && game.warClock >= f.rallyReady) muster13(f);
     return;
   }
   if (
     f.spirit <= 20 &&
     !f.panic13 &&
     active13(f) &&
-    (f.blue || f.at === town || onStation(f.at).length)
+    (f.blue || f.at === game.town || onStation(f.at).length)
   ) {
-    f.retreat13 = warClock + 7;
+    f.retreat13 = game.warClock + 7;
     f.panic13 = true;
     f.end13 = f.group13 = 0;
-    if (!f.blue) nRout13++;
+    if (!f.blue) game.nRout13++;
     report(f.name + '軍潰逃' + (f.blue ? '，可下令集結' : ''), f.blue ? -1 : 1);
-    if (f.at === town) {
+    if (f.at === game.town) {
       note(214, 92, 0.76, 0.32);
       note(163, 71, 0.84, 0.42, 0.33);
     }
@@ -202,22 +206,22 @@ function morale13(f) {
   if (serving24(f) || foe24?.team[0] === f) return;
   if (
     !active13(f) ||
-    (f.blue && !automatic) ||
-    (f.at !== town && !f.blue && !onStation(f.at).length) ||
-    f.next13 > warClock
+    (f.blue && !game.automatic) ||
+    (f.at !== game.town && !f.blue && !onStation(f.at).length) ||
+    f.next13 > game.warClock
   )
     return;
   if (!f.next13) {
-    f.next13 = warClock + rand(3.8, 7);
+    f.next13 = game.warClock + rand(3.8, 7);
     return;
   }
-  if (f.blue && f.spirit < 40 && warClock >= f.rallyReady) muster13(f);
+  if (f.blue && f.spirit < 40 && game.warClock >= f.rallyReady) muster13(f);
   else if (canRush13(f)) startRush13(f);
-  f.next13 = warClock + 3;
+  f.next13 = game.warClock + 3;
 }
 function stance13(f) {
   return routing13(f)
-    ? '潰逃 ' + Math.ceil(f.retreat13 - warClock) + '秒'
+    ? '潰逃 ' + Math.ceil(f.retreat13 - game.warClock) + '秒'
     : grouping13(f)
       ? '集結中'
       : charging13(f)
@@ -225,11 +229,17 @@ function stance13(f) {
         : form13[f.form];
 }
 function order13(action) {
-  if (phase !== 'play' || bout || cutTime || climb || roundEnd) return;
-  let list = mapOpen ? (selected >= 0 ? [forces[selected]] : []) : town ? onStation(town) : [];
+  if (game.phase !== 'play' || bout || game.cutTime || game.climb || game.roundEnd) return;
+  let list = game.mapOpen
+    ? game.selected >= 0
+      ? [game.forces[game.selected]]
+      : []
+    : game.town
+      ? onStation(game.town)
+      : [];
   list = list.filter((f) => f?.blue && live(f));
   let label = '';
-  if (!list.length) label = mapOpen ? '請先選擇左側軍團' : '此處沒有我軍軍團';
+  if (!list.length) label = game.mapOpen ? '請先選擇左側軍團' : '此處沒有我軍軍團';
   else if (action < 3) {
     for (let f of list) f.form = action;
     label =
@@ -253,7 +263,7 @@ function order13(action) {
     let n = list.filter((f) => muster13(f)).length;
     label = n ? '一二三四'[n - 1] + '支軍團集結' : '集結冷卻中';
   }
-  if (mapOpen) showOrders(label);
+  if (game.mapOpen) showOrders(label);
   else {
     if (action > 2 || !list.length) msg(label, 1.58);
     hud13();
@@ -292,7 +302,7 @@ function leaders13(dt, c) {
     let regroup = grouping13(f),
       rush = charging13(f),
       route = routing13(f);
-    let target = general?.health > 0 ? general : c;
+    let target = game.general?.health > 0 ? game.general : c;
     if (!rush && !regroup && f.form !== 1 && c.red) {
       let nearest = Infinity;
       for (let e of enemies)
@@ -338,23 +348,32 @@ function leaders13(dt, c) {
 function position13(s, f) {
   let a = f.anchor13,
     [x, z] = slots13[f.form][s.slot];
-  s.tx13 = clamp(a.x + x * a.cos + z * a.sin, town.x - 21 * land251, town.x + 21 * land251);
-  s.tz13 = clamp(a.z + z * a.cos - x * a.sin, town.z - 21 * land251, town.z + 21 * land251);
+  s.tx13 = clamp(
+    a.x + x * a.cos + z * a.sin,
+    game.town.x - 21 * land251,
+    game.town.x + 21 * land251,
+  );
+  s.tz13 = clamp(
+    a.z + z * a.cos - x * a.sin,
+    game.town.z - 21 * land251,
+    game.town.z + 21 * land251,
+  );
 }
 function station13(s, dt) {
   let f = s.army,
     rout = routing13(f),
     gather = grouping13(f),
-    rush = (charging13(f) && !!town.red) || (serving24(f) && fighting24(plan24, town)),
+    rush = (charging13(f) && !!game.town.red) || (serving24(f) && fighting24(plan24, game.town)),
     archer = s.kind === BOW;
   position13(s, f);
   if (position24(s, f, dt)) return;
-  let melee = rout || gather || gate ? 0 : rush ? 13 : (f.form === 1 ? 2.8 : 4.5) * guard231(f);
+  let melee =
+    rout || gather || game.gate ? 0 : rush ? 13 : (f.form === 1 ? 2.8 : 4.5) * guard231(f);
   s.think -= dt;
   if (!s.aim || s.aim.health <= 0 || s.think <= 0) {
     s.think = rand(0.15, 0.3);
     s.aim = null;
-    if (town.red && melee) {
+    if (game.town.red && melee) {
       let best = Infinity;
       for (let e of enemies) {
         if (e.health <= 0 || e.y > 1.95 || e.escaped) continue;
@@ -367,8 +386,11 @@ function station13(s, dt) {
           s.aim = e;
         }
       }
-      if (general?.health > 0 && (s.leader || best === Infinity || dirDistance(general, s) < 2.9))
-        s.aim = general;
+      if (
+        game.general?.health > 0 &&
+        (s.leader || best === Infinity || dirDistance(game.general, s) < 2.9)
+      )
+        s.aim = game.general;
     }
   }
   let e = melee ? s.aim : null,
@@ -417,7 +439,7 @@ function station13(s, dt) {
   if (rush && !archer && e && dist < 2.16 && s.rush13 !== f.stamp13) {
     s.rush13 = f.stamp13;
     allyStrike(s, e);
-    if (e !== general && e.health > 0 && e.mode === 0 && (!e.guard || s.kind === SPEAR)) {
+    if (e !== game.general && e.health > 0 && e.mode === 0 && (!e.guard || s.kind === SPEAR)) {
       hurl(e, s, 7.2);
       e.vy = 5.5;
       e.downFor = 0.64;
@@ -427,13 +449,13 @@ function station13(s, dt) {
     emit(2, s.x, 0.19, s.z, 0, 0.95, 0, 0.49, 1.44, rout ? '#987865' : '#f6d186');
 }
 function redManeuver13(e, dt) {
-  let f = town.red;
+  let f = game.town.red;
   if (!f) return false;
   if (routing13(f) || grouping13(f)) {
     let a = e.id * 2.39996,
       r = routing13(f) ? 20.3 : 9 + (e.id % 5);
-    let dx = town.x + r * sin(a) - e.x,
-      dz = town.z + r * cos(a) - e.z,
+    let dx = game.town.x + r * sin(a) - e.x,
+      dz = game.town.z + r * cos(a) - e.z,
       d = hypot(dx, dz);
     let pace = min(d * 4, 5.6);
     e.vx = (dx * pace) / (d || 1);
@@ -446,7 +468,7 @@ function redManeuver13(e, dt) {
   return maneuver24(e, dt);
 }
 function redRank13(e, target, dt) {
-  let f = town.red;
+  let f = game.town.red;
   if (
     !f ||
     charging13(f) ||
@@ -458,19 +480,19 @@ function redRank13(e, target, dt) {
   let i = e.id % 48,
     j = Math.floor(e.id / 48),
     [u, w] = slots13[f.form][i];
-  let ax = p.x - town.x,
-    az = p.z - town.z;
+  let ax = p.x - game.town.x,
+    az = p.z - game.town.z;
   let yaw = atan2(ax, az) + PI + (j - 1) * 1.42;
   let gap = e.kind === BOW ? 10 : f.form === 2 ? 7.2 : f.form === 1 ? 5.5 : 4.6;
   let x = clamp(
     p.x + sin(yaw) * (w + gap) + cos(yaw) * u,
-    town.x - 21 * land251,
-    town.x + 21 * land251,
+    game.town.x - 21 * land251,
+    game.town.x + 21 * land251,
   );
   let z = clamp(
     p.z + cos(yaw) * (w + gap) - sin(yaw) * u,
-    town.z - 21 * land251,
-    town.z + 21 * land251,
+    game.town.z - 21 * land251,
+    game.town.z + 21 * land251,
   );
   let dx = x - e.x,
     dz = z - e.z,
@@ -499,9 +521,9 @@ function shoot13(a, t, allied) {
     vz: uz * 18,
     life: 1.25,
   });
-  if (time > arrowSound) {
+  if (game.time > game.arrowSound) {
     note(2260, 470, 0.22, 0.09, 0, 1.2);
-    arrowSound = time + 0.19;
+    game.arrowSound = game.time + 0.19;
   }
 }
 function arrowHit13(m) {
@@ -511,7 +533,7 @@ function arrowHit13(m) {
     e.health <= 0 ||
     e.escaped ||
     (m.bolt23 && !activeFriend(e)) ||
-    (m.ally13 && e.challenged && e !== general)
+    (m.ally13 && e.challenged && e !== game.general)
   ) {
     m.active = false;
     return;

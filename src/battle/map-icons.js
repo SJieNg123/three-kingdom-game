@@ -31,23 +31,23 @@ function pointerSite(e) {
   let r = $('chart').getBoundingClientRect();
   return nodeAt(((e.clientX - r.left) * 536) / r.width, ((e.clientY - r.top) * 520) / r.height);
 }
-let tipBack = null;
+game.tipBack = null;
 $('chart').onpointermove = (e) => {
-  if (!mapOpen || brief231 || board24) return;
+  if (!game.mapOpen || game.brief231 || game.board24) return;
   let c = pointerSite(e),
     r = $('orderText');
   if (c) {
-    if (tipBack == null) tipBack = r.textContent;
+    if (game.tipBack == null) game.tipBack = r.textContent;
     r.textContent = nodeTip(c);
   } else restoreTip();
 };
 function restoreTip() {
-  if (tipBack != null) $('orderText').textContent = tipBack;
-  tipBack = null;
+  if (game.tipBack != null) $('orderText').textContent = game.tipBack;
+  game.tipBack = null;
 }
 $('chart').onpointerleave = restoreTip;
 function mapRoads(a, X, Y) {
-  for (let r of atlas.links) {
+  for (let r of game.atlas.links) {
     let color = supplyMode
       ? r.network === 1
         ? '#56cfff'
@@ -64,7 +64,7 @@ function mapRoads(a, X, Y) {
     a.strokeStyle = '#504535';
     a.stroke();
     if (supplyMode && !r.network) a.setLineDash([4, 9]);
-    a.lineWidth = mapOpen ? 4 : 6;
+    a.lineWidth = game.mapOpen ? 4 : 6;
     a.strokeStyle = color;
     a.stroke();
     a.setLineDash([]);
@@ -72,11 +72,11 @@ function mapRoads(a, X, Y) {
 }
 function drawSite(a, c, x, y, w) {
   let hue = c.owned ? '#55d6ff' : '#ff755b',
-    outer = c === town ? '#ffe091' : hue;
+    outer = c === game.town ? '#ffe091' : hue;
   a.save();
   a.translate(x, y);
   if (c.post) {
-    let size = mapOpen ? 17 : 18;
+    let size = game.mapOpen ? 17 : 18;
     a.save();
     a.rotate(PI / 4);
     a.lineWidth = 5;
@@ -93,7 +93,7 @@ function drawSite(a, c, x, y, w) {
     a.font = 'bold 23px serif';
     a.fillText(facility[c.post], 0, 8);
   } else {
-    let s = mapOpen ? 22 : 21;
+    let s = game.mapOpen ? 22 : 21;
     a.fillStyle = c.owned ? '#164167' : '#6d1918';
     a.strokeStyle = outer;
     a.lineWidth = 3;
@@ -141,9 +141,9 @@ function drawSite(a, c, x, y, w) {
     a.font = 'bold 29px serif';
     a.fillText('×', 20, -10);
   }
-  if (mapOpen || !c.post) {
+  if (game.mapOpen || !c.post) {
     let label = c.isHome ? '本陣' : c.name;
-    a.font = 'bold ' + (mapOpen ? 20 : 23) + 'px serif';
+    a.font = 'bold ' + (game.mapOpen ? 20 : 23) + 'px serif';
     a.textAlign = 'center';
     a.lineWidth = 5;
     a.strokeStyle = '#160e08';
@@ -153,7 +153,7 @@ function drawSite(a, c, x, y, w) {
     a.fillStyle = '#ffe7bd';
     a.fillText(label, 0, 44);
   }
-  if (mapOpen && contested(c)) {
+  if (game.mapOpen && contested(c)) {
     a.fillStyle = '#120b07';
     a.fillRect(-25, 20, 50, 7);
     if (!c.siege.defend && layered25(c)) {
@@ -165,7 +165,7 @@ function drawSite(a, c, x, y, w) {
       a.fillStyle = '#ffb63f';
       a.fillRect(-24, 21, 48 * clamp(c.siege.hp / c.siege.max), 5);
     }
-  } else if (mapOpen && c.red && (c.duels || c.fallen)) {
+  } else if (game.mapOpen && c.red && (c.duels || c.fallen)) {
     a.fillStyle = '#170d08';
     a.fillRect(-24, 21, 48, 6);
     a.fillStyle = '#68d7ff';

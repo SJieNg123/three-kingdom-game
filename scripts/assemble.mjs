@@ -96,9 +96,12 @@ export async function assemble({ debug = false, test = '', web = false, strict =
         '<link rel="stylesheet" href="game.css' + v(css) + '">',
       ),
       '<!-- SCRIPTS -->',
-      // Unbundled modules import three by name, which an import map resolves.
+      // Unbundled modules import three by name, which an import map resolves. The
+      // flag makes src/state/game.js throw on values read before they are set.
       (strict
-        ? '<script type="importmap">' + JSON.stringify({ imports: { three: THREE } }) + '</script>'
+        ? '<script type="importmap">' +
+          JSON.stringify({ imports: { three: THREE } }) +
+          '</script><script>globalThis.__CHIXIA_STRICT_STATE__ = true</script>'
         : '') +
         '<script type="module" src="battle.js' +
         v(battle) +

@@ -15,7 +15,7 @@ function makeFort(c, groupRoot) {
     [0, -1],
     [0, 1],
   ]) {
-    let major = c.id === 0 || c.id >= atlas.cities.length - 2;
+    let major = c.id === 0 || c.id >= game.atlas.cities.length - 2;
     let gap = major || dz !== 0;
     registerWall(c, dx, dz, gap);
     if (gap) c.entries.push(fortPort(c, dx, dz));
@@ -25,10 +25,10 @@ function makeFort(c, groupRoot) {
         offset = i + (Math.sign(i) * cut) / 2;
       let x = dx * 24.4 + offset * abs(dz),
         z = dz * 24.4 + offset * abs(dx);
-      let h = (dz === -1 ? 5.6 : 3.72) + (level === 2 ? 0.84 : 0);
+      let h = (dz === -1 ? 5.6 : 3.72) + (game.level === 2 ? 0.84 : 0);
       for (let j = 0; j < 6; j++)
         stone.box(
-          tone(level === 1 ? '#4c5263' : '#68544e', rand(0.77, 1.21)),
+          tone(game.level === 1 ? '#4c5263' : '#68544e', rand(0.77, 1.21)),
           x,
           ((j + 0.5) * h) / 6,
           z,
@@ -50,7 +50,7 @@ function makeFort(c, groupRoot) {
       }
   }
   let north = c.entries.some((n) => n.dz === -1);
-  let t = at(towerPrefab, north ? -14 : 0, -25.3);
+  let t = at(game.towerPrefab, north ? -14 : 0, -25.3);
   let sc = north ? 0.78 : 1;
   t.scale.setScalar(sc);
   let a = canvas(640, 168);
@@ -72,14 +72,14 @@ function makeFort(c, groupRoot) {
   );
   board.material.onBeforeCompile = hideForeground;
   board.position.set(t.position.x, 6.48 * sc, -25.3 + 3.65 * sc);
-  if (north) at(towerPrefab, 14, -25.3).scale.setScalar(0.78);
-  if (level === 2 || !north)
-    for (let s of [-1, 1]) at(towerPrefab, s * 21.55, -23.9).scale.setScalar(0.49);
+  if (north) at(game.towerPrefab, 14, -25.3).scale.setScalar(0.78);
+  if (game.level === 2 || !north)
+    for (let s of [-1, 1]) at(game.towerPrefab, s * 21.55, -23.9).scale.setScalar(0.49);
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
       const x = 23.92 * sx,
         z = 23.92 * sz,
-        h = level === 2 ? 6.65 : 5.98;
+        h = game.level === 2 ? 6.65 : 5.98;
       stone.box('#665152', x, h / 2, z, 3.3, h, 3.3);
       for (const y of [0.42, h - 0.26, h])
         stone.box(y === h ? rim : wood, x, y, z, 3.55, 0.17, 3.55);
@@ -121,7 +121,7 @@ function makeFort(c, groupRoot) {
     pole.add(groupRoot, fortMaterial, false);
     let f = mesh(
       new T.PlaneGeometry(2.27, 4.48, 8, 12),
-      new T.MeshLambertMaterial({ map: redCloth, side: T.DoubleSide, alphaTest: 0.35 }),
+      new T.MeshLambertMaterial({ map: game.redCloth, side: T.DoubleSide, alphaTest: 0.35 }),
       groupRoot,
       false,
     );
@@ -144,8 +144,8 @@ function hideForeground(s) {
 }
 fortMaterial.onBeforeCompile = hideForeground;
 function buildField() {
-  if (atlas && atlas.id === level) return;
-  if (atlas) {
+  if (game.atlas && game.atlas.id === game.level) return;
+  if (game.atlas) {
     townRoot.traverse((o) => {
       if (o.geometry && !o.userData.shared) o.geometry.dispose();
       if (
@@ -157,10 +157,10 @@ function buildField() {
       ) {
         if (
           o.material.map &&
-          o.material.map !== redCloth &&
-          o.material.map !== blueCloth &&
-          o.material.map !== guanCloth &&
-          o.material.map !== zhuCloth
+          o.material.map !== game.redCloth &&
+          o.material.map !== game.blueCloth &&
+          o.material.map !== game.guanCloth &&
+          o.material.map !== game.zhuCloth
         )
           o.material.map.dispose();
         o.material.dispose();
@@ -169,9 +169,9 @@ function buildField() {
     townRoot.clear();
   }
   navNodes.length = walkZones.length = 0;
-  let template = layouts[level];
-  atlas = {
-    id: level,
+  let template = layouts[game.level];
+  game.atlas = {
+    id: game.level,
     tiles: [],
     links: [],
     cities: template.cities.map(([name, x, z, post = 0, friendlyStart = false], id) => ({
@@ -188,8 +188,8 @@ function buildField() {
       fort: group(townRoot),
     })),
   };
-  for (let c of atlas.cities) c.node.site = c;
-  for (let c of atlas.cities) walkZones.push({ x: c.x, z: c.z, w: 22.35, d: 22.35 });
+  for (let c of game.atlas.cities) c.node.site = c;
+  for (let c of game.atlas.cities) walkZones.push({ x: c.x, z: c.z, w: 22.35, d: 22.35 });
   for (let data of template.roads) {
     let link = addRoute(...data);
     for (let i = 1; i < link.line.length; i++) {
@@ -218,7 +218,7 @@ function buildField() {
       );
     }
   }
-  for (let c of atlas.cities) {
+  for (let c of game.atlas.cities) {
     c.fort.position.set(c.x, 0, c.z);
     if (c.post) makePost(c, c.fort);
     else {
@@ -226,7 +226,7 @@ function buildField() {
       makeFort(c, c.fort);
     }
   }
-  atlas.limits = [
+  game.atlas.limits = [
     min(...navNodes.map((n) => n.x)) - 62,
     min(...navNodes.map((n) => n.z)) - 62,
     max(...navNodes.map((n) => n.x)) + 62,
@@ -234,20 +234,20 @@ function buildField() {
   ];
   terrain252();
   expand251();
-  atlas.forts = atlas.cities.filter((c) => !c.post);
+  game.atlas.forts = game.atlas.cities.filter((c) => !c.post);
   graph252();
 }
 function world() {
-  redCloth = bannerMap();
-  blueCloth = bannerMap(true);
-  guanCloth = bannerMap(true, '關');
-  zhuCloth = bannerMap(true, '葛');
+  game.redCloth = bannerMap();
+  game.blueCloth = bannerMap(true);
+  game.guanCloth = bannerMap(true, '關');
+  game.zhuCloth = bannerMap(true, '葛');
   let before = scene.children.length;
   tower(0, 0, 1, false);
-  towerPrefab = scene.children[before];
-  scene.remove(towerPrefab);
-  towerPrefab.userData.shared = true;
-  towerPrefab.material = fortMaterial;
+  game.towerPrefab = scene.children[before];
+  scene.remove(game.towerPrefab);
+  game.towerPrefab.userData.shared = true;
+  game.towerPrefab.material = fortMaterial;
   ground.visible = false;
   groundMap.repeat.set(7, 7);
   before = scene.children.length;
@@ -285,15 +285,15 @@ function world() {
   canopy.onBeforeCompile = fortMaterial.onBeforeCompile;
   mesh(g, canopy).name = 'maples';
   for (let obj of scene.children.slice(before)) propsRoot.add(obj);
-  localObstacles = obstacles.map((o) => ({ ...o }));
+  game.localObstacles = obstacles.map((o) => ({ ...o }));
   let a = new Model();
   for (let s of [-1, 1]) a.line('#ffec84', v(s * 0.41, 0, 0.24), v(0, 0, -0.31), 0.077);
-  guide = a.add(scene, new T.MeshBasicMaterial({ vertexColors: true }), false);
+  game.guide = a.add(scene, new T.MeshBasicMaterial({ vertexColors: true }), false);
 }
 function fieldVisual() {
   nearTerrain();
   relayHorses();
-  for (let c of atlas.cities) {
+  for (let c of game.atlas.cities) {
     c.fort.visible = hypot(c.x - p.x, c.z - p.z) < 112 * land251;
     if (!c.fort.visible) continue;
     for (let f of c.banners) {
@@ -304,22 +304,29 @@ function fieldVisual() {
         ) > min(5, cameraClear.value);
       let a = f.geometry.attributes.position;
       for (let i = 0; i < a.count; i++)
-        a.setZ(i, (2.24 - a.getY(i)) * 0.126 * sin(a.getX(i) * 2.1 + a.getY(i) * 1.7 + time * 4));
+        a.setZ(
+          i,
+          (2.24 - a.getY(i)) * 0.126 * sin(a.getX(i) * 2.1 + a.getY(i) * 1.7 + game.time * 4),
+        );
       a.needsUpdate = true;
       f.geometry.computeVertexNormals();
     }
   }
   let alt = guide14(),
     next = alt || guideTarget();
-  guide.visible =
+  game.guide.visible =
     !bout &&
     !!next &&
-    (gate || !town || !!pin || !!alt) &&
-    !victory &&
+    (game.gate || !game.town || !!game.pin || !!alt) &&
+    !game.victory &&
     (!alt || (dirDistance(alt, p) > 4 && !enemies14()));
-  if (guide.visible) {
+  if (game.guide.visible) {
     let ang = atan2(p.x - next.x, p.z - next.z);
-    guide.position.set(p.x - 2.08 * sin(ang), 0.18 + 0.06 * sin(time * 5), p.z - 2.08 * cos(ang));
-    guide.rotation.y = ang;
+    game.guide.position.set(
+      p.x - 2.08 * sin(ang),
+      0.18 + 0.06 * sin(game.time * 5),
+      p.z - 2.08 * cos(ang),
+    );
+    game.guide.rotation.y = ang;
   }
 }
