@@ -10,6 +10,7 @@ const suites = {
   combat: 53,
   duels: 17,
   officers: 19,
+  reach: 13,
   terrain: 40,
   siege: 73,
   tactics: 61,

@@ -276,3 +276,12 @@ test('officer profiles: archers dodge every 5 s, others sooner on harder setting
   R.raiseGuard(g);
   assert.equal(g.guardLeft, 6);
 });
+
+test('vertical reach bands', async () => {
+  const { REACH, withinHeight } = await import('../../src/combat/reach.js');
+  assert.ok(withinHeight(0, 2.5));
+  assert.ok(!withinHeight(0, 3));
+  assert.ok(withinHeight(2, 4.5), 'a jumping hero reaches higher');
+  assert.ok(!withinHeight(0, 9.8, REACH.musou), 'the musou stops short of the wall walk');
+  assert.ok(withinHeight(0, 9.8, REACH.ranged), 'arrows do not');
+});

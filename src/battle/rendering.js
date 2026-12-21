@@ -21,6 +21,7 @@ import {
 import { rng, rand, pick, reseed } from '../core/random.js';
 import { fighter, createActor, resetTechnique, resetHurt } from '../combat/fighter.js';
 import { officerProfile } from '../combat/profiles.js';
+import { REACH, withinHeight } from '../combat/reach.js';
 import {
   TIMING,
   stateOf,

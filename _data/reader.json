@@ -20,7 +20,8 @@
       "src/core/random.js": "可重現的亂數產生器",
       "src/combat/fighter.js": "玩家武將的戰鬥狀態",
       "src/combat/rules.js": "戰鬥狀態與轉換規則",
-      "src/combat/profiles.js": "角色的時間與格擋參數"
+      "src/combat/profiles.js": "角色的時間與格擋參數",
+      "src/combat/reach.js": "攻擊的高度範圍"
     },
     "建置與測試": {
       "_data/order.json": "程式組裝順序",
@@ -35,6 +36,7 @@
       "tests/combat.js": "戰鬥核心測試",
       "tests/duels.js": "敵將叫陣測試",
       "tests/officers.js": "敵將翻滾與格擋測試",
+      "tests/reach.js": "攻擊高度測試",
       "tests/terrain.js": "原野與城門測試",
       "tests/siege.js": "攻城測試",
       "tests/morale.js": "士氣測試",

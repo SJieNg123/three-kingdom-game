@@ -22,6 +22,10 @@
 
 `PLAYER` L5　·　`OFFICER` L38　·　`officerProfile` L48
 
+### [reach.js](src/combat/reach.js)　攻擊的高度範圍
+
+`REACH` L6　·　`withinHeight` L14
+
 ### [rules.js](src/combat/rules.js)　戰鬥狀態與轉換規則
 
 `TIMING` L12　·　`STATES` L16　·　`stateOf` L27　·　`isHurt` L40　·　`canAct` L45　·　`canUkemi` L50　·　`canGuard` L58　·　`tickTechnique` L63　·　`tickHurt` L78　·　`releaseTechnique` L84　·　`cancelTechnique` L90　·　`raiseGuard` L98　·　`openParry` L102　·　`takeParry` L115　·　`useCounter` L126　·　`clearParry` L134　·　`guardHit` L141　·　`spendGuard` L152　·　`startCharge` L162　·　`growCharge` L171　·　`beginRoll` L179　·　`takeHit` L192　·　`beginUkemi` L205
@@ -30,7 +34,7 @@
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`fit` L53　·　`canvas` L57　·　`ink` L63　·　`tex` L124　·　`mesh` L130　·　`group` L137　·　`wrapHorizon` L160　·　`armor` L172　·　`rgb` L195　·　`tone` L199　·　`plane` L296
+`fit` L54　·　`canvas` L58　·　`ink` L64　·　`tex` L125　·　`mesh` L131　·　`group` L138　·　`wrapHorizon` L161　·　`armor` L173　·　`rgb` L196　·　`tone` L200　·　`plane` L297
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -114,7 +118,7 @@
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 
-`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L380　·　`makeOfficer` L468　·　`officerBody` L509　·　`raiseOfficerGuard` L513　·　`enterOfficer` L517　·　`officerAI` L529　·　`dodge` L636　·　`officerHit` L660
+`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L380　·　`makeOfficer` L464　·　`airHeight` L505　·　`officerBody` L509　·　`raiseOfficerGuard` L513　·　`enterOfficer` L517　·　`officerAI` L529　·　`dodge` L636　·　`officerHit` L660
 
 ### [officer-hud.js](src/battle/officer-hud.js)　敵將提示、運鏡與戰鬥重設
 
@@ -130,7 +134,7 @@
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
-`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`knock` L149　·　`enemyAI` L286
+`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`heroFeet` L151　·　`strikeBand` L155　·　`knock` L158　·　`enemyAI` L296
 
 ### [items.js](src/battle/items.js)　掉落道具與增益效果
 
@@ -202,7 +206,7 @@
 
 ### [siege.js](src/battle/siege.js)　攻城進度、器械與城門耐久
 
-`newSiege` L1　·　`resetSieges` L39　·　`arriveGate` L49　·　`portBurst` L64　·　`woodBlast` L83　·　`unseal` L109　·　`woundGate` L162　·　`hurtMachine` L177　·　`siegeAttack` L215　·　`aimVolley` L275　·　`bowTick` L299　·　`siegeShot` L331　·　`machineTick` L337　·　`distantSiege` L412
+`newSiege` L1　·　`resetSieges` L39　·　`arriveGate` L49　·　`portBurst` L64　·　`woodBlast` L83　·　`unseal` L109　·　`woundGate` L162　·　`hurtMachine` L177　·　`siegeAttack` L215　·　`aimVolley` L276　·　`bowTick` L300　·　`siegeShot` L332　·　`machineTick` L338　·　`distantSiege` L413
 
 ### [siege-input.js](src/battle/siege-input.js)　攻城指令、登梯與玩家碰撞
 
