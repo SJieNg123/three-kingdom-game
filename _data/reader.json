@@ -24,7 +24,8 @@
       "src/app/Settings.jsx": "選項畫面",
       "src/app/Missions.jsx": "選關、難度與載入畫面",
       "src/app/Stable.jsx": "軍馬廄",
-      "src/app/Armory.jsx": "武器庫"
+      "src/app/Armory.jsx": "武器庫",
+      "src/app/Shop.jsx": "鐵匠鋪"
     },
     "共用模組": {
       "src/core/math.js": "數學工具",

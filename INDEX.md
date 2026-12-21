@@ -304,7 +304,7 @@
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L64　·　`openShop20` L103　·　`closeShop20` L114　·　`switch20` L120　·　`render20` L133　·　`dismiss20` L262　·　`keys20` L346　·　`strike20` L373　·　`showDrops19` L416
+`preview20` L47　·　`openShop20` L86　·　`closeShop20` L96　·　`switch20` L102　·　`render20` L113　·　`dismiss20` L150　·　`keys20` L214　·　`strike20` L241　·　`showDrops19` L284　·　`forge20` L118　·　`pickStock20` L131　·　`mark20` L140　·　`apply20` L155　·　`accept20` L169
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
@@ -320,7 +320,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L16　·　`mountScreens` L32
+`Screens` L17　·　`mountScreens` L34
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -349,6 +349,10 @@
 ### [Armory.jsx](src/app/Armory.jsx)　武器庫
 
 `Art` L26　·　`RelicCase` L30　·　`WeaponCard` L58　·　`Armory` L82
+
+### [Shop.jsx](src/app/Shop.jsx)　鐵匠鋪
+
+`Cash` L29　·　`Symbols` L41　·　`Stock` L73　·　`Plan` L114　·　`Blade` L161　·　`Receipt` L187　·　`Shop` L222
 
 ### [Missions.jsx](src/app/Missions.jsx)　選關、難度與載入畫面
 
