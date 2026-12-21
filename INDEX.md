@@ -4,7 +4,7 @@
 
 ## 共用模組
 
-真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯。
+真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯，src/render 是 Three.js 工具。
 
 ### [math.js](src/core/math.js)　數學工具
 
@@ -30,11 +30,15 @@
 
 `TIMING` L12　·　`STATES` L16　·　`stateOf` L27　·　`isHurt` L40　·　`canAct` L45　·　`canUkemi` L50　·　`canGuard` L58　·　`tickTechnique` L63　·　`tickHurt` L78　·　`releaseTechnique` L84　·　`cancelTechnique` L90　·　`raiseGuard` L98　·　`openParry` L102　·　`takeParry` L115　·　`useCounter` L126　·　`clearParry` L134　·　`guardHit` L141　·　`spendGuard` L152　·　`startCharge` L162　·　`growCharge` L171　·　`beginRoll` L179　·　`takeHit` L192　·　`beginUkemi` L205
 
+### [kit.js](src/render/kit.js)　Three.js 工具：場景、鏡頭、燈光、材質、幾何與色盤
+
+`fit` L14　·　`canvas` L18　·　`ink` L24　·　`scene` L47　·　`tex` L62　·　`mesh` L68　·　`group` L75　·　`wrapHorizon` L81　·　`armor` L92　·　`rgb` L115　·　`tone` L119　·　`Model` L122　·　`plane` L216
+
 ## 戰場
 
-### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
+### [rendering.js](src/battle/rendering.js)　WebGL 2 渲染器與天空（出戰時建立）
 
-`fit` L54　·　`canvas` L58　·　`ink` L64　·　`tex` L125　·　`mesh` L131　·　`group` L138　·　`wrapHorizon` L161　·　`armor` L173　·　`rgb` L196　·　`tone` L200　·　`plane` L297
+`renderer` L107　·　`sky` L120
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 

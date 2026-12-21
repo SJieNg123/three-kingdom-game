@@ -18,6 +18,7 @@
     "共用模組": {
       "src/core/math.js": "數學工具",
       "src/core/random.js": "可重現的亂數產生器",
+      "src/render/kit.js": "Three.js 工具",
       "src/combat/fighter.js": "玩家武將的戰鬥狀態",
       "src/combat/rules.js": "戰鬥狀態與轉換規則",
       "src/combat/profiles.js": "角色的時間與格擋參數",
