@@ -292,19 +292,19 @@
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
-`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L231　·　`open21` L240　·　`dialog21` L293　·　`keys21` L326　·　`report21` L350　·　`label21` L236　·　`view21` L249　·　`choose21` L261　·　`lock21` L266　·　`equip21` L272　·　`release21` L281　·　`closed21` L302　·　`guide21` L306　·　`leave21` L318　·　`stable21` L323
+`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L231　·　`open21` L239　·　`dialog21` L292　·　`keys21` L324　·　`report21` L348　·　`label21` L235　·　`view21` L248　·　`choose21` L260　·　`lock21` L265　·　`equip21` L271　·　`release21` L280　·　`closed21` L301　·　`guide21` L305　·　`leave21` L317　·　`stable21` L322
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
-`parse18` L51　·　`save18` L121　·　`storeLabel18` L131　·　`badge18` L138　·　`clock18` L161　·　`render18` L164　·　`tab18` L260　·　`enter18` L268　·　`close18` L293　·　`settle18` L349　·　`medal18` L157　·　`ultimate18` L144
+`parse18` L45　·　`save18` L122　·　`badge18` L139　·　`clock18` L162　·　`render18` L165　·　`tab18` L173　·　`enter18` L177　·　`close18` L210　·　`settle18` L267　·　`medal18` L158　·　`ultimate18` L145　·　`storage18` L132　·　`learn18` L184　·　`clear18` L194　·　`write18` L199　·　`load18` L225　·　`accept18` L216　·　`school18` L266
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
-`artwork19` L25　·　`gradeLabel19` L60　·　`card19` L63　·　`openVault19` L85　·　`canDeploy19` L99　·　`renderVault19` L107　·　`vault19` L118　·　`pick19` L130　·　`lock19` L139　·　`equip19` L146　·　`sort19` L155
+`artwork19` L26　·　`gradeLabel19` L61　·　`card19` L64　·　`openVault19` L86　·　`canDeploy19` L97　·　`renderVault19` L105　·　`vault19` L116　·　`pick19` L128　·　`lock19` L137　·　`equip19` L144　·　`sort19` L153
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L47　·　`openShop20` L86　·　`closeShop20` L96　·　`switch20` L102　·　`render20` L113　·　`dismiss20` L150　·　`keys20` L214　·　`strike20` L241　·　`showDrops19` L284　·　`forge20` L118　·　`pickStock20` L131　·　`mark20` L140　·　`apply20` L155　·　`accept20` L169
+`preview20` L48　·　`openShop20` L87　·　`closeShop20` L96　·　`switch20` L101　·　`render20` L113　·　`dismiss20` L150　·　`keys20` L214　·　`strike20` L241　·　`showDrops19` L283　·　`forge20` L118　·　`pickStock20` L131　·　`mark20` L140　·　`apply20` L155　·　`accept20` L169
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
@@ -320,7 +320,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L17　·　`mountScreens` L34
+`Screens` L16　·　`mountScreens` L32
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -349,6 +349,10 @@
 ### [Armory.jsx](src/app/Armory.jsx)　武器庫
 
 `Art` L26　·　`RelicCase` L30　·　`WeaponCard` L58　·　`Armory` L82
+
+### [School.jsx](src/app/School.jsx)　武將養成
+
+`Head` L41　·　`Tree` L73　·　`History` L123　·　`School` L172
 
 ### [Shop.jsx](src/app/Shop.jsx)　鐵匠鋪
 

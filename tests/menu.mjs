@@ -172,5 +172,28 @@ export async function walk(page) {
   await snap('scrap in the smithy');
   await click('#back20');
   await snap('back in the armory');
+  await click('#talents18');
+  await click('.path18 >> nth=0 >> button >> nth=0');
+  await snap('talent learned');
+  await click('.path18 >> nth=0 >> button >> nth=2');
+  await snap('talent out of order');
+  await click('#clear18');
+  await snap('talents returned');
+  await click('#ledger18');
+  await snap('battle record');
+  // Import a save file: a broken one is refused, a valid one replaces the save.
+  const file = (text) => ({
+    name: 'save.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+  await page.setInputFiles('#file18', file('{"broken":'));
+  await snap('import refused');
+  await click('#cancel18');
+  save.stock.iron = 345;
+  await page.setInputFiles('#file18', file(JSON.stringify(save)));
+  await snap('import preview');
+  await click('#accept18');
+  await snap('imported');
   return record;
 }

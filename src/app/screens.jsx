@@ -4,12 +4,11 @@
 import { createRoot } from 'react-dom/client';
 import { createPortal, flushSync } from 'react-dom';
 import { redrawWith } from '../state/menu.js';
-import { Armory } from './Armory.jsx';
 import { Heroes } from './Heroes.jsx';
 import { Home } from './Home.jsx';
 import { Difficulty, Loading, Select } from './Missions.jsx';
+import { School } from './School.jsx';
 import { Settings } from './Settings.jsx';
-import { Shop } from './Shop.jsx';
 import { Stable } from './Stable.jsx';
 
 const section = (id) => document.getElementById(id);
@@ -21,8 +20,7 @@ function Screens() {
       {createPortal(<Settings />, section('settings'))}
       {createPortal(<Heroes />, section('heroes'))}
       {createPortal(<Stable />, section('stable21'))}
-      {createPortal(<Armory />, section('arm19'))}
-      {createPortal(<Shop />, section('shop20'))}
+      {createPortal(<School />, section('school18'))}
       {createPortal(<Select />, section('select'))}
       {createPortal(<Difficulty />, section('difficulty'))}
       {createPortal(<Loading />, section('loading'))}

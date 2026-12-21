@@ -29,12 +29,13 @@ import {
 } from './index.js';
 import { changed, ui } from '../state/menu.js';
 
-const shop20 = el('shop20'),
-  jobs20 = ['鍛造', '強化', '分解'];
+const jobs20 = ['鍛造', '強化', '分解'];
 // The smithy's job (forge, temper or salvage), the weapon or grade picked, the
 // chosen marks, and the open confirmation: ticket20 records what was confirmed,
 // receipt20 what the dialog shows.
-let job20 = 0,
+// shopOpen20 shows the smithy over the school screen.
+let shopOpen20 = false,
+  job20 = 0,
   serial20 = 0,
   grade20 = 1,
   marks20 = [0],
@@ -88,14 +89,12 @@ function openShop20(mode, id) {
   grade20 = 1;
   marks20 = [0];
   serial20 = id || h.gear[30]?.id || h.equip || h.gear.at(-1)?.id || 0;
-  shop20.hidden = false;
-  el('folio18').inert = true;
+  shopOpen20 = true;
   switch20(mode);
   el('tabs20').children[job20].focus({ preventScroll: true });
 }
 function closeShop20() {
-  shop20.hidden = true;
-  el('folio18').inert = false;
+  shopOpen20 = false;
   openVault19(serial20 || undefined);
   el('list19').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 }
@@ -109,7 +108,8 @@ function switch20(mode) {
   render20();
   el('stock20').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
 }
-el('shopTab20').onclick = () => openShop20(0, stock20().equip);
+// The smithy tab opens on forging, with the equipped weapon picked.
+const openSmith20 = () => openShop20(0, stock20().equip);
 function render20(note = '') {
   note20 = note;
   changed();
@@ -245,7 +245,7 @@ function strike20() {
         a = Math.random() * Math.PI,
         r = 70 + Math.random() * 260;
       spark.className = 'spark20';
-      shop20.append(spark);
+      el('shop20').append(spark);
       spark.animate(
         [
           { opacity: 1 },
@@ -280,7 +280,6 @@ function strike20() {
     string(audio.currentTime + 0.12, 81, 0.77, 0.12);
   }
 }
-el('armTab19').onclick = () => openVault19();
 function showDrops19(items, i) {
   el('loot19').hidden = true;
   el('drops19').hidden = !items.length;
@@ -355,7 +354,9 @@ export {
   mark20,
   marksLabel20,
   openShop20,
+  openSmith20,
   pickStock20,
+  shopOpen20,
   switch20,
   tag20,
 };
