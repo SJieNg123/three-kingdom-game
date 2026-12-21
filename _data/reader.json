@@ -1,0 +1,32 @@
+{
+  "sections": {
+    "rendering": "地圖與場景",
+    "hero": "武將與兵種",
+    "camera": "視角、特效與戰鬥",
+    "morale": "軍團與戰略",
+    "gate-model": "城防與軍令",
+    "combos": "戰鬥流程與輸入",
+    "home": "主選單與養成"
+  },
+  "other": {
+    "畫面與樣式": {
+      "src/ui/page.html": "頁面結構與戰場介面",
+      "src/ui/menu.html": "選單介面",
+      "src/ui/screens.css": "介面與選單樣式",
+      "src/ui/battle.css": "戰場基礎樣式"
+    },
+    "建置與測試": {
+      "_data/order.json": "程式組裝順序",
+      "package.json": "相依套件",
+      "scripts/assemble.mjs": "合併檔案與嵌入素材",
+      "scripts/build.mjs": "發行與除錯建置",
+      "scripts/pages.mjs": "線上遊戲與閱讀器建置",
+      "scripts/reader.mjs": "原始碼閱讀器建置",
+      "tests/run.mjs": "測試執行器",
+      "tests/terrain.js": "原野與城門測試",
+      "tests/siege.js": "攻城測試",
+      "tests/morale.js": "士氣測試",
+      "tests/tactics.js": "戰術測試"
+    }
+  }
+}

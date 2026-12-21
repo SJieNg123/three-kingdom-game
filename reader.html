@@ -1,0 +1,31 @@
+---
+layout: null
+---
+{%- capture shell -%}{% include_relative reader/template.html %}{%- endcapture -%}
+{%- capture style -%}{% include_relative reader/style.css %}{%- endcapture -%}
+{%- capture app -%}{% include_relative reader/view.js %}{%- endcapture -%}
+{%- capture license -%}{% include_relative licenses/Highlight.txt %}{%- endcapture -%}
+{%- capture syntax -%}<script src="./lib/highlight.min.js"></script>{%- endcapture -%}
+{%- capture files -%}
+[
+{% for dir in site.data.order %}
+  {% for part in dir[1] %}
+    {% assign name = part[0] %}
+    {% if site.data.reader.sections[name] %}{% assign group = site.data.reader.sections[name] %}{% endif %}
+    {% assign path = 'src/' | append: dir[0] | append: '/' | append: name | append: '.js' %}
+    {% capture source %}{% include_relative {{ path }} %}{% endcapture %}
+    {"file":{{ path | jsonify }},"label":{{ part[1] | jsonify }},"group":{{ group | jsonify }},"text":{{ source | jsonify }}},
+  {% endfor %}
+{% endfor %}
+{% for dir in site.data.reader.other %}
+  {% assign last_group = forloop.last %}
+  {% for part in dir[1] %}
+    {% assign path = part[0] %}
+    {% capture source %}{% include_relative {{ path }} %}{% endcapture %}
+    {"file":{{ path | jsonify }},"label":{{ part[1] | jsonify }},"group":{{ dir[0] | jsonify }},"text":{{ source | jsonify }}}{% unless last_group and forloop.last %},{% endunless %}
+  {% endfor %}
+{% endfor %}
+]
+{%- endcapture -%}
+{%- assign parts = shell | replace: '<!-- SYNTAX_LIB -->', syntax | replace: '/* READER_STYLE */', style | replace: '/* READER_APP */', app | replace: 'SYNTAX_LICENSE', license | split: 'SOURCE_DATA' -%}
+{{ parts[0] }}{{ files | replace: '<', '\u003c' }}{{ parts[1] }}

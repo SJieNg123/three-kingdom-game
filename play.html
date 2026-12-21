@@ -1,0 +1,13 @@
+---
+layout: null
+permalink: /index.html
+---
+{%- capture shell -%}{% include_relative src/ui/page.html %}{%- endcapture -%}
+{%- capture menu -%}{% include_relative src/ui/menu.html %}{%- endcapture -%}
+{%- capture licenses -%}{% include_relative licenses/YujiBoku.txt %}{% include_relative licenses/Three.txt %}{%- endcapture -%}
+{%- capture scripts -%}
+<script type="module" src="./battle.js?v={{ site.github.build_revision }}"></script>
+<script type="module" src="./menu.js?v={{ site.github.build_revision }}"></script>
+{%- endcapture -%}
+{%- capture style -%}@import url("./game.css?v={{ site.github.build_revision }}");{%- endcapture -%}
+{{ shell | replace: 'LIBLICENSE', licenses | replace: '/* STYLES */', style | replace: '<!-- MENU -->', menu | replace: '<!-- SCRIPTS -->', scripts }}

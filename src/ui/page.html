@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-Hant"
+  ><head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    /><title>赤霞關・破城之戰　V25.2 曠野奇襲</title>
+    <!-- LIBLICENSE -->
+    <style>
+      /* STYLES */
+    </style></head
+  ><body>
+    <div id="frame"
+      ><canvas id="view" width="1920" height="1080"></canvas><div class="screen" id="shade"></div
+      ><div class="screen" id="blood"></div><div class="screen" id="flash"></div>
+      <div id="hud" hidden class="screen"
+        ><div id="hitCard" hidden>
+          <section
+            ><div class="jadeFrame"><i></i></div><small></small><strong></strong
+          ></section>
+          <div class="diamond"><i class="headShot"></i></div>
+        </div>
+        <div id="holdHud"
+          ><div id="holdName"></div>
+          <svg viewBox="0 0 440 58" aria-hidden="true">
+            <defs>
+              <g id="wing">
+                <path
+                  d="M191 12H5l35 39 12-13-13-14-6 6 6 7 4-4m-3 18-3-4M20 18l10 11 9-10h28L54 33l-7-8m8-4-6 5"
+                />
+                <path d="M69 21h85m-96 13h49l8-7m63-15 8-6 9 6-9 7z" />
+              </g>
+            </defs>
+            <use href="#wing" />
+            <use href="#wing" transform="translate(440 0) scale(-1 1)" />
+          </svg>
+          <div class="jadeFrame"><i id="holdFill"></i></div>
+        </div>
+        <div id="signal24" hidden></div
+        ><div id="spiritHud" aria-label="戰場士氣"
+          ><div><b>我軍</b><strong>士氣</strong><b>敵軍</b></div>
+          <section class="jadeFrame"><i id="bluePower"></i><em></em></section>
+        </div>
+        <div id="spiritNews" hidden role="status"
+          ><div class="diamond"><i class="headShot"></i></div><section><b></b><span></span></section
+        ></div>
+        <div id="warriorHud">
+          <section
+            ><button id="spiritAction" title="覺醒（4）" aria-label="覺醒"
+              ><i></i><i></i><i></i><i></i><i></i
+            ></button>
+            <div class="jadeFrame"><i id="lifeJade"></i></div>
+            <div class="jadeFrame"><i id="chiJade"></i></div
+          ></section>
+          <div class="diamond"><i class="headShot"></i></div><strong></strong>
+        </div>
+        <div id="countHud"><strong>0</strong><b>擊破</b></div>
+        <div id="cue198" hidden></div>
+        <div id="trial201" hidden></div><button id="track201" hidden>F3　秘武進度</button
+        ><div id="fieldSwitch"
+          ><button title="展開戰場指令（F2）" aria-pressed="false" aria-label="戰場指令"
+            ><svg viewBox="0 0 32 32"><path d="M4 27L17 4m-3 4c5 0 11 1 14 8l-7-1-2 6-10-3z" /></svg
+            ><span>戰令</span></button
+          ></div
+        >
+
+        <div id="lootLabels"></div>
+        <button id="invite12" hidden
+          ><kbd>E</kbd><span id="ask12">陣前單挑</span><small>勝者全軍士氣上升</small></button
+        >
+        <div id="duel12" hidden>
+          <div id="versus12">
+            <div class="camp12 cobalt"
+              ><div><small id="hpa12"></small><strong id="ally12"></strong></div
+              ><div class="bar12"><i id="me12"></i></div
+            ></div>
+            <div id="seal12"><span id="clock12"></span></div>
+            <div class="camp12 scarlet"
+              ><div><strong id="foe12"></strong><small id="hpb12"></small></div
+              ><div class="bar12"><i id="them12"></i></div
+            ></div>
+          </div>
+          <div id="title12">陣 前 決 鬥</div>
+          <div id="banner12" hidden></div>
+          <div id="hint12"></div>
+          <div id="move12">W / S　進退　　 A / D　繞行　　 自動鎖定對手</div>
+        </div>
+        <div id="officerPanel" class="brush" hidden
+          ><div id="officerTitle"></div><div id="officerInfo"></div
+          ><div id="officerBar"><i></i></div><div id="officerNotice"></div
+        ></div>
+        <div id="officerTag" hidden><b></b><i></i></div>
+        <div id="rout" hidden></div
+        ><div id="colors9">
+          <div class="morRow"
+            ><span>我軍</span><b><i id="spBlue"></i></b><em>士氣</em><b><i id="spRed"></i></b
+            ><span>敵軍</span></div
+          >
+          <div id="alarm" hidden></div>
+        </div>
+        <div id="travel10" hidden></div
+        ><div id="siege11" hidden>
+          <div id="wall11"
+            ><b id="durability11"></b><div class="track11"><i id="gate11"></i></div
+            ><small id="arch11"></small
+          ></div>
+          <div id="panel11">
+            <div id="siegeHint"></div>
+            <div id="keys11">
+              <button data-code="KeyF"><kbd>F</kbd><span id="ram11"></span></button>
+              <button data-code="KeyH"><kbd>H</kbd><span id="cat11"></span></button>
+              <button data-code="KeyL"><kbd>L</kbd><span id="ladder11"></span></button>
+            </div>
+          </div>
+        </div>
+        <div id="rank13" class="command13" hidden></div
+        ><div id="watch15"
+          ><button id="open15"
+            ><span><kbd>P</kbd> 城防</span
+            ><div><b id="alert15"></b><small id="detail15"></small></div></button
+        ></div>
+        <div id="screen15" hidden role="dialog" aria-modal="true" aria-label="城防部署">
+          <main>
+            <header
+              ><span class="seal14">守</span><h2 class="gold">城防部署</h2
+              ><strong id="region15"></strong><div>預備兵 <b id="men15"></b></div
+              ><div>木材 <b id="wood15"></b></div><button id="exit15">返回戰場　P</button></header
+            >
+            <section>
+              <div class="atlas15"
+                ><canvas id="land15" width="952" height="666"></canvas><div id="nodes15"></div>
+                <div class="legend15"><i></i>我軍 <i></i>敵軍 <i></i>受威脅 <i></i>主角</div>
+              </div>
+              <article>
+                <div class="site15"
+                  ><div><small id="type15"></small><h3 id="name15"></h3></div><b id="supply15"></b
+                ></div>
+                <div id="status15"></div>
+                <div class="number15"><span id="num15"></span><span id="tower15"></span></div>
+                <div id="bar15"><div></div></div>
+                <div id="actions15">
+                  <button
+                    ><svg viewBox="0 0 54 54">
+                      <path
+                        d="M8 27Q9 8 27 8T46 27M4 27H50M27 3V23M12 27L8 44 18 48 19 30M42 27L46 44 36 48 35 30M21 30L27 42 33 30"
+                      /></svg
+                    ><span>增派駐兵<small>每批最多 40 人，6 秒抵達</small></span
+                    ><b></b
+                  ></button>
+                  <button
+                    ><svg viewBox="0 0 54 54">
+                      <path
+                        d="M4 18L27 6 50 18ZM13 19V32M41 19V32M7 32H47M14 34L10 50M40 34L44 50M15 34L42 48M39 34L12 48M25 19V32M29 19V32"
+                      /></svg
+                    ><span>修築箭樓<small>自動齊射，城門耐久增加 25%</small></span
+                    ><b></b
+                  ></button>
+                  <button
+                    ><svg viewBox="0 0 54 54">
+                      <path
+                        d="M5 26L24 7V17H34Q49 17 49 40Q44 30 32 30H24V42ZM9 42H14M5 48H26"
+                      /></svg
+                    ><span>撤回駐兵<small>非交戰時，駐兵全數歸隊</small></span
+                    ><b></b
+                  ></button>
+                  <button
+                    ><svg viewBox="0 0 54 54">
+                      <path
+                        d="M26 49Q3 45 10 23Q14 32 18 30Q15 15 29 4Q25 13 35 19Q40 22 41 14Q55 41 32 49Q37 35 27 28Q19 34 26 49Z"
+                      /></svg
+                    ><span>烽火回援<small>主將立即趕赴，冷卻 60 秒</small></span
+                    ><b></b
+                  ></button>
+                </div>
+              </article>
+            </section>
+            <footer
+              ><b>斥候</b><span id="intel15"></span
+              ><small>部署期間暫停　｜　首次占領各地增援 20 人</small></footer
+            >
+          </main>
+        </div>
+        <div id="orders14">
+          <div class="head14"
+            ><button id="open14" title="開啟軍令與軍師計策"
+              ><kbd>C</kbd>軍令 <span id="stock14"></span></button
+            ><b id="title14"></b><time id="count14"></time
+            ><button id="go14" title="切換軍令指引"><kbd>V</kbd>指引</button></div
+          >
+          <div id="hint14"></div><div class="rail14"><div id="meter14"></div></div
+          ><div id="event14"></div>
+        </div>
+        <div id="tag14" hidden></div>
+        <div id="council14" hidden role="dialog" aria-modal="true" aria-label="戰場軍令">
+          <section>
+            <header
+              ><div><span class="seal14">令</span><b class="gold">戰場軍令</b></div
+              ><small id="region14"></small><button id="exit14">返回戰場　C</button></header
+            >
+            <div id="chain14"></div>
+            <div class="row14"
+              ><b>軍師計策</b><span id="token14"></span
+              ><small>每次消耗一枚令符，完成軍令可補回一枚</small></div
+            >
+            <div id="plans14">
+              <button
+                ><svg viewBox="0 0 80 70">
+                  <path
+                    d="M5 16L52 54M20 8L67 46M7 33L39 61M5 16l9 1 5 6-8-1zM20 8l9 1 6 6-9-1zM7 33l8 1 6 6-8-1z"
+                  />
+                  <path
+                    fill="currentColor"
+                    d="M46 54l-2-10 14 15zM61 46l-2-10 14 15zM33 61l-2-10 14 15z"
+                  /></svg
+                ><b><kbd>1</kbd>火矢齊發</b
+                ><span>攻城轟擊城門，守城破壞敵械。野戰掃射身邊的敵兵。</span></button
+              >
+              <button
+                ><svg viewBox="0 0 80 70">
+                  <path
+                    d="M5 22h23l9-10 18 22-18 22-6-7 11-15-8-10M10 34h25M4 45h20M51 13l19 21-19 22M44 15l16 19-16 20"
+                  /></svg
+                ><b><kbd>2</kbd>疾行軍</b
+                ><span>持續 25 秒。主角與我方行軍部隊移速提高 35%，糧車加快 25%。</span></button
+              >
+              <button
+                ><svg viewBox="0 0 80 70">
+                  <path
+                    d="M40 6Q29 15 13 15Q13 52 40 64Q67 52 67 15Q51 15 40 6ZM40 13Q31 20 20 20Q20 45 40 56Q60 45 60 20Q49 20 40 13Z"
+                  />
+                  <path stroke-width="6" d="M40 24v21M30 34h20" /></svg
+                ><b><kbd>3</kbd>固守援護</b
+                ><span>回復體力 25、糧車耐久 35。18 秒內主角減傷 30%，糧車減傷 63%。</span></button
+              >
+            </div>
+            <footer
+              ><span id="status14"></span
+              ><span>軍議期間戰局暫停　・　軍令成敗不影響通關資格</span></footer
+            >
+          </section>
+        </div>
+        <div id="battleLog"></div>
+        <div id="dispatch" hidden>
+          <div class="ordersBox">
+            <div class="dispatchTitle"
+              ><span>軍 議</span><strong id="battleTitle"></strong><time id="warTime"></time
+              ><button id="open24">戰術部署　F</button><button id="brief231">戰場弱點　V</button
+              ><button id="map15">城防部署　P</button><button id="fold">返回戰場　Tab</button></div
+            >
+            <div class="warField">
+              <section class="warSide"
+                ><h3>我方軍團</h3><div id="ourForces"></div><div id="posts10"></div
+                ><div id="orderButtons"
+                  ><button id="mode10">顯示地形</button
+                  ><button id="route10">行軍・速達</button></div
+                ><div id="orders13" class="command13"></div
+                ><div id="match13">矛剋盾　・　盾剋弓　・　弓剋矛</div></section
+              >
+              <section id="choices24" class="side24" hidden></section
+              ><section id="pick231" class="side231" hidden></section
+              ><section id="mapSpace"><div id="legend10"></div><div id="orderText"></div></section>
+              <section id="planInfo24" class="side24" hidden></section
+              ><section id="effects231" class="side231" hidden></section
+              ><section class="warSide"><h3>敵方軍團</h3><div id="theirForces"></div></section>
+            </div>
+            <footer
+              ><div><h4>戰況紀錄</h4><div id="history9"></div></div
+              ><div
+                ><h4>戰役目標</h4><div id="objectives9"></div
+                ><button id="unsetPin">恢復自動指引</button></div
+              ></footer
+            >
+          </div>
+        </div>
+        <div id="title" class="brush"
+          ><h1 class="gold">赤霞關</h1><span id="seal">三國</span><div id="sub">破城之戰</div></div
+        >
+        <div id="objective" class="brush"
+          ><span id="mission"></span
+          ><div id="siegeBars"
+            ><span>兵</span><em><i id="troops"></i></em><span>將</span
+            ><em><i id="duels"></i></em></div
+        ></div>
+        <div id="tally" class="brush">擊破 <span id="kills">0</span></div>
+        <button id="mapWrap" title="展開或收起戰場圖（Tab）"
+          ><canvas id="chart" width="536" height="520"></canvas
+          ><span id="mapHint">Tab　戰場圖</span></button
+        >
+        <div id="waypoint" hidden><i>↑</i><span id="dest"></span></div>
+        <div id="tools"
+          ><button id="auto" title="切換自動展示（T）"
+            ><svg viewBox="0 0 32 32"><path d="M7 4l20 12L7 28z" /></svg
+            ><span id="mode">自動展示</span></button
+          ><button id="sound" aria-label="音效" title="音效（M）"
+            ><svg viewBox="0 0 32 32">
+              <path d="M4 12h6l7-6v20l-7-6H4z" fill="currentColor" />
+              <path id="waves" d="M21 11q5 5 0 10M25 7q9 9 0 18" /></svg></button
+          ><button id="pause" aria-label="暫停" title="暫停（Esc）"
+            ><svg viewBox="0 0 32 32"><path d="M11 8v16M21 8v16" stroke-width="5" /></svg></button
+        ></div>
+        <div id="combo" class="brush"
+          ><div id="score" class="gold">0</div><div id="label">連擊</div></div
+        >
+        <div id="stats" class="brush"
+          ><div id="crest"><b>呂</b></div
+          ><div id="bars"
+            ><div id="name">呂布<span id="badge"></span><span id="lifeText"></span></div
+            ><div class="bar"><i id="hp"></i></div><div class="bar"><i id="energy"></i></div></div
+        ></div>
+        <div id="core17"
+          ><button
+            id="wake17"
+            title="命中敵人、受傷或完美格擋可累積覺醒，集滿後按 4"
+            aria-label="覺醒"
+            ><b>覺醒</b><span id="points17"></span><kbd>4</kbd></button
+          ></div
+        >
+        <div id="ribbon17" hidden></div>
+        <div id="reveal17" hidden
+          ><div id="face17"></div
+          ><div id="sash17"
+            ><small id="who17"></small><div><i id="seal17"></i><b id="artName17"></b></div
+            ><span id="link17"></span></div
+        ></div>
+        <div id="form16"
+          ><div id="case19" hidden></div>
+          <button id="open16"><kbd>/</kbd> 武藝譜</button>
+          <div id="live16"><span id="stage16"></span><b id="next16"></b></div>
+          <div id="row16"></div>
+          <div id="gauge16"><i></i></div>
+        </div>
+        <div id="book16" hidden role="dialog" aria-modal="true" aria-label="武藝譜">
+          <section>
+            <header
+              ><div
+                ><span class="seal14">武</span><b class="gold">武藝譜</b
+                ><small id="hero16"></small></div
+              ><button id="view23">兵種圖鑑　B</button><button id="swap17">覺醒與合擊</button
+              ><button id="close16">返回戰場　／</button></header
+            >
+            <main>
+              <aside
+                ><div id="image16"></div
+                ><div id="bio16"
+                  ><b id="style16"></b><p>保持連擊，延長普攻段數</p
+                  ><div class="levels16"
+                    ><span>四段<small>起始</small></span
+                    ><i>›</i><span>六段<small>20 連擊</small></span
+                    ><i>›</i><span>八段<small>50 連擊</small></span></div
+                  ></div
+                ></aside
+              >
+              <div id="guide23" hidden>
+                <div style="--dye:#963222"
+                  ><em>突擊</em><img alt="" src="assets/charge.webp" /><h4>騎兵</h4
+                  ><p>紅線之間是衝鋒路徑。戰馬起步後直衝到底，近身時改用長矛。</p><b>避其鋒</b
+                  ><span>向側面翻滾，回身將騎兵擊飛。落馬後只能步戰。</span></div
+                >
+                <div style="--dye:#374f70"
+                  ><em>破陣</em><img alt="" src="assets/heavy.webp" /><h4>重甲兵</h4
+                  ><p>橫錘可擋正面攻擊。舉錘後，橙圈向外擴滿便會砸地。</p><b>攻其背</b
+                  ><span>繞背或以重擊破防。躍起能避開震地，落下時反擊。</span></div
+                >
+                <div style="--dye:#196454"
+                  ><em>齊射</em><img alt="" src="assets/volley.webp" /><h4>弩兵</h4
+                  ><p>綠線標出射向。弩兵停步瞄準後，會沿同一路徑連射三箭。</p><b>乘其隙</b
+                  ><span>橫移避開箭路，趁裝填時逼近。貼身後弩兵會後撤。</span></div
+                >
+                <div style="--dye:#885219"
+                  ><em>結陣</em><img alt="" src="assets/defense.webp" /><h4>精英部隊</h4
+                  ><p>一隊三人。隊長六步內的衛士腳下亮起金環，攻防各提升 25%。</p><b>擒其首</b
+                  ><span>先擊倒金菱標記的隊長，或把衛士引出陣形，再逐一擊破。</span></div
+                >
+              </div>
+              <article id="moves16">
+                <h3>連招變化</h3>
+                <div id="list16"></div>
+                <h3>身法與反擊</h3>
+                <div id="foot16"></div>
+              </article>
+              <article id="lore17" hidden>
+                <h3>猛將無雙</h3>
+                <p><b>武將天賦</b><span id="trait17"></span></p>
+                <p
+                  ><b><kbd>4</kbd> 覺醒</b
+                  ><span
+                    >命中、受傷與完美格擋可蓄力。集滿後發動，補滿絕技，攻擊提高 25%，普攻破防，持續
+                    15 秒。</span
+                  ></p
+                >
+                <p
+                  ><b><kbd>K</kbd> 覺醒絕技</b><span id="super17"></span
+                ></p>
+                <p
+                  ><b>背水一戰</b
+                  ><span
+                    >首次受傷降至 25% 以下時補滿兩槽，攻擊提高 25%，減傷 35%，持續 8
+                    秒。每戰一次，覺醒期間不再蓄力。</span
+                  ></p
+                >
+                <h3>友軍合擊</h3>
+                <div class="cue17"
+                  >城內交戰時，在友將十八步內施放 K，最近的友將會助戰。冷卻 20 秒，單挑時停用。</div
+                >
+                <div class="pairs17"
+                  ><p><b>趙雲</b>破盾，敵兵減防 6 秒</p><p><b>張飛</b>震飛敵兵，延長倒地</p
+                  ><p><b>黃忠</b>箭雨射擊周圍敵兵</p
+                  ><p><b>陳到</b>回復 15 生命，減傷 25% 共 8 秒</p></div
+                >
+              </article>
+            </main>
+            <footer
+              ><span>按住 J 自動連斬　・　地面長按 I 蓄力，滿 0.8 秒後鬆開</span
+              ><span>翻閱時戰局暫停</span></footer
+            >
+          </section>
+        </div>
+        <div id="help" class="brush"
+          ><span id="move"><kbd>W A S D</kbd>移動</span
+          ><span id="orbitHint" title="U 順時針旋轉，O 逆時針旋轉"
+            ><kbd id="clockwise">U ↻</kbd><kbd id="anticlockwise">O ↺</kbd>鏡頭</span
+          ><span id="runHint"><kbd>Shift</kbd>奔跑</span><span id="guardHint"><kbd>N</kbd>防禦</span
+          ><span id="saddle"><kbd>Z</kbd>上馬</span><span id="jump"><kbd>Space</kbd>跳躍</span
+          ><span id="normal"><kbd>J</kbd>連斬</span><span id="strong16"><kbd>I</kbd>重擊</span
+          ><span id="evade16"><kbd>Y</kbd>翻滾</span
+          ><span id="fire" class="ready"><kbd>K</kbd>炎爆</span></div
+        >
+        <div id="rideInfo" hidden
+          ><span id="rideText"></span><i><b id="rideFill"></b></i></div
+        ><div id="guardMeter" hidden
+          ><span id="guardText">防禦</span
+          ><div id="guardSlots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div
+        ><div id="qinCount" hidden></div
+        ><div id="boosts"
+          ><span hidden id="weak">防禦 −25%</span><span hidden id="soul"></span
+          ><span id="haste" hidden></span><span hidden id="powerBuff"></span
+          ><span hidden id="guardBuff"></span></div
+        ><div id="lootNote"></div><div id="message"></div
+      ></div>
+      <div hidden id="unlock201" role="dialog" aria-modal="true" aria-labelledby="newTitle201">
+        <div id="newOwner201"></div><h2 class="gold">秘武現世</h2>
+        <div id="relicArt201" class="disc201"></div>
+        <h3 id="newTitle201"></h3>
+        <div id="newMods201"></div><div id="newTalent201"></div>
+        <small id="newSave201"></small>
+        <button id="continue201">收下秘武　›</button>
+      </div>
+      <div class="screen" id="overlay" hidden
+        ><div class="label">赤霞關・破城之戰</div><h2 class="gold" id="result">暫停</h2
+        ><div id="award18" hidden
+          ><strong id="mark18"></strong><div><b id="prize18"></b><span id="promotion18"></span></div
+          ><button id="train18">武將養成　›</button></div
+        >
+        <div id="booty21"
+          ><span id="drops19" hidden><button id="see19"></button></span
+          ><button id="earned21" hidden></button></div
+        ><div id="report201" hidden></div>
+        <div id="result21" role="dialog" aria-modal="true" aria-label="戰後鑑馬" hidden>
+          <section>
+            <h2 class="gold">戰後鑑馬</h2><div id="growth21"></div><div id="results21"></div>
+            <div id="room21"></div>
+            <button id="return21">返回戰報</button><button id="yard21">前往馬廄</button>
+          </section></div
+        >
+        <div id="loot19" hidden role="dialog" aria-modal="true" aria-label="戰利品鑑定">
+          <section>
+            <h2 class="gold">戰利品鑑定</h2>
+            <p id="chestNote19"></p>
+            <div id="boxes19"></div>
+            <footer
+              ><button id="skip19">略過演出</button><button id="close19">返回戰報</button
+              ><button id="appraiseLoot21" hidden>戰後鑑馬</button
+              ><button id="vault19">前往武器庫</button></footer
+            >
+          </section>
+        </div>
+        <div id="detail"></div
+        ><div
+          ><button id="resume" class="active">繼續戰鬥</button><button id="reset">重新出戰</button
+          ><button id="nextLevel" hidden>下一關</button><button id="quality">畫質 1080p</button
+          ><button id="levels">選擇關卡</button><button id="mainMenu">返回選單</button></div
+        ><div id="fieldGuide"
+          >靠近拾取　｜　綠瓶回復 25% 生命　・　金劍提升 25% 攻擊　・　藍盾提升 25%
+          防禦　｜　攻防增益持續 30 秒</div
+        ><div id="keys"
+          >WASD　移動　　空格　跳躍　　J 連斬　I 重擊　Y 翻滾　K 絕技　／
+          武藝譜　　T　自動展示　　M　音效　　G　畫質　　Esc　暫停</div
+        ></div
+      >
+      <!-- MENU --></div
+    ><img hidden id="skyimg" src="assets/sky.jpg" /><!-- SCRIPTS --></body
+  ></html
+>

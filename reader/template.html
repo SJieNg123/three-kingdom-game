@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant"
+  ><head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    /><title>赤霞關・原始碼閱讀器　V25.2</title>
+    <style>
+      /* READER_STYLE */
+    </style></head
+  >
+  <body>
+    <header
+      ><div class="logo"><span class="seal">赤</span><b>赤霞關・原始碼</b><small>V25.2</small></div
+      ><nav id="quick"></nav><button id="drawer">檔案</button></header
+    >
+    <main>
+      <aside id="side"
+        ><div class="search"
+          ><input
+            aria-label="搜尋"
+            type="search"
+            id="find"
+            placeholder="搜尋檔名、函式、內文　 /" /></div
+        ><div id="info"></div><div id="index"><div id="list"></div></div
+      ></aside>
+      <article>
+        <div class="bar"
+          ><div><div class="path" id="path"></div><h1 id="title"></h1></div
+          ><div class="controls"
+            ><select aria-label="跳至函式" id="symbols"></select
+            ><button id="wrap">自動換行</button><button id="copy">複製檔案</button></div
+          ></div
+        >
+        <div id="view" tabindex="0"><pre id="sheet"></pre></div>
+        <footer
+          ><span id="pos"></span
+          ><span>點行號定位　・　雙擊函式名稱跳至定義　・　Alt + ← 返回</span></footer
+        >
+      </article></main
+    >
+    <!-- SYNTAX_LIB -->
+    <script type="application/json" id="files">
+      SOURCE_DATA
+    </script>
+    <script>
+      /* READER_APP */
+    </script>
+    <!-- SYNTAX_LICENSE -->
+  </body></html
+>
