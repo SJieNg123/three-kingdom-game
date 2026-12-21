@@ -15,6 +15,7 @@ import {
   talent201,
   tiers19,
   total20,
+  view18,
   weaponArt201,
   weaponLabel19,
 } from './index.js';
@@ -86,10 +87,7 @@ function openVault19(id) {
   show('school18');
   tab18(false);
   render18();
-  el('tree18').hidden = true;
-  el('arm19').hidden = false;
-  el('talents18').setAttribute('aria-pressed', false);
-  el('armTab19').setAttribute('aria-pressed', true);
+  tab18('arm');
   let h = book18.heroes[ui.chosen];
   item19 = id ?? (h.gear[30] || h.gear.find((w) => w.fresh) || held19(h)).id;
   ui.lastOfficer19 = ui.chosen;
@@ -105,7 +103,7 @@ function canDeploy19() {
 // Redraws the armory with an optional note. After the officer changes, it picks
 // that officer's first waiting, new or equipped weapon.
 function renderVault19(note = '') {
-  if (el('arm19').hidden) return;
+  if (view18 !== 'arm') return;
   let h = book18.heroes[ui.chosen];
   if (ui.lastOfficer19 !== ui.chosen) {
     item19 = (h.gear[30] || h.gear.find((w) => w.fresh) || held19(h)).id;

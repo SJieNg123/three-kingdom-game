@@ -229,7 +229,6 @@ const icon21 = (c) =>
   (c > 2 ? 100 : 0) +
   '%"></i>';
 function badge21() {
-  el('tab21').textContent = book18.stable.horses.some((q) => q.fresh) ? '馬廄 ◆' : '馬廄';
   changed();
 }
 // The lead horse's name and level, shown on the stable buttons.
@@ -322,7 +321,6 @@ function leave21() {
 // What the stable screen draws; the screen clears reveal21 once it has scrolled.
 const stable21 = () => ({ pick21, note21, glimpse21, ask21, reveal21 });
 const revealed21 = () => (reveal21 = null);
-el('tab21').onclick = () => open21();
 function keys21(e, k) {
   if (el('dialog21').open) {
     if (k === 'Escape') el('dialog21').close();

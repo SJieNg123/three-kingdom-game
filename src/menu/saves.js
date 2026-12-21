@@ -3,23 +3,17 @@ import {
   badge21,
   battlePay20,
   checkGear19,
-  chooseWarrior,
   el,
   grades18,
-  missions,
   page,
-  paths18,
   pay21,
   portraits,
   prize19,
-  ranks18,
   readYard21,
   relicFor,
   renderVault19,
   schoolOf,
   scroll18,
-  seals18,
-  selectStep,
   show,
   thresholds18,
   titles18,
@@ -118,6 +112,13 @@ try {
 } catch {
   local18 = false;
 }
+// The school screen shows the talent tree, the armory or the battle record
+// (view18), with a note under the tree after an action. asking18 shows the import
+// dialog, with ask18's title and preview; import18 is the save waiting for it.
+let view18 = 'tree',
+  note18 = '',
+  asking18 = false,
+  ask18 = { title: '', preview: '' };
 function save18() {
   if (!corrupt18)
     try {
@@ -126,10 +127,10 @@ function save18() {
     } catch {
       local18 = false;
     }
-  storeLabel18();
+  changed();
 }
-function storeLabel18() {
-  el('storage18').textContent = local18
+function storage18() {
+  return local18
     ? '本機自動儲存　・　全軍共用一份存檔'
     : corrupt18
       ? '舊檔無法讀取，請匯出新進度'
@@ -163,141 +164,56 @@ function clock18(n) {
 }
 function render18(message = '') {
   renderVault19();
-  let h = book18.heroes[ui.chosen],
-    g = grade18(h),
-    spare = spare18(h),
-    top = thresholds18[g];
   badge18();
-  storeLabel18();
-  el('officer18').textContent = portraits[ui.chosen][0];
-  el('title18').textContent = titles18[g - 1] + '　' + '一二三四五六七'[g - 1] + '階';
-  el('total18').textContent = '戰功 ' + h.xp + (top ? ' / ' + top : '　滿階');
-  el('merit18').style.width =
-    (top ? (100 * (h.xp - thresholds18[g - 1])) / (top - thresholds18[g - 1]) : 100) + '%';
-  el('balance18').textContent = spare;
-  el('clear18').disabled = spare === g;
-  let list = scroll18(ui.chosen);
-  if (!el('branches18').children.length) {
-    paths18.forEach((name, i) => {
-      let row = document.createElement('div');
-      row.className = 'path18';
-      row.innerHTML = '<div><em>' + seals18[i] + '</em>' + name + '</div>';
-      for (let j = 0; j < 3; j++) {
-        let b = document.createElement('button');
-        b.innerHTML = '<i></i><b></b><small></small>';
-        b.onclick = () => {
-          let h = book18.heroes[ui.chosen];
-          if (h.tree[i] > j) h.tree[i] = j;
-          else if (h.tree[i] < j)
-            return render18('先修習「' + scroll18(ui.chosen)[i][j - 1][0] + '」，再學下一招。');
-          else if (!spare18(h)) return render18('點數不足。可退還其他天賦，或累積戰功晉階。');
-          else h.tree[i]++;
-          save18();
-          render18((h.tree[i] > j ? '已習得　' : '已退還　') + scroll18(ui.chosen)[i][j][0]);
-        };
-        row.append(b);
-      }
-      el('branches18').append(row);
-    });
-  }
-  for (let i = 0; i < 3; i++) {
-    let nodes = el('branches18').children[i].querySelectorAll('button');
-    nodes.forEach((b, j) => {
-      let on = h.tree[i] > j,
-        next = !on && h.tree[i] === j && spare > 0;
-      b.setAttribute('aria-pressed', on);
-      b.className = on ? 'learned18' : next ? 'choice18' : 'idle18';
-      b.children[0].textContent = on ? '✓' : next ? '＋' : '一二三'[j];
-      b.children[1].textContent = list[i][j][0];
-      b.children[2].textContent = list[i][j][1];
-    });
-  }
-  el('status18').textContent =
-    message ||
-    (top
-      ? '再得 ' +
-        (top - h.xp) +
-        ' 戰功晉升' +
-        titles18[g] +
-        '。勝利、擊破、單挑及完成軍令均可獲得戰功。'
-      : '已達最高軍階。可自由調整七點天賦，挑戰各關神級評價。');
-  el('summary18').textContent =
-    '手動勝場 ' +
-    h.wins +
-    '　　累計擊破 ' +
-    h.kills +
-    '　　單挑勝利 ' +
-    h.duels +
-    '　　最高連擊 ' +
-    h.peak;
-  el('entries18').innerHTML =
-    '<div class="names18"><b>戰役</b>' +
-    ranks18.map((n) => '<b>' + n + '</b>').join('') +
-    '</div>' +
-    missions
-      .map(
-        (m, i) =>
-          '<div><strong>' +
-          m.name +
-          '</strong>' +
-          h.stages
-            .slice(3 * i, 3 * i + 3)
-            .map(
-              (s) =>
-                '<span>' +
-                (s.medal
-                  ? '<em>' + grades18[s.medal] + '</em>' + clock18(s.time)
-                  : s.demo
-                    ? '展示通關'
-                    : '未通關') +
-                '</span>',
-            )
-            .join('') +
-          '</div>',
-      )
-      .join('');
+  note18 = message;
+  changed();
 }
-function tab18(history) {
-  el('arm19').hidden = true;
-  el('armTab19').setAttribute('aria-pressed', false);
-  el('history18').hidden = !history;
-  el('tree18').hidden = history;
-  el('ledger18').setAttribute('aria-pressed', history);
-  el('talents18').setAttribute('aria-pressed', !history);
+// Shows the talent tree (no argument or false), the battle record (true) or the
+// armory ('arm').
+function tab18(view) {
+  view18 = view === true ? 'history' : view || 'tree';
+  changed();
 }
 function enter18() {
   show('school18');
   tab18(false);
   render18();
 }
-el('prev18').onclick = () => chooseWarrior(ui.chosen - 1);
-el('next18').onclick = () => chooseWarrior(ui.chosen + 1);
-el('return18').onclick = () => selectStep(false);
-el('deploy18').onclick = () => show('select');
-el('ledger18').onclick = () => tab18(true);
-el('talents18').onclick = () => tab18(false);
-el('clear18').onclick = () => {
+// Clicking a learned art returns it and the arts after it; clicking the next one
+// learns it if a point is spare.
+function learn18(i, j) {
+  let h = book18.heroes[ui.chosen];
+  if (h.tree[i] > j) h.tree[i] = j;
+  else if (h.tree[i] < j)
+    return render18('先修習「' + scroll18(ui.chosen)[i][j - 1][0] + '」，再學下一招。');
+  else if (!spare18(h)) return render18('點數不足。可退還其他天賦，或累積戰功晉階。');
+  else h.tree[i]++;
+  save18();
+  render18((h.tree[i] > j ? '已習得　' : '已退還　') + scroll18(ui.chosen)[i][j][0]);
+}
+function clear18() {
   book18.heroes[ui.chosen].tree = [0, 0, 0];
   save18();
   render18('已退還全部天賦點。');
-};
-el('write18').onclick = () => {
+}
+function write18() {
   let a = document.createElement('a'),
     url = URL.createObjectURL(new Blob([JSON.stringify(book18)], { type: 'application/json' }));
   a.href = url;
   a.download = '赤霞關-V25.2-全軍戰功.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-};
-el('read18').onclick = () => el('file18').click();
+}
+function read18() {
+  el('file18').click();
+}
 function close18() {
   import18 = null;
-  el('confirm18').hidden = true;
-  el('folio18').inert = false;
+  asking18 = false;
+  changed();
   el('read18').focus();
 }
-el('cancel18').onclick = close18;
-el('accept18').onclick = () => {
+function accept18() {
   if (!import18) return;
   book18 = import18;
   ui.lastOfficer19 = -1;
@@ -305,8 +221,8 @@ el('accept18').onclick = () => {
   save18();
   close18();
   render18('所有武將的進度已匯入。');
-};
-el('file18').onchange = async (e) => {
+}
+async function load18(e) {
   let file = e.target.files[0];
   if (!file) return;
   e.target.value = '';
@@ -314,38 +230,40 @@ el('file18').onchange = async (e) => {
   try {
     if (file.size > 131072) throw Error();
     import18 = parse18(await file.text());
-    el('importTitle18').textContent = '匯入全軍存檔';
-    el('preview18').textContent =
-      import18.heroes
-        .map(
-          (h, i) =>
-            portraits[i][0] +
-            '　' +
-            titles18[grade18(h) - 1] +
-            '　戰功 ' +
-            h.xp +
-            '　武器 ' +
-            h.gear.length +
-            (h.relic ? '　秘武已獲得' : ''),
-        )
-        .join('\n') +
-      '\n玄鐵 ' +
-      import18.stock.iron +
-      '　赤炭 ' +
-      import18.stock.coal +
-      '\n軍馬 ' +
-      import18.stable.horses.length +
-      ' 匹　匯入將取代全軍裝備、軍馬、材料與進度。';
+    ask18 = {
+      title: '匯入全軍存檔',
+      preview:
+        import18.heroes
+          .map(
+            (h, i) =>
+              portraits[i][0] +
+              '　' +
+              titles18[grade18(h) - 1] +
+              '　戰功 ' +
+              h.xp +
+              '　武器 ' +
+              h.gear.length +
+              (h.relic ? '　秘武已獲得' : ''),
+          )
+          .join('\n') +
+        '\n玄鐵 ' +
+        import18.stock.iron +
+        '　赤炭 ' +
+        import18.stock.coal +
+        '\n軍馬 ' +
+        import18.stable.horses.length +
+        ' 匹　匯入將取代全軍裝備、軍馬、材料與進度。',
+    };
   } catch {
-    el('importTitle18').textContent = '無法匯入';
-    el('preview18').textContent = '存檔內容或格式不符。原有進度已保留。';
+    ask18 = { title: '無法匯入', preview: '存檔內容或格式不符。原有進度已保留。' };
   }
   if (page !== 'school18') return;
-  el('accept18').hidden = !import18;
-  el('confirm18').hidden = false;
-  el('folio18').inert = true;
+  asking18 = true;
+  changed();
   el('cancel18').focus();
-};
+}
+// What the school screen shows besides the officer's own record.
+const school18 = () => ({ view: view18, note: note18, asking: asking18, ask: ask18, import18 });
 function settle18(r) {
   let h = book18.heroes[r.hero],
     old = grade18(h),
@@ -410,17 +328,27 @@ function settle18(r) {
 }
 
 export {
+  accept18,
   badge18,
   book18,
+  clear18,
+  clock18,
   close18,
   enter18,
   grade18,
+  learn18,
+  load18,
   local18,
   medal18,
+  read18,
   render18,
   save18,
+  school18,
   settle18,
   spare18,
+  storage18,
   tab18,
   ultimate18,
+  view18,
+  write18,
 };
