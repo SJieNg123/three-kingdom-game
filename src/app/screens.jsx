@@ -7,6 +7,7 @@ import { Heroes } from './Heroes.jsx';
 import { Home } from './Home.jsx';
 import { Difficulty, Loading, Select } from './Missions.jsx';
 import { Settings } from './Settings.jsx';
+import { Stable } from './Stable.jsx';
 
 const section = (id) => document.getElementById(id);
 
@@ -16,6 +17,7 @@ function Screens() {
       {createPortal(<Home />, section('home'))}
       {createPortal(<Settings />, section('settings'))}
       {createPortal(<Heroes />, section('heroes'))}
+      {createPortal(<Stable />, section('stable21'))}
       {createPortal(<Select />, section('select'))}
       {createPortal(<Difficulty />, section('difficulty'))}
       {createPortal(<Loading />, section('loading'))}
