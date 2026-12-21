@@ -3,6 +3,13 @@
 // Static meshes are authored in atlas units. Convert the navigation graph,
 // collision bounds and ports once per new atlas, never on a retry. Characters,
 // weapons, reach and movement speed continue to use world units.
+import * as T from 'three';
+import { Model, canvas, matte, mesh, tex, v, wood } from '../render/kit.js';
+import { PI, TAU, abs, cos, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { pick, rand, rng } from '../core/random.js';
+import { fortMaterial, navNodes, terrainPiece, townRoot, walkZones } from './index.js';
+
 const land251 = 1.3,
   portal251 = 1.08;
 // The atlas remains the logistics graph. For travel it describes a continuous
@@ -175,3 +182,21 @@ function expand251() {
   }
   fields(game.atlas.limits, [0, 1, 2, 3]);
 }
+
+export {
+  alarm252,
+  boom251,
+  city252,
+  close252,
+  deck251,
+  door251,
+  edge252,
+  expand251,
+  innerDepth251,
+  land251,
+  lip252,
+  onField,
+  portal251,
+  rise252,
+  terrain252,
+};

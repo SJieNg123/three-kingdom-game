@@ -1,3 +1,8 @@
+import { $ } from '../render/kit.js';
+import { PI, TAU, clamp, hypot, max } from '../core/math.js';
+import { game } from '../state/game.js';
+import { bonuses, camps, contested, facility, layered25, supplyMode, trackInfo } from './index.js';
+
 function nodeAt(x, y) {
   let c = camps().find((c) => hypot(c.mapX - x, c.mapY - y) < max(29, c.mapW * 0.65));
   return c;
@@ -173,3 +178,5 @@ function drawSite(a, c, x, y, w) {
   }
   a.restore();
 }
+
+export { drawSite, mapRoads, nodeAt };

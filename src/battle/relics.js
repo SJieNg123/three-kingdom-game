@@ -1,3 +1,46 @@
+import { $, Model, gold, ivory, matte, v } from '../render/kit.js';
+import { PI, TAU, cos, dirDistance, max, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import { resetHurt } from '../combat/fighter.js';
+import { tickHurt } from '../combat/rules.js';
+import {
+  armory22,
+  art16,
+  bout,
+  captainDefense,
+  capture,
+  contested,
+  detailsUI,
+  dmg,
+  dragonArm,
+  emit,
+  fan,
+  flights22,
+  gust,
+  halberd,
+  heroAttack,
+  hitUI,
+  hurl,
+  oldBlade,
+  onCaptainDeath,
+  onTroopDeath,
+  p,
+  palette22,
+  playerId,
+  report,
+  resistance,
+  ride21,
+  skill18,
+  spirit17,
+  staggerOfficer,
+  strikeFX,
+  targets14,
+  titles14,
+  tour18,
+} from './index.js';
+
 function trialSnapshot201() {
   const t = tour18.challenge;
   const missed = game.ops14.result.indexOf(-1);
@@ -355,3 +398,25 @@ function clock19(dt) {
     detonate19(q);
   }
 }
+
+export {
+  abandon19,
+  armed19,
+  chest19,
+  clock19,
+  drawTrial201,
+  echo19,
+  endTrial201,
+  init19,
+  legendary19,
+  linkTime19,
+  mod19,
+  resetTrial201,
+  risk19,
+  specialWeapon201,
+  tintBlade19,
+  toggleTrial201,
+  trialSnapshot201,
+  updateChest19,
+  war19,
+};

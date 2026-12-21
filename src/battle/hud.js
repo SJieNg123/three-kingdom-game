@@ -1,5 +1,28 @@
 // Per-hit candidates are committed once per render. A swept attack can contact
 // many soldiers in one frame, so prefer the officer, then the closest in front.
+import { $ } from '../render/kit.js';
+import { canUkemi } from '../combat/rules.js';
+import { clamp, cos, hypot, max, min, sin } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  bout,
+  chief23,
+  contested,
+  doorLabel252,
+  heroBase,
+  layered25,
+  line25,
+  onWall25,
+  p,
+  playerId,
+  spirit17,
+  street25,
+  taunt12,
+  wake17,
+  warriorNames,
+} from './index.js';
+
 const fieldUI = { unit: null, next: null, seconds: 0, blue: null, red: null, news: 0, age: 0 };
 const ranksUI = [
   '長矛兵',
@@ -241,3 +264,5 @@ function fieldHUD() {
   hint.hidden = !line;
   renderEnemyUI();
 }
+
+export { clockUI, detailsUI, fieldHUD, hitUI, noticeUI, ranksUI, resetUI };

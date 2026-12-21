@@ -1,5 +1,26 @@
 // Every gate has its own aperture. The garrison's shared siege HP and the
 // inner keep survive a change of approach, as does a successful breach.
+import { PI, abs, clamp, cos, dirDistance, max } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import {
+  activeFriend,
+  alarm252,
+  ambushers14,
+  arriveGate,
+  close252,
+  door251,
+  edge252,
+  enemies,
+  inside252,
+  lip252,
+  live,
+  msg,
+  p,
+  report,
+  unseal,
+} from './index.js';
+
 function resetWatch252(c) {
   for (const g of c.entries || [])
     Object.assign(g, { open: 1, alert: false, hold: 0, passed: false });
@@ -167,3 +188,18 @@ function lateral11(port, o) {
 function contested(c) {
   return c?.siege?.closed && !!c.red;
 }
+
+export {
+  aperture252,
+  collide252,
+  contested,
+  depth11,
+  doorLabel252,
+  gateMap252,
+  lateral11,
+  resetWatch252,
+  rush252,
+  sideOf,
+  warn252,
+  watch252,
+};

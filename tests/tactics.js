@@ -1,3 +1,34 @@
+import { game } from '../src/state/game.js';
+import { rng } from '../src/core/random.js';
+import {
+  advance24,
+  aid24,
+  arrows24,
+  campaignStep,
+  camps,
+  conquered,
+  contested,
+  detachment24,
+  enemies,
+  foe24,
+  friendsStep,
+  hud,
+  maneuver24,
+  march,
+  muster24,
+  p,
+  plan24,
+  ready24,
+  restart,
+  rings24,
+  schemes24,
+  simulate,
+  ticket24,
+  tour18,
+  unseal,
+  zones24,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   let checks = [];
   function ok(tag, value) {

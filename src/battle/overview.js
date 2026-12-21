@@ -1,4 +1,37 @@
 // Formation overview. The actual battle keeps running, including order cooldowns.
+import * as T from 'three';
+import { $, camera, v } from '../render/kit.js';
+import { PI, cos, hypot, lerp, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import {
+  FRIENDS,
+  active13,
+  activeFriend,
+  batch,
+  bout,
+  camX,
+  camZ,
+  canRush13,
+  charging13,
+  contested,
+  flush,
+  follow,
+  form13,
+  glowMap,
+  grouping13,
+  initialize13,
+  onStation,
+  order13,
+  p,
+  plates13,
+  put,
+  routing13,
+  stance13,
+  warriorNames,
+  work13,
+} from './index.js';
+
 game.high13 = false;
 game.lift13 = 0;
 const footprint13 = batch(
@@ -278,3 +311,5 @@ function createCorps(name, blue, c, men, spirit, role) {
   return f;
 }
 const allied22 = (i) => (game.guest === i + 5 ? ['趙統', '關平', '嚴顏'][i] : warriorNames[i + 5]);
+
+export { allied22, createCorps, hud13, indicators13, map13, planView13, toggleHigh13 };

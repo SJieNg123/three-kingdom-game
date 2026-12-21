@@ -1,3 +1,23 @@
+import * as T from 'three';
+import {
+  Model,
+  black,
+  canvas,
+  coal,
+  deep,
+  gilt,
+  gold,
+  group,
+  ivory,
+  mesh,
+  silver,
+  tex,
+  v,
+} from '../render/kit.js';
+import { PI, TAU, abs, cos, sin } from '../core/math.js';
+import { rand } from '../core/random.js';
+import { arms, body, brass, halberd, head, hero, legs, plumes, ruby, steel } from './index.js';
+
 function blade() {
   let b = new Model();
   b.line('#5a1713', v(-1.76, 0, 0), v(2.22, 0, 0), 0.043, 0.052, 10);
@@ -286,3 +306,5 @@ function buildHero() {
   h.add(head, gilt);
 }
 buildHero();
+
+export { cape, capeTex, tassel };

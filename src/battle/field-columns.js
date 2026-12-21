@@ -1,5 +1,33 @@
 // Nearby marching formations share the campaign's head count. Intercepting
 // the front rank on open ground removes real troops from that army.
+import { PI, abs, atan2, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { rgb } from '../render/kit.js';
+import { rng } from '../core/random.js';
+import { sfx } from '../audio/sound.js';
+import {
+  COUNT,
+  SPEAR,
+  SWORD,
+  alarm252,
+  allyBlue,
+  bout,
+  collide252,
+  contested,
+  edge252,
+  gear,
+  hurtHero,
+  joint,
+  live,
+  p,
+  parts,
+  put,
+  shadows,
+  unitStats,
+  warn252,
+} from './index.js';
+
 const columns252 = [];
 function fieldRanks252(dt) {
   columns252.length = 0;
@@ -139,3 +167,5 @@ function drawRanks252(i) {
 function fieldFoes252() {
   return columns252.some((e) => !e.band252.blue && e.health > 0);
 }
+
+export { columns252, drawRanks252, fieldFoes252, fieldRanks252 };

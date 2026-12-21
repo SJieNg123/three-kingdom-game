@@ -1,4 +1,56 @@
 // Combat time is shared with movement, hit stop, duels and paused strategy views.
+import * as T from 'three';
+import { $, camera, canvas, mesh, scene, tex } from '../render/kit.js';
+import { PI, TAU, cos, dirDistance, lerp, max, min, sin, smooth } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  activeFriend,
+  allied22,
+  art16,
+  awakened22,
+  batch,
+  battleNames22,
+  bout,
+  capture,
+  contested,
+  dealFallen,
+  demonPower,
+  dmg,
+  echo19,
+  emit,
+  enemies,
+  enemies14,
+  fallen231,
+  flush,
+  guard15,
+  gust,
+  heroBase,
+  hitUI,
+  hurl,
+  knock,
+  legendary19,
+  linkTime19,
+  mod19,
+  mode,
+  msg,
+  p,
+  palette22,
+  playerId,
+  put,
+  report,
+  resistance,
+  school16,
+  shatter,
+  skill18,
+  smallSparks,
+  specialWeapon201,
+  tips22,
+  warriorNames,
+} from './index.js';
+
 let spirit17;
 const names17 = ['飛將', '武聖', '洞察'],
   skills17 = ['焚天裂地', '紫電龍吟', '八陣天音'];
@@ -607,3 +659,25 @@ function page17(second) {
     ][id17()];
 }
 $('swap17').onclick = () => page17($('lore17').hidden);
+
+export {
+  blast17,
+  brink17,
+  build17,
+  canCast17,
+  cast17,
+  clock17,
+  draw17,
+  hud17,
+  id17,
+  impact17,
+  obstruct17,
+  page17,
+  parry17,
+  power17,
+  powered17,
+  reset17,
+  spirit17,
+  toggleGuide23,
+  wake17,
+};

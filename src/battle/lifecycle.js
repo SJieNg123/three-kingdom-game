@@ -1,3 +1,72 @@
+import { $ } from '../render/kit.js';
+import { TIMING, canAct, raiseGuard, releaseTechnique } from '../combat/rules.js';
+import { ac, master, sfx, unlock } from '../audio/sound.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { reseed } from '../core/random.js';
+import {
+  abandon19,
+  art16,
+  award18,
+  bout,
+  browse231,
+  challenge12,
+  choose14,
+  clear12,
+  contested,
+  detailsUI,
+  doors,
+  follow,
+  frame,
+  graphics,
+  guard15,
+  guard16,
+  hud,
+  items,
+  key24,
+  keys,
+  land251,
+  manual16,
+  missiles,
+  msg,
+  order13,
+  orderKeys13,
+  p,
+  panel14,
+  panel15,
+  particles,
+  playerId,
+  point14,
+  prepare18,
+  press16,
+  rankNames,
+  requestSiege,
+  reset16,
+  reset17,
+  resetArts,
+  resetCamera,
+  resetEncounter,
+  resetItems,
+  resetRide,
+  resetUI,
+  risk19,
+  rotateKey,
+  season,
+  spirit17,
+  startField,
+  toggle231,
+  toggleChart,
+  toggleGuide23,
+  toggleHigh13,
+  toggleRide,
+  toggleTrial201,
+  tour18,
+  updateChest19,
+  wake17,
+  warTime,
+  world,
+} from './index.js';
+
 function mode(auto) {
   if (auto && !abandon19(true)) return;
   if (auto && tour18) {
@@ -506,3 +575,5 @@ document.fonts
     console.error(e);
     window.campaign.failure();
   });
+
+export { finish, leave, mode, restart };

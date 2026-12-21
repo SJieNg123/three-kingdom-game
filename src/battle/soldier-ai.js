@@ -1,5 +1,52 @@
 // Each 48-slot detachment keeps its standard and catapults. The two
 // specialist reserves match the terrain. Slots survive sector snapshots.
+import {
+  PI,
+  TAU,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  max,
+  min,
+  sin,
+} from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  BOLT23,
+  BOW,
+  ELITE23,
+  IRON23,
+  RIDER23,
+  SHIELD,
+  SPEAR,
+  activeFriend,
+  charging13,
+  detachment24,
+  emit,
+  enemies,
+  fighting24,
+  fireArrow,
+  foe24,
+  guard231,
+  hurtFriend,
+  hurtHero,
+  incident14,
+  land251,
+  missiles,
+  offensive,
+  p,
+  paceOf,
+  redRank13,
+  shoot13,
+  soldierTarget,
+} from './index.js';
+
 function roster23(id) {
   const k = id % 48;
   if (k === 10 || k === 11 || k === 12) return ELITE23;
@@ -285,3 +332,5 @@ function actionAI(e, dt) {
   }
   e.run += dt * (hypot(e.vx, e.vz) * 4.2 + 0.34);
 }
+
+export { actionAI, cancel23, chief23, formation23, front23, roster23 };

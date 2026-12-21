@@ -1,4 +1,78 @@
 // Each battle uses a single, independent officer. The base values are the spear template.
+import * as T from 'three';
+import { Model, armor, gold, group, ivory, matte, mesh, scene, up, v } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  hypot,
+  lerp,
+  max,
+  min,
+  sin,
+  smooth,
+} from '../core/math.js';
+import { beginRoll, beginUkemi, guardHit, raiseGuard, spendGuard } from '../combat/rules.js';
+import { createActor, fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { officerProfile } from '../combat/profiles.js';
+import { pick, rand } from '../core/random.js';
+import { withinHeight } from '../combat/reach.js';
+import {
+  BOW,
+  SPEAR,
+  SWORD,
+  animateRig,
+  archerModel,
+  armed19,
+  blockHit,
+  bonus22,
+  bout,
+  captainDefense,
+  clash,
+  counter12,
+  dmg,
+  dress,
+  emit,
+  enemies,
+  fireArrow,
+  gust,
+  heroFeet,
+  hitUI,
+  hurtHero,
+  impact17,
+  inFan,
+  land251,
+  msg,
+  obstacles,
+  officerEvade19,
+  officerPower231,
+  onCaptainDeath,
+  onContact16,
+  p,
+  pluck,
+  powered17,
+  pulseRadius,
+  pulseScale,
+  rivalRig,
+  smallSparks,
+  stagger19,
+  steed21,
+  strikeBand,
+  strikeFX,
+  swordModel,
+  template,
+  townX,
+  townZ,
+  warriorNames,
+  windAngle,
+  windReach,
+} from './index.js';
+
 const officerTiers = [
   [10, 20, 1.25, 1],
   [15, 25, 1.5, 1.25],
@@ -745,3 +819,19 @@ function officerHit(big, radius, m = null) {
   }
   return 1;
 }
+
+export {
+  airHeight,
+  captainModels,
+  dodge,
+  enterOfficer,
+  initChampion,
+  officerAI,
+  officerHit,
+  poseOfficer,
+  raiseOfficerGuard,
+  staggerOfficer,
+  syncKnock,
+  targetRing,
+  weaponNames,
+};

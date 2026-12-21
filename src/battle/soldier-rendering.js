@@ -1,5 +1,34 @@
 // Each mesh is shared across the entire battlefield, including all three
 // detachments. The hands and feet reuse the original infantry batches.
+import * as T from 'three';
+import { Model, black, boxG, ivory, matte, rgb, silver, v } from '../render/kit.js';
+import { PI, abs, clamp, cos, hypot, lerp, min, sin, smooth } from '../core/math.js';
+import { game } from '../state/game.js';
+import {
+  BANNER,
+  BOLT23,
+  BOW,
+  COUNT,
+  IRON23,
+  RIDER23,
+  SHIELD,
+  SPEAR,
+  THROWER,
+  armTo,
+  batch,
+  chief23,
+  flush,
+  formation23,
+  gearCounts,
+  joint,
+  p,
+  parts,
+  put,
+  shadows,
+  standards,
+  stones,
+} from './index.js';
+
 const kit23 = {};
 function kitBatch23(key, b, n = COUNT, mat = matte, shadow = true) {
   const obj = batch(b instanceof Model ? b.geo() : b, mat, n, shadow);
@@ -464,3 +493,5 @@ function gear(e, i, c) {
   armTo(i * 2, 1, rx, ry, rz, c);
   armTo(i * 2 + 1, -1, lx, ly, lz, c);
 }
+
+export { body23, finishBatches23, gear, resetBatches23, warn23 };

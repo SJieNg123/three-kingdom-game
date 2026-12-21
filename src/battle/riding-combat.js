@@ -1,3 +1,51 @@
+import { $, gold } from '../render/kit.js';
+import { PI, TAU, abs, atan2, clamp, cos, hypot, max, min, sin } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  bout,
+  build17,
+  capture,
+  clashBatch,
+  contested,
+  dealFallen,
+  dropped,
+  emit,
+  enemies14,
+  fallen231,
+  fieldFoes252,
+  flashes,
+  flush,
+  follow,
+  heroBase,
+  hitUI,
+  mountRoot,
+  msg,
+  officerLost,
+  onWall25,
+  p,
+  playerId,
+  put,
+  rescue14,
+  resolve12,
+  retire,
+  ride21,
+  rideKill21,
+  shatter,
+  skinHero,
+  smallSparks,
+  souls,
+  specialWeapon201,
+  steed21,
+  strikeFX,
+  syncKnock,
+  takeLoss,
+  targets14,
+  tour18,
+} from './index.js';
+
 function clash(e, y) {
   let x = e.x - 0.34 * sin(e.dir),
     z = e.z - 0.34 * cos(e.dir);
@@ -335,3 +383,15 @@ function rideStep(dt, ox, oz) {
   game.rideBob =
     game.ride * (0.018 * sin(game.time * 3) + 0.084 * game.speed * sin(game.strideClock * 2));
 }
+
+export {
+  clash,
+  jumpStep,
+  onCaptainDeath,
+  onTroopDeath,
+  renderClashes,
+  resetRide,
+  rideStatus,
+  rideStep,
+  toggleRide,
+};

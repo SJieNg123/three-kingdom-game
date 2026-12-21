@@ -1,3 +1,61 @@
+import * as T from 'three';
+import { $, Model, camera, rgb, scene, up, v } from '../render/kit.js';
+import { PI, abs, atan2, clamp, cos, dirDistance, lerp, max, sin, smooth } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  BOW,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  allyBlue,
+  assaultRam,
+  blueDots,
+  camps,
+  canvasSize,
+  city252,
+  commandFlags,
+  contested,
+  counter11,
+  cracks,
+  deck251,
+  depth11,
+  door251,
+  drawCrew25,
+  dummy,
+  emit,
+  flush,
+  follow,
+  gear,
+  guideTarget,
+  heroView,
+  joint,
+  ladderX,
+  lateralOffset,
+  line25,
+  livery,
+  mode,
+  outward,
+  p,
+  paintMap,
+  parts,
+  placeAt,
+  put,
+  renderer,
+  requestSiege,
+  rise252,
+  scene25,
+  shadows,
+  siegeRock,
+  slinger,
+  splinters,
+  steps11,
+  targetGlow,
+  unitTags,
+  wallFlight,
+  wreck,
+} from './index.js';
+
 function drawSiege(dt) {
   game.gateKick = max(0, game.gateKick - dt);
   let s = game.town?.siege,
@@ -403,3 +461,5 @@ function windVisual() {
   breeze.position.set(p.x, fighter.jumpY, p.z);
   breeze.rotation.y = game.time * 5.75;
 }
+
+export { drawSiege, fieldHud, showSiegeTroops, siegeHUD, stepHaste, windVisual };

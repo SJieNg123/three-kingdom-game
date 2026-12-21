@@ -1,4 +1,86 @@
 // A cloth-and-gold field marking and a cheering crowd reuse the infantry batches.
+import * as T from 'three';
+import { $, camera, canvas, group, mesh, rgb, scene, tex } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  lerp,
+  max,
+  min,
+  sin,
+  smooth,
+} from '../core/math.js';
+import {
+  TIMING,
+  cancelTechnique,
+  clearParry,
+  isHurt,
+  openParry,
+  raiseGuard,
+  releaseTechnique,
+  takeParry,
+  useCounter,
+} from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  BANNER,
+  BOW,
+  FRIENDS,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  allyBlue,
+  angleDelta,
+  art16,
+  averageSpirit,
+  blueDots,
+  canCast17,
+  cancel23,
+  capture,
+  changeSpirit,
+  chest19,
+  clearSupport,
+  commandFlags,
+  contested,
+  emit,
+  enemies,
+  flashes,
+  flush,
+  follow,
+  gear,
+  gust,
+  joint,
+  keys,
+  live,
+  livery,
+  missiles,
+  mode,
+  obstacles,
+  p,
+  parry17,
+  particles,
+  parts,
+  playerId,
+  put,
+  report,
+  resetCamera,
+  shadows,
+  squalls,
+  syncKnock,
+  tour18,
+  unitTags,
+  warriorNames,
+} from './index.js';
+
 const arena12 = (() => {
   const root = group(scene),
     ctx = canvas(1024, 1024);
@@ -631,3 +713,24 @@ function demoGuard12() {
   }
   b.autoGuard = defend;
 }
+
+export {
+  border12,
+  bout,
+  challenge12,
+  clear12,
+  counter12,
+  crowd12,
+  demoGuard12,
+  duelLens12,
+  face12,
+  hud12,
+  parry12,
+  readyGuard12,
+  resolve12,
+  steer12,
+  taunt12,
+  tauntTick12,
+  tick12,
+  within12,
+};

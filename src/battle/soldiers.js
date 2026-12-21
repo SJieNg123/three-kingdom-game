@@ -1,3 +1,34 @@
+import * as T from 'three';
+import { M, Model, coal, deep, matte, silver, up, v } from '../render/kit.js';
+import { abs, atan2, clamp, cos, hypot, lerp, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  BANNER,
+  BOW,
+  COUNT,
+  ELITE23,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  THROWER,
+  archerModel,
+  batch,
+  chief23,
+  dummy,
+  enemies,
+  land251,
+  parts,
+  roster23,
+  shieldModel,
+  smokeMap,
+  sprites,
+  swordModel,
+  townX,
+  townZ,
+  unitStats,
+} from './index.js';
+
 function soldiers() {
   let b = new Model(),
     iron = '#394052',
@@ -172,3 +203,5 @@ function armTo(id, s, x, y, z, c) {
   local.scale.set(1, 1, 1);
   joint(parts[7], id, x, y, z, 0, 0, 0, c);
 }
+
+export { armTo, gearCounts, joint, p, shadows, spawn };

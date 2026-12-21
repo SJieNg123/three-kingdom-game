@@ -1,3 +1,65 @@
+import * as T from 'three';
+import {
+  Model,
+  brick,
+  camera,
+  canvas,
+  gold,
+  group,
+  matte,
+  mesh,
+  rim,
+  scene,
+  tex,
+  tile,
+  tone,
+  v,
+  wood,
+} from '../render/kit.js';
+import { abs, atan2, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  addRoute,
+  bannerMap,
+  bout,
+  brazier,
+  city252,
+  enemies14,
+  expand251,
+  fires,
+  fortPort,
+  graph252,
+  ground,
+  groundMap,
+  guide14,
+  guideTarget,
+  land251,
+  layRoad,
+  layouts,
+  leaves,
+  makePost,
+  mapleMap,
+  navNodes,
+  nearTerrain,
+  obstacles,
+  p,
+  point,
+  portal251,
+  propsRoot,
+  registerWall,
+  relayHorses,
+  rise252,
+  routeDecor,
+  terrain252,
+  terrainPiece,
+  tower,
+  townRoot,
+  tree,
+  trunks,
+  walkZones,
+} from './index.js';
+
 function makeFort(c, groupRoot) {
   c.entries = [];
   let stone = new Model();
@@ -330,3 +392,5 @@ function fieldVisual() {
     game.guide.rotation.y = ang;
   }
 }
+
+export { buildField, cameraClear, fieldVisual, fortMaterial, hideForeground, world };

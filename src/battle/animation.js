@@ -1,3 +1,48 @@
+import { PI, TAU, abs, clamp, hypot, lerp, max, min, sin, smooth } from '../core/math.js';
+import { camera, rgb, v } from '../render/kit.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  BOW,
+  RIDER23,
+  THROWER,
+  body23,
+  bout,
+  cloth,
+  contested,
+  crowd12,
+  downcast,
+  drawFriends,
+  drawRaiders14,
+  drawRanks252,
+  enemies,
+  finishBatches23,
+  flush,
+  gear,
+  gearCounts,
+  head,
+  hero,
+  horsePose,
+  joint,
+  ladderPose,
+  motion22,
+  obstruct17,
+  onWall25,
+  p,
+  parts,
+  playerRig,
+  pose16,
+  pose19,
+  put,
+  renderArrows,
+  resetBatches23,
+  shadows,
+  showSiegeTroops,
+  specialPose,
+  supportVisual,
+  warn23,
+} from './index.js';
+
 function drawMen() {
   resetBatches23();
   gearCounts.fill(0);
@@ -263,3 +308,5 @@ function animateRig(rig, state) {
   specialPose(rig, state, f, a);
   cloth(t, max(speed, airbornePose * 0.9, ride * 0.62), f, cape, plumes);
 }
+
+export { animateRig, drawMen, pose };

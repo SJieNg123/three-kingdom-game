@@ -1,4 +1,28 @@
 // Cache the camera bearing for a held chord. Camera follow cannot steer the swing.
+import { PI, atan2, clamp, cos, dirDistance, hypot, lerp, max, sin, smooth } from '../core/math.js';
+import { beginUkemi, canUkemi, isHurt, takeHit, tickTechnique } from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  BOW,
+  arms,
+  body,
+  border12,
+  bout,
+  call16,
+  dodge,
+  follow,
+  head,
+  hero,
+  interruptRun,
+  keys,
+  p,
+  smallSparks,
+  war19,
+} from './index.js';
+
 function aim19() {
   let x = +keys.has('KeyD') - keys.has('KeyA'),
     z = +keys.has('KeyS') - keys.has('KeyW');
@@ -99,3 +123,5 @@ function officerEvade19(g, dt) {
   }
   return true;
 }
+
+export { aim19, facing19, officerEvade19, pose19, recover19, stagger19 };

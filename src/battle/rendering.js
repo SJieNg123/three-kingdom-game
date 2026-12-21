@@ -1,97 +1,8 @@
+// Creates the WebGL 2 renderer and the sky when the battle mounts.
 import * as T from 'three';
-// Modules under src/core, src/combat and src/render are real ES modules. The battle
-// files below still share one scope, so names imported here are visible to every
-// battle file. This file also creates the WebGL renderer and the sky at mount.
-import {
-  PI,
-  TAU,
-  sin,
-  cos,
-  pow,
-  abs,
-  max,
-  min,
-  hypot,
-  atan2,
-  sqrt,
-  clamp,
-  lerp,
-  smooth,
-  dirDistance,
-} from '../core/math.js';
-import { rng, rand, pick, reseed } from '../core/random.js';
-import { fighter, createActor, resetTechnique, resetHurt } from '../combat/fighter.js';
-import { officerProfile } from '../combat/profiles.js';
-import { REACH, withinHeight } from '../combat/reach.js';
-import {
-  $,
-  fit,
-  canvas,
-  ink,
-  scene,
-  sun,
-  fill,
-  flare,
-  tex,
-  mesh,
-  group,
-  wrapHorizon,
-  matte,
-  armor,
-  gilt,
-  boxG,
-  rgb,
-  tone,
-  Model,
-  plane,
-  brick,
-  V,
-  M,
-  v,
-  up,
-  camera,
-  hemi,
-  ballG,
-  rockG,
-  cache,
-  colors,
-  tile,
-  rim,
-  red,
-  wood,
-  coal,
-  gold,
-  ivory,
-  deep,
-  silver,
-  black,
-} from '../render/kit.js';
-import { game } from '../state/game.js';
-import { ac, master, unlock, note, sfx, drums } from '../audio/sound.js';
-import {
-  TIMING,
-  stateOf,
-  isHurt,
-  canAct,
-  canUkemi,
-  canGuard,
-  tickTechnique,
-  tickHurt,
-  releaseTechnique,
-  cancelTechnique,
-  raiseGuard,
-  openParry,
-  takeParry,
-  useCounter,
-  clearParry,
-  guardHit,
-  spendGuard,
-  startCharge,
-  growCharge,
-  beginRoll,
-  takeHit,
-  beginUkemi,
-} from '../combat/rules.js';
+import { $, ink, mesh, scene, wrapHorizon } from '../render/kit.js';
+import { PI, abs, cos, pow, sin } from '../core/math.js';
+
 ink('--ink', '#130d0b');
 ink('--red', '#981509');
 const gl = $('view').getContext('webgl2', {
@@ -133,3 +44,5 @@ for (let i = 0; i < 514; i++) {
   sky.geometry.attributes.position.setZ(i, -100 * cos(t));
 }
 sky.material.onBeforeCompile = wrapHorizon;
+
+export { gl, renderer, sky, st };

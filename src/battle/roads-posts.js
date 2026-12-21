@@ -1,3 +1,24 @@
+import * as T from 'three';
+import {
+  Model,
+  brick,
+  canvas,
+  gold,
+  group,
+  mesh,
+  rim,
+  scene,
+  tex,
+  tile,
+  tone,
+  v,
+  wood,
+} from '../render/kit.js';
+import { abs, dirDistance, max } from '../core/math.js';
+import { game } from '../state/game.js';
+import { pick, rand } from '../core/random.js';
+import { fortMaterial, ground, hideForeground } from './index.js';
+
 function routeDecor(road, a, b, model) {
   let length = dirDistance(a, b),
     dx = (b.x - a.x) / length,
@@ -254,3 +275,16 @@ function layRoad(a, b, stone, road) {
     }
   }
 }
+
+export {
+  layRoad,
+  makePost,
+  navNodes,
+  point,
+  propsRoot,
+  routeDecor,
+  townRoot,
+  townX,
+  townZ,
+  walkZones,
+};

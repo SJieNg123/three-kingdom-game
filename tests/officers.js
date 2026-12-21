@@ -1,4 +1,27 @@
 // Enemy officers run their roll and guard through the shared combat rules.
+import { canUkemi, isHurt, stateOf } from '../src/combat/rules.js';
+import { dirDistance } from '../src/core/math.js';
+import { fighter } from '../src/combat/fighter.js';
+import { game } from '../src/state/game.js';
+import {
+  BOW,
+  captainModels,
+  contested,
+  dodge,
+  hurl,
+  initChampion,
+  officerHit,
+  p,
+  poseOfficer,
+  raiseOfficerGuard,
+  restart,
+  rivalRig,
+  simulate,
+  tour18,
+  war19,
+  woundGate,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const checks = [];
   const ok = (tag, yes, extra) => {

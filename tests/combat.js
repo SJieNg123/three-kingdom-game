@@ -1,5 +1,26 @@
 // Core melee checks for the field hero (Lu Bu, the suite's default pick).
 // Inputs go through the real keydown/keyup handlers and time advances with simulate().
+import { abs, hypot, max } from '../src/core/math.js';
+import { canUkemi, isHurt, stateOf } from '../src/combat/rules.js';
+import { fighter } from '../src/combat/fighter.js';
+import { game } from '../src/state/game.js';
+import {
+  SPEAR,
+  art16,
+  bout,
+  clear12,
+  contested,
+  counter12,
+  enemies,
+  hurtHero,
+  missiles,
+  p,
+  restart,
+  simulate,
+  tour18,
+  woundGate,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const checks = [];
   const ok = (tag, yes, extra) => {

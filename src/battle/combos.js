@@ -1,4 +1,77 @@
 // All attack timings use the same slowed combat clock as the original moves.
+import * as T from 'three';
+import { $, mesh, scene, v } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  lerp,
+  max,
+  min,
+  sin,
+  smooth,
+} from '../core/math.js';
+import {
+  TIMING,
+  beginRoll,
+  canUkemi,
+  growCharge,
+  isHurt,
+  openParry,
+  releaseTechnique,
+  startCharge,
+  takeParry,
+  tickTechnique,
+  useCounter,
+} from '../combat/rules.js';
+import { ac, note, sfx, unlock } from '../audio/sound.js';
+import { fighter, resetTechnique } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  RIDER23,
+  aim19,
+  arms,
+  battleBook22,
+  body,
+  border12,
+  bout,
+  cancel23,
+  contested,
+  emit,
+  fan,
+  guard15,
+  gust,
+  halberd,
+  head,
+  hero,
+  hurl,
+  interruptRun,
+  keys,
+  legs,
+  linkTime19,
+  onField,
+  onWall25,
+  p,
+  page17,
+  parry17,
+  playerId,
+  range22,
+  readyGuard12,
+  recover19,
+  skill18,
+  smallSparks,
+  syncKnock,
+  targets14,
+  tour18,
+  war19,
+  warriorNames,
+} from './index.js';
+
 const scrolls16 = [
   {
     weapon: '方天畫戟',
@@ -803,3 +876,24 @@ function manual16(open) {
 }
 $('open16').onclick = () => manual16(true);
 $('close16').onclick = () => manual16(false);
+
+export {
+  art16,
+  call16,
+  clock16,
+  guard16,
+  hud16,
+  impact16,
+  light16,
+  manual16,
+  motion16,
+  onContact16,
+  parry16,
+  pose16,
+  press16,
+  reset16,
+  school16,
+  start16,
+  tumble16,
+  within16,
+};

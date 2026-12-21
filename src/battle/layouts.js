@@ -1,3 +1,7 @@
+import { game } from '../state/game.js';
+import { max, min } from '../core/math.js';
+import { point } from './index.js';
+
 const layouts = [
   {
     cities: [
@@ -187,3 +191,5 @@ function waypoints(from, ids) {
   }
   return out;
 }
+
+export { addRoute, bonuses, facility, layouts, opposite, postNames, trackAt, trackInfo };

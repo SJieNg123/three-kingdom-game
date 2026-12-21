@@ -1,3 +1,56 @@
+import * as T from 'three';
+import { atan2, clamp, dirDistance, lerp, max, min } from '../core/math.js';
+import { game } from '../state/game.js';
+import {
+  activeBuff14,
+  approach252,
+  camps,
+  changeSpirit,
+  connected,
+  contested,
+  createCorps,
+  defend15,
+  depth11,
+  distantSiege,
+  enemies,
+  fell15,
+  fieldPower13,
+  flagColor,
+  grouping13,
+  joinCompany,
+  knownRoad,
+  land251,
+  layouts,
+  legs252,
+  lip252,
+  live,
+  losses231,
+  morale13,
+  msg,
+  multipliers,
+  newSiege,
+  onStation,
+  openPath252,
+  outward,
+  p,
+  planTrip,
+  report,
+  roadRate,
+  routing13,
+  rush252,
+  schemes24,
+  serving24,
+  shock231,
+  sideOf,
+  signal,
+  spawn,
+  strength,
+  supplyGraph,
+  supplyPower,
+  supplyTick,
+  tick15,
+} from './index.js';
+
 function armyPath(f, c) {
   return openPath252(f, c, f.blue, !!f.safe);
 }
@@ -413,3 +466,21 @@ const SQUAD = 14,
 const friendsPool = Array.from({ length: FRIENDS }, (_, i) => ({ id: i, slot: i % SQUAD }));
 const allyBlue = new T.Color(0.66, 1.88, 3.83),
   allySteel = new T.Color(1.8, 2.57, 4.38);
+
+export {
+  FRIENDS,
+  SQUAD,
+  allyBlue,
+  allySteel,
+  armyPath,
+  campaignStep,
+  conquered,
+  dealFallen,
+  friendsPool,
+  march,
+  officerLost,
+  retire,
+  sendTo,
+  takeLoss,
+  warFinish,
+};

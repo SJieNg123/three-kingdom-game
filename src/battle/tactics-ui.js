@@ -1,3 +1,24 @@
+import { $ } from '../render/kit.js';
+import { TAU, max } from '../core/math.js';
+import { game } from '../state/game.js';
+import {
+  arts24,
+  bout,
+  camps,
+  contested,
+  finish24,
+  foe24,
+  full24,
+  live,
+  muster24,
+  plan24,
+  route24,
+  showOrders,
+  stage24,
+  ticket24,
+  toggleChart,
+} from './index.js';
+
 function status24(o) {
   const label = o.phase === 'gate' && !o.c.red ? '待伏' : stage24[o.phase];
   const sec =
@@ -303,3 +324,5 @@ function paint24(a, X, Y) {
   a.stroke();
   a.restore();
 }
+
+export { key24, paint24, showBoard24, uiMode24, warSignal24 };

@@ -1,3 +1,34 @@
+import { $ } from '../render/kit.js';
+import { abs, clamp, dirDistance, max, min } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  allied22,
+  camps,
+  changeSpirit,
+  city252,
+  createCorps,
+  drain231,
+  emit,
+  flagColor,
+  layouts,
+  legs252,
+  live,
+  mapState231,
+  news231,
+  p,
+  paintMap,
+  planTrip,
+  postNames,
+  report,
+  reset24,
+  risks231,
+  sendTo,
+  showOrders,
+  trackAt,
+  warriorNames,
+} from './index.js';
+
 function warSetup() {
   reset24();
   game.nCharge13 = game.nRally13 = game.nRout13 = 0;
@@ -288,4 +319,25 @@ $('route10').onclick = () => {
   secureRoute = !secureRoute;
   if (game.pin || game.gate) planTrip(game.pin || game.goalTown);
   showOrders(secureRoute ? '優先選擇補給線附近的城門，避開敵軍' : '沿原野抄近路，繞過城牆');
+};
+
+export {
+  SACK,
+  beaconAtk,
+  connected,
+  knownRoad,
+  logisticsHUD,
+  onStation,
+  playerPace,
+  refresh10,
+  roadRate,
+  secureRoute,
+  signal,
+  supplyGraph,
+  supplyMode,
+  supplyPower,
+  supplyText,
+  supplyTick,
+  traveler,
+  warSetup,
 };

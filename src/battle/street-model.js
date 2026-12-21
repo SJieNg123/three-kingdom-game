@@ -1,4 +1,24 @@
 // Reusable gatehouse and street scenery. Local +Z points out of the city.
+import * as T from 'three';
+import { Model, canvas, group, mesh, scene, tex, v } from '../render/kit.js';
+import { PI, abs, cos, sin, smooth } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  batch,
+  city252,
+  deck251,
+  door251,
+  emit,
+  flush,
+  fortMaterial,
+  hideForeground,
+  outward,
+  placeAt,
+  put,
+  rise252,
+} from './index.js';
+
 function set25() {
   const city = group(scene),
     wall = group(scene),
@@ -233,3 +253,5 @@ function scene25(s, active) {
   }
   flush(marker, count);
 }
+
+export { scene25 };

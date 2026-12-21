@@ -1,3 +1,38 @@
+import { game } from '../src/state/game.js';
+import { rng } from '../src/core/random.js';
+import {
+  BANNER,
+  camps,
+  canRush13,
+  challenge12,
+  changeSpirit,
+  charging13,
+  chief23,
+  conquered,
+  contested,
+  enemies,
+  enterOfficer,
+  fallen231,
+  flagColor,
+  losses231,
+  mapState231,
+  morale13,
+  muster13,
+  onCaptainDeath,
+  p,
+  preview231,
+  priority231,
+  replace231,
+  restart,
+  routing13,
+  shock231,
+  spawn,
+  supplyGraph,
+  supplyTick,
+  tour18,
+  unseal,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const checks = [];
   const test = (name, ok) => {

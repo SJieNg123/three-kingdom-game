@@ -1,4 +1,26 @@
 // Blows only land on targets within their vertical reach.
+import { REACH, withinHeight } from '../src/combat/reach.js';
+import { fighter } from '../src/combat/fighter.js';
+import { game } from '../src/state/game.js';
+import {
+  SPEAR,
+  airHeight,
+  contested,
+  deck251,
+  enemies,
+  heroFeet,
+  hurl,
+  knock,
+  officerHit,
+  outward,
+  p,
+  restart,
+  siegeAttack,
+  simulate,
+  tour18,
+  woundGate,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const checks = [];
   const ok = (tag, yes, extra) => {
