@@ -1,5 +1,31 @@
 // Each passage has its own outward-facing coordinate system. Siege strength
 // belongs to the fort. Once a passage falls, the garrison abandons the rest.
+import * as T from 'three';
+import {
+  Model,
+  boxG,
+  canvas,
+  gold,
+  group,
+  matte,
+  mesh,
+  scene,
+  tex,
+  v,
+  wood,
+} from '../render/kit.js';
+import { PI, abs, atan2, cos, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import {
+  arrowModel,
+  batch,
+  fortMaterial,
+  glowMap,
+  hideForeground,
+  portal251,
+  sprites,
+} from './index.js';
+
 function fortPort(c, dx, dz) {
   let yaw = atan2(dx, dz),
     frame = group(c.fort, 24.4 * dx, 0, 24.4 * dz);
@@ -260,3 +286,21 @@ function placeAt(o, port, l, y, d) {
   o.position.set(q.x, y, q.z);
   o.rotation.y = port.yaw;
 }
+
+export {
+  assaultRam,
+  canvasSize,
+  counter11,
+  cracks,
+  fortPort,
+  heroView,
+  outward,
+  placeAt,
+  siegeRock,
+  slinger,
+  splinters,
+  steps11,
+  targetGlow,
+  wallFlight,
+  wreck,
+};

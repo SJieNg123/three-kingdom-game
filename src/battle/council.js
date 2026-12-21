@@ -1,3 +1,44 @@
+import { $ } from '../render/kit.js';
+import { TAU, abs, clamp, dirDistance, hypot, max } from '../core/math.js';
+import { game } from '../state/game.js';
+import {
+  SACK,
+  averageSpirit,
+  camps,
+  causes231,
+  facility,
+  finish24,
+  live,
+  logisticsHUD,
+  map13,
+  mapState231,
+  newsSerial,
+  nodeAt,
+  noticeUI,
+  onStation,
+  paintMap,
+  plan24,
+  planTrip,
+  postNames,
+  refresh10,
+  report,
+  risks231,
+  routing13,
+  secureRoute,
+  sendTo,
+  serving24,
+  showBoard24,
+  spot15,
+  stance13,
+  supplyText,
+  title231,
+  toggleChart,
+  uiMode24,
+  warSignal24,
+  warTime,
+  warriorNames,
+} from './index.js';
+
 function warHud() {
   warSignal24();
   noticeUI(averageSpirit(true), averageSpirit(false));
@@ -447,3 +488,5 @@ function chooseMap(e) {
   }
   showOrders(text);
 }
+
+export { browse231, chooseMap, mark231, preview231, showOrders, toggle231, uiMode231, warHud };

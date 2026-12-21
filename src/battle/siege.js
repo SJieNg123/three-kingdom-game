@@ -1,3 +1,56 @@
+import { TAU, clamp, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import { withinHeight } from '../combat/reach.js';
+import {
+  attack22,
+  build17,
+  camps,
+  changeSpirit,
+  city252,
+  clearSupport,
+  connected,
+  conquered,
+  contested,
+  deck251,
+  depth11,
+  door251,
+  emit,
+  enemies,
+  fieldPower13,
+  heroFeet,
+  hitUI,
+  hurtHero,
+  inFan,
+  incident14,
+  inner25,
+  innerDepth251,
+  lateral11,
+  layered25,
+  leaveWall25,
+  missiles,
+  msg,
+  multipliers,
+  onStation,
+  outward,
+  p,
+  report,
+  resetWatch252,
+  rise252,
+  sideOf,
+  smallSparks,
+  strength,
+  strike25,
+  strikeBand,
+  syncFriends,
+  takeLoss,
+  tour18,
+  within16,
+  wreck,
+} from './index.js';
+
 function newSiege(c, defend = false, port = null) {
   let maxHP =
     (c.isHome ? 1620 : c.boss ? 1870 : 1250) * (defend ? 1 : [0.87, 1, 1.19][game.difficulty]);
@@ -452,3 +505,20 @@ function distantSiege(c, dt) {
   if (s.closed && assault) woundGate(c, dt * assault, '攻城');
 }
 const ladderX = -4.38 * city252;
+
+export {
+  aimVolley,
+  arriveGate,
+  distantSiege,
+  hurtMachine,
+  ladderX,
+  machineTick,
+  newSiege,
+  portBurst,
+  resetSieges,
+  siegeAttack,
+  siegeShot,
+  unseal,
+  woodBlast,
+  woundGate,
+};

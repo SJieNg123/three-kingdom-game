@@ -1,4 +1,23 @@
 // Red Hare. The rider and horse share the ground contact and heading.
+import { $, Model, gilt, gold, group, ivory, matte, rgb, scene, v } from '../render/kit.js';
+import { PI, TAU, abs, cos, lerp, max, min, sin, smooth } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  cape,
+  capeTex,
+  halberd,
+  head,
+  hero,
+  heroBase,
+  items,
+  land251,
+  p,
+  ruby,
+  smallSparks,
+  tour18,
+} from './index.js';
+
 game.mounted = false;
 game.ride = 0;
 game.runClock = 0;
@@ -309,3 +328,30 @@ const normalCape = cape.material.map,
 const jade = '#106949',
   silk = '#168251',
   hair = '#1e1519';
+
+export {
+  beardJoint,
+  darkCape,
+  dragonArm,
+  greenCape,
+  hair,
+  horsePose,
+  jade,
+  mountRoot,
+  nearTerrain,
+  normalCape,
+  oldBlade,
+  oldHead,
+  pin21,
+  post21,
+  prepare21,
+  relayHorses,
+  ribbons,
+  ride21,
+  rideKill21,
+  saddleModel21,
+  silk,
+  steed21,
+  terrainPiece,
+  warriorHead,
+};

@@ -1,3 +1,40 @@
+import * as T from 'three';
+import { $, canvas, tex, up, v } from '../render/kit.js';
+import { PI, abs, cos, max, pow, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  COUNT,
+  batch,
+  battleNames22,
+  cape,
+  crimson,
+  dress,
+  dress22,
+  dummy,
+  emit,
+  flush,
+  hero,
+  luTorso,
+  navy,
+  normalCape,
+  oldHead,
+  p,
+  palette22,
+  playerId,
+  playerRig,
+  put,
+  robe,
+  scholarHead,
+  skill18,
+  skyCape,
+  tintBlade19,
+  warriorNames,
+  zhang,
+  zhou,
+} from './index.js';
+
 function styleGuest() {
   dress22();
   zhang.visible = game.guest === 3;
@@ -255,3 +292,5 @@ function cloth(t, speed, atk, cape, plumes) {
 }
 const enemies = [],
   parts = [];
+
+export { cloth, demonPower, enemies, parts, renderStorm, shadowSlash, shatter, skinHero, souls };

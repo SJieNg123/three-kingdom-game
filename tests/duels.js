@@ -1,4 +1,25 @@
 // Enemy officers calling the hero out to a duel.
+import { $ } from '../src/render/kit.js';
+import { dirDistance } from '../src/core/math.js';
+import { fighter } from '../src/combat/fighter.js';
+import { game } from '../src/state/game.js';
+import {
+  averageSpirit,
+  bout,
+  challenge12,
+  contested,
+  hud12,
+  initChampion,
+  mode,
+  p,
+  restart,
+  simulate,
+  taunt12,
+  tour18,
+  within12,
+  woundGate,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const checks = [];
   const ok = (tag, yes, extra) => {

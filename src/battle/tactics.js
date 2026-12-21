@@ -1,5 +1,41 @@
 // One operation per side. Plans hold references to existing armies and map
 // nodes, never copies of troops. The campaign clock stops during duels.
+import * as T from 'three';
+import { $ } from '../render/kit.js';
+import { PI, TAU, atan2, clamp, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import {
+  SHIELD,
+  SPEAR,
+  SWORD,
+  activeBuff14,
+  armyPath,
+  batch,
+  bout,
+  camps,
+  changeSpirit,
+  contested,
+  emit,
+  enemies,
+  flush,
+  grouping13,
+  land251,
+  live,
+  news231,
+  onStation,
+  p,
+  put,
+  report,
+  retire,
+  roadRate,
+  routing13,
+  sendTo,
+  takeLoss,
+  trackAt,
+  woundGate,
+} from './index.js';
+
 const arts24 = [
   [
     '兩翼包抄',
@@ -506,3 +542,28 @@ function zones24() {
   flush(rings24, n);
   flush(arrows24, m);
 }
+
+export {
+  advance24,
+  aid24,
+  arrows24,
+  arts24,
+  detachment24,
+  fighting24,
+  finish24,
+  foe24,
+  full24,
+  maneuver24,
+  muster24,
+  plan24,
+  position24,
+  ready24,
+  reset24,
+  rings24,
+  route24,
+  schemes24,
+  serving24,
+  stage24,
+  ticket24,
+  zones24,
+};

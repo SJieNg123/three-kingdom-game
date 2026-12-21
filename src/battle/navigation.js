@@ -1,5 +1,9 @@
 // Visibility graph over the four outside corners of each rampart. Gate
 // approaches are temporary source/target vertices, never link two roads.
+import { abs, clamp, dirDistance, hypot, lerp, max, min } from '../core/math.js';
+import { game } from '../state/game.js';
+import { aperture252, camps, depth11, edge252, lip252, live, outward, p, rush252, secureRoute, trackAt } from './index.js';
+
 function inside252(c, o) {
   return max(abs(o.x - c.x), abs(o.z - c.z)) < edge252;
 }
@@ -188,3 +192,5 @@ function planTrip(dest = null) {
   game.route = routeTo(dest);
   game.pathIndex = 0;
 }
+
+export { approach252, graph252, guideTarget, guideWalk, inside252, legs252, openPath252, planTrip };

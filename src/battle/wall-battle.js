@@ -1,5 +1,70 @@
 // A single siege keeps the outer approach, defender casualties and inner gate
 // intact when the player leaves. Battle coordinates are relative to its port.
+import {
+  PI,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  max,
+  min,
+  sin,
+  smooth,
+} from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import { rgb } from '../render/kit.js';
+import {
+  COUNT,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  build17,
+  changeSpirit,
+  city252,
+  clash,
+  contested,
+  dealFallen,
+  deck251,
+  depth11,
+  dmg,
+  door251,
+  emit,
+  facing19,
+  follow,
+  gear,
+  hitUI,
+  hurtHero,
+  inFan,
+  innerDepth251,
+  joint,
+  ladderX,
+  lateral11,
+  moralePower231,
+  msg,
+  outward,
+  p,
+  parts,
+  portBurst,
+  put,
+  ranksUI,
+  report,
+  resetCamera,
+  rideKill21,
+  shadows,
+  shatter,
+  steed21,
+  unitStats,
+  unseal,
+  within16,
+  woodBlast,
+  woundGate,
+} from './index.js';
+
 const layered25 = (c) => !c.post && !c.isHome && (c.boss || c.id === 0);
 const onWall25 = () => !!game.town?.siege?.top25;
 const street25 = () => game.town?.siege?.inner && contested(game.town);
@@ -401,3 +466,19 @@ function line25(s) {
       ? '沿梯登城　・　奪取絞盤'
       : 'F 衝車　H 投石　L 登城奪門';
 }
+
+export {
+  auto25,
+  drawCrew25,
+  impact25,
+  inner25,
+  layered25,
+  leaveWall25,
+  line25,
+  occupy25,
+  onWall25,
+  stepCrew25,
+  street25,
+  strike25,
+  wallWalk25,
+};

@@ -1,3 +1,50 @@
+import * as T from 'three';
+import {
+  Model,
+  armor,
+  black,
+  gilt,
+  gold,
+  group,
+  ivory,
+  matte,
+  mesh,
+  scene,
+  up,
+  v,
+  wood,
+} from '../render/kit.js';
+import { PI, TAU, abs, clamp, cos, lerp, max, sin, smooth } from '../core/math.js';
+import { canAct } from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  arms,
+  beardJoint,
+  body,
+  brass,
+  cape,
+  capeTex,
+  darkCape,
+  dragonArm,
+  greenCape,
+  hair,
+  halberd,
+  head,
+  hero,
+  id17,
+  jade,
+  legs,
+  normalCape,
+  oldBlade,
+  oldHead,
+  plumes,
+  ribbons,
+  silk,
+  tassel,
+  warriorHead,
+} from './index.js';
+
 function guanModel() {
   let b = new Model();
   b.ball('#b8492b', 0, 0.141, -0.05, 0.229, 0.284, 0.224);
@@ -708,3 +755,29 @@ function motion22() {
       .add(arms[1].arm.position),
   );
 }
+
+export {
+  armory22,
+  awakened22,
+  battleBook22,
+  battleNames22,
+  crimson,
+  dress,
+  dress22,
+  fan,
+  luTorso,
+  motion22,
+  navy,
+  palette22,
+  playerId,
+  playerRig,
+  rivalRig,
+  robe,
+  scholarHead,
+  skyCape,
+  specialPose,
+  tips22,
+  warriorNames,
+  zhang,
+  zhou,
+};

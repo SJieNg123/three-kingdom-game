@@ -1,3 +1,21 @@
+import * as T from 'three';
+import { $, Model, camera, canvas, tex, v } from '../render/kit.js';
+import { PI, TAU, atan2, clamp, cos, hypot, lerp, max, sin, smooth } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import {
+  COUNT,
+  batch,
+  captainModels,
+  clearance,
+  follow,
+  freeBearing,
+  lateralOffset,
+  sprites,
+  targetRing,
+  weaponNames,
+} from './index.js';
+
 function officerHUD() {
   let g = game.general,
     alive = g && g.health > 0 && !game.broken;
@@ -136,3 +154,14 @@ clashBatch.renderOrder = 8;
 clashBatch.material.depthTest = false;
 const flashes = Array.from({ length: 32 }, () => ({ life: 0 }));
 game.lastClang = -10;
+
+export {
+  clashBatch,
+  downcast,
+  flashes,
+  officerHUD,
+  officerLabel,
+  officerPan,
+  officerTimers,
+  resetEncounter,
+};

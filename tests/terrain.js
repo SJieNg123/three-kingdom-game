@@ -1,3 +1,37 @@
+import { V } from '../src/render/kit.js';
+import { abs, dirDistance, lerp, max } from '../src/core/math.js';
+import { game } from '../src/state/game.js';
+import {
+  camps,
+  changeTown,
+  columns252,
+  contested,
+  depth11,
+  draw,
+  edge252,
+  fieldRanks252,
+  gl,
+  hud,
+  inside252,
+  knock,
+  lens,
+  march,
+  onField,
+  openPath252,
+  outward,
+  p,
+  resetCamera,
+  restart,
+  simulate,
+  steed21,
+  toggleRide,
+  tour18,
+  townRoot,
+  trackAt,
+  updateZone,
+  watch252,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   const result = [],
     ok = (name, v) => {

@@ -1,4 +1,82 @@
 // Shape, damage and visual cast parameters are chosen once per strike.
+import * as T from 'three';
+import { Model, v } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  max,
+  min,
+  sin,
+  smooth,
+  sqrt,
+} from '../core/math.js';
+import { REACH, withinHeight } from '../combat/reach.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { pick, rand } from '../core/random.js';
+import {
+  BANNER,
+  COUNT,
+  IRON23,
+  RIDER23,
+  THROWER,
+  actionAI,
+  armed19,
+  batch,
+  bout,
+  build17,
+  cancel23,
+  capture,
+  clash,
+  collide252,
+  dealFallen,
+  dmg,
+  emit,
+  enemies,
+  facing19,
+  flush,
+  front23,
+  grouping13,
+  gust,
+  hitUI,
+  impact16,
+  impact17,
+  inFan,
+  land251,
+  legendary19,
+  lob,
+  officerHit,
+  onContact16,
+  onTroopDeath,
+  p,
+  powered17,
+  put,
+  redManeuver13,
+  replace231,
+  resistance,
+  ringFire,
+  routing13,
+  school16,
+  scout,
+  siegeAttack,
+  skill18,
+  spawn,
+  specialWeapon201,
+  spirit17,
+  strikeFX,
+  targets14,
+  windAngle,
+  windReach,
+  within16,
+} from './index.js';
+
 function range22() {
   return game.guest === 5
     ? specialWeapon201()
@@ -449,3 +527,17 @@ game.guardTime = 0;
 game.lootNoteTime = 0;
 const DROP_DELAY = 60,
   BUFF_TIME = 30;
+
+export {
+  BUFF_TIME,
+  DROP_DELAY,
+  attack22,
+  bonus22,
+  enemyAI,
+  flights22,
+  heroFeet,
+  knock,
+  range22,
+  renderVolley22,
+  strikeBand,
+};

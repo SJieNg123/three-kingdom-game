@@ -1,3 +1,28 @@
+import { $ } from '../render/kit.js';
+import { TAU, cos, max, sin } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  allied22,
+  emit,
+  endTrial201,
+  guard15,
+  gust,
+  init19,
+  leave,
+  msg,
+  p,
+  playerId,
+  prepare21,
+  report,
+  resetTrial201,
+  ride21,
+  spirit17,
+  trialSnapshot201,
+} from './index.js';
+
 let tour18;
 function prepare18() {
   document.querySelectorAll('.pairs17 b').forEach((e, i) => {
@@ -69,3 +94,5 @@ function noteRise18() {
     note([294, 370, 440, 587][i], [294, 370, 440, 587][i], 0.63, 0.29, 0.125 * i, 0, 'triangle');
 }
 $('train18').onclick = () => leave('school');
+
+export { award18, prepare18, rescue18, skill18, tour18 };

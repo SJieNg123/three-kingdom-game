@@ -1,3 +1,67 @@
+import * as T from 'three';
+import { $, Model, camera, gold, matte, rgb, v, wood } from '../render/kit.js';
+import { PI, abs, clamp, cos, dirDistance, hypot, max, min, sin, sqrt } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  BOLT23,
+  BOW,
+  FRIENDS,
+  IRON23,
+  RIDER23,
+  SPEAR,
+  SQUAD,
+  allyBlue,
+  allySteel,
+  batch,
+  beats13,
+  bonus13,
+  captainDefense,
+  changeSpirit,
+  charging13,
+  clash,
+  collide252,
+  contested,
+  dealFallen,
+  dmg,
+  drawGuard15,
+  emit,
+  enemies,
+  fallen231,
+  flush,
+  friendsPool,
+  front23,
+  gear,
+  grouping13,
+  guard231,
+  hurl,
+  joint,
+  leaders13,
+  lineOrigin13,
+  live,
+  matchup13,
+  moralePower231,
+  news231,
+  obstruct17,
+  onCaptainDeath,
+  onStation,
+  p,
+  parts,
+  position13,
+  put,
+  rescue14,
+  resistance,
+  roles13,
+  routing13,
+  shadows,
+  signal,
+  slots13,
+  station13,
+  strength,
+  supplyPower,
+  takeLoss,
+} from './index.js';
+
 function joinCompany(f) {
   if (
     !game.town ||
@@ -345,3 +409,20 @@ function drawFriends(i) {
 
 const warTime = (n) =>
   String(Math.floor(n / 60)).padStart(2, '0') + ' : ' + String(Math.floor(n % 60)).padStart(2, '0');
+
+export {
+  activeFriend,
+  allyStrike,
+  blueDots,
+  commandFlags,
+  drawFriends,
+  friendsStep,
+  hurtFriend,
+  joinCompany,
+  livery,
+  smallSparks,
+  soldierTarget,
+  syncFriends,
+  unitTags,
+  warTime,
+};

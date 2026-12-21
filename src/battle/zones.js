@@ -1,3 +1,43 @@
+import { $ } from '../render/kit.js';
+import { abs, atan2, cos, max, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  COUNT,
+  arriveGate,
+  bout,
+  buildField,
+  cancel23,
+  captainModels,
+  clearSupport,
+  columns252,
+  conquered,
+  contested,
+  enemies,
+  guard15,
+  init15,
+  items,
+  land251,
+  leafBatch,
+  missiles,
+  msg,
+  obstacles,
+  onWall25,
+  p,
+  paintMap,
+  planTrip,
+  post21,
+  propsRoot,
+  reset14,
+  resetSieges,
+  resetWatch252,
+  spawn,
+  syncFriends,
+  targetRing,
+  warSetup,
+} from './index.js';
+
 function flagColor(c, owned) {
   if (c.owned !== owned) resetWatch252(c);
   c.owned = owned;
@@ -173,3 +213,5 @@ function areaTick(dt) {
   }
   capture();
 }
+
+export { areaTick, capture, changeTown, flagColor, startField, updateZone };

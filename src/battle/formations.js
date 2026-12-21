@@ -1,5 +1,52 @@
 // Formation slots are local metres, +z is the rear. Slots keep their weapons
 // when a new order changes their destinations.
+import { PI, atan2, clamp, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  BANNER,
+  BOLT23,
+  BOW,
+  IRON23,
+  RIDER23,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  activeFriend,
+  aid24,
+  allyStrike,
+  angleDelta,
+  bannerCry,
+  bout,
+  chief23,
+  contested,
+  emit,
+  enemies,
+  fighting24,
+  foe24,
+  guard231,
+  hud13,
+  hurl,
+  hurtFriend,
+  incident14,
+  land251,
+  live,
+  maneuver24,
+  missiles,
+  msg,
+  offensive,
+  onStation,
+  p,
+  paceOf,
+  plan24,
+  position24,
+  report,
+  serving24,
+  showOrders,
+  strength,
+} from './index.js';
+
 const form13 = ['魚鱗陣', '方圓陣', '雁行陣'];
 const work13 = ['突擊', '護衛', '齊射'];
 const main13 = [SPEAR, SHIELD, BOW];
@@ -577,3 +624,34 @@ const plates13 = [
     [23, 18],
   ],
 ];
+
+export {
+  active13,
+  arrowHit13,
+  beats13,
+  bonus13,
+  canRush13,
+  charging13,
+  fieldPower13,
+  form13,
+  grouping13,
+  initialize13,
+  leaders13,
+  lineOrigin13,
+  matchup13,
+  morale13,
+  muster13,
+  order13,
+  orderKeys13,
+  plates13,
+  position13,
+  redManeuver13,
+  redRank13,
+  roles13,
+  routing13,
+  shoot13,
+  slots13,
+  stance13,
+  station13,
+  work13,
+};

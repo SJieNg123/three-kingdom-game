@@ -1,3 +1,28 @@
+import * as T from 'three';
+import { $, Model, camera, group, ivory, mesh, scene, v } from '../render/kit.js';
+import { PI, TAU, abs, clamp, cos, hypot, max, min, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  BUFF_TIME,
+  DROP_DELAY,
+  bout,
+  contested,
+  emit,
+  heroBase,
+  lateralOffset,
+  obstacles,
+  p,
+  ride21,
+  saddleModel21,
+  shieldModel,
+  smokeMap,
+  swordModel,
+  townX,
+  townZ,
+} from './index.js';
+
 function potionModel() {
   let b = new Model();
   b.ball('#12df68', 0, -0.078, 0, 0.306, 0.303, 0.306);
@@ -235,3 +260,5 @@ function itemStatus() {
   $('guardBuff').textContent = '防禦 +25%　' + Math.ceil(game.guardTime) + '秒';
   $('lootNote').style.opacity = clamp(game.lootNoteTime * 3);
 }
+
+export { dropped, itemStatus, itemTimers, items, pickups, renderItems, resetItems };

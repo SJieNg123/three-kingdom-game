@@ -1,5 +1,74 @@
 // Orders and timed effects share the campaign clock. The duel, council,
 // map and pause screens all suspend it.
+import * as T from 'three';
+import { $, Model, boxG, camera, gold, group, mesh, rgb, scene, v } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  abs,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  max,
+  min,
+  sin,
+} from '../core/math.js';
+import { ac, note, sfx, unlock } from '../audio/sound.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { pick, rand } from '../core/random.js';
+import { releaseTechnique } from '../combat/rules.js';
+import {
+  COUNT,
+  SACK,
+  SPEAR,
+  SWORD,
+  allied22,
+  bannerCry,
+  batch,
+  bout,
+  camps,
+  canCast17,
+  capture,
+  changeSpirit,
+  chest19,
+  columns252,
+  contested,
+  dmg,
+  emit,
+  enemies,
+  flush,
+  follow,
+  gear,
+  hitUI,
+  hurl,
+  hurtHero,
+  hurtMachine,
+  joint,
+  keys,
+  land251,
+  live,
+  obstruct17,
+  onField,
+  onTroopDeath,
+  outward,
+  p,
+  parts,
+  planTrip,
+  put,
+  report,
+  resistance,
+  shadows,
+  smallSparks,
+  strikeFX,
+  takeLoss,
+  unitStats,
+  warTime,
+  woundGate,
+} from './index.js';
+
 game.ops14 = null;
 const titles14 = ['救援先鋒', '護送糧車', '奇襲糧倉'];
 const plans14 = ['火矢齊發', '疾行軍', '固守援護'];
@@ -1017,3 +1086,25 @@ $('open14').onclick = () => panel14(true);
 $('exit14').onclick = () => panel14(false);
 $('go14').onclick = point14;
 Array.from($('plans14').children).forEach((b, i) => (b.onclick = () => choose14(i)));
+
+export {
+  activeBuff14,
+  advance14,
+  ambushers14,
+  choose14,
+  draw14,
+  drawRaiders14,
+  driveAuto14,
+  enemies14,
+  guide14,
+  hud14,
+  incident14,
+  map14,
+  panel14,
+  point14,
+  rescue14,
+  reset14,
+  running14,
+  targets14,
+  titles14,
+};

@@ -1,4 +1,74 @@
 // Reserve troops have a single owner. Time is measured in campaign seconds.
+import * as T from 'three';
+import { $, Model, boxG, rgb, scene, v, wood } from '../render/kit.js';
+import {
+  PI,
+  TAU,
+  atan2,
+  clamp,
+  cos,
+  dirDistance,
+  hypot,
+  lerp,
+  max,
+  min,
+  sin,
+} from '../core/math.js';
+import { ac, note, unlock } from '../audio/sound.js';
+import { cancelTechnique, releaseTechnique } from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  BOW,
+  SACK,
+  batch,
+  bout,
+  camps,
+  capture,
+  changeSpirit,
+  changeTown,
+  conquered,
+  contested,
+  createCorps,
+  dealFallen,
+  dmg,
+  dummy,
+  emit,
+  enemies,
+  facility,
+  fallen231,
+  flush,
+  fortMaterial,
+  hurl,
+  hurtMachine,
+  keys,
+  knownRoad,
+  land251,
+  live,
+  mapState231,
+  mode,
+  msg,
+  multipliers,
+  officerLost,
+  onStation,
+  openPath252,
+  opposite,
+  outward,
+  p,
+  paintMap,
+  postNames,
+  report,
+  resetCamera,
+  resistance,
+  risks231,
+  roadRate,
+  showOrders,
+  smallSparks,
+  toggleChart,
+  warTime,
+} from './index.js';
+
 let guard15 = null;
 function stock15() {
   return {
@@ -897,3 +967,19 @@ function atlas15() {
     })
     .join('');
 }
+
+export {
+  defend15,
+  draw15,
+  drawGuard15,
+  fell15,
+  guard15,
+  hud15,
+  init15,
+  landing15,
+  panel15,
+  priority231,
+  spot15,
+  tick15,
+  trace15,
+};

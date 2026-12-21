@@ -1,3 +1,28 @@
+import { $ } from '../render/kit.js';
+import { PI, TAU, max, min } from '../core/math.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { releaseTechnique } from '../combat/rules.js';
+import {
+  bout,
+  camps,
+  chooseMap,
+  drawSite,
+  follow,
+  gateMap252,
+  keys,
+  map14,
+  mapRoads,
+  mark231,
+  onStation,
+  p,
+  paint24,
+  pin21,
+  showOrders,
+  trace15,
+  uiMode231,
+} from './index.js';
+
 function markers(a, X, Y) {
   for (let f of game.forces) {
     if (f.out || !f.goal) continue;
@@ -200,3 +225,5 @@ function toggleChart() {
   game.last = performance.now();
 }
 $('mapWrap').onclick = chooseMap;
+
+export { paintMap, toggleChart };

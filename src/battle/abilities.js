@@ -1,4 +1,64 @@
 // Same volumes for both warriors and commanders. +Z is behind at yaw zero.
+import * as T from 'three';
+import { $, mesh, rgb, scene } from '../render/kit.js';
+import { PI, TAU, clamp, cos, dirDistance, hypot, lerp, max, min, sin } from '../core/math.js';
+import { canGuard, guardHit, spendGuard } from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note, sfx } from '../audio/sound.js';
+import { rand } from '../core/random.js';
+import {
+  COUNT,
+  activeBuff14,
+  armed19,
+  batch,
+  blast17,
+  bout,
+  brink17,
+  capture,
+  clash,
+  contested,
+  demoGuard12,
+  dmg,
+  emit,
+  enemies,
+  enemies14,
+  fieldFoes252,
+  flush,
+  hero,
+  heroDefense,
+  hitUI,
+  impact25,
+  keys,
+  legendary19,
+  mod19,
+  obstruct17,
+  onCaptainDeath,
+  onTroopDeath,
+  onWall25,
+  p,
+  parry12,
+  parry16,
+  playerId,
+  powered17,
+  put,
+  rescue18,
+  resistance,
+  resolve12,
+  rivalRig,
+  siegeAttack,
+  skill18,
+  specialWeapon201,
+  spirit17,
+  stagger19,
+  staggerOfficer,
+  steed21,
+  street25,
+  syncKnock,
+  targets14,
+  warFinish,
+} from './index.js';
+
 const windReach = [0, 10, 10, 12, 11, 12.5, 13, 14, 15],
   windAngle = [0, PI / 2, PI / 2, PI * 0.71, TAU, PI * 0.81, PI * 0.9, PI * 0.95, TAU];
 function inFan(source, target, n) {
@@ -370,3 +430,24 @@ function hurtHero(value, ranged = false, pulse = false, projectile = false) {
   }
   return true;
 }
+
+export {
+  actionHUD,
+  blockHit,
+  captainDefense,
+  drawArts,
+  gust,
+  hurl,
+  hurtHero,
+  inFan,
+  interruptRun,
+  pluck,
+  pulseRadius,
+  pulseScale,
+  resetArts,
+  songPulse,
+  squalls,
+  stance,
+  windAngle,
+  windReach,
+};

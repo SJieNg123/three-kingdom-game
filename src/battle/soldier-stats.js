@@ -1,3 +1,53 @@
+import * as T from 'three';
+import {
+  Model,
+  fill,
+  gold,
+  hemi,
+  ivory,
+  matte,
+  scene,
+  silver,
+  sun,
+  tone,
+  v,
+  wrapHorizon,
+} from '../render/kit.js';
+import { PI, abs, atan2, clamp, cos, hypot, lerp, max, min, sin } from '../core/math.js';
+import { ac, master, note } from '../audio/sound.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  COUNT,
+  arrowHit13,
+  batch,
+  beaconAtk,
+  bout,
+  brass,
+  chief23,
+  detachment24,
+  emit,
+  enemies,
+  fighting24,
+  flush,
+  foe24,
+  formation23,
+  glowMap,
+  ground,
+  hurtHero,
+  incident14,
+  obstruct17,
+  officerPower231,
+  p,
+  power17,
+  put,
+  skill18,
+  sky,
+  sprites,
+  st,
+} from './index.js';
+
 game.level = 2;
 game.mission = { x: 0, z: 7, goal: 300 };
 game.GOAL = 300;
@@ -549,3 +599,45 @@ function supportVisual() {
   flush(warnings, j);
   flush(marks, k);
 }
+
+export {
+  BANNER,
+  BOLT23,
+  BOW,
+  ELITE23,
+  IRON23,
+  RIDER23,
+  SHIELD,
+  SPEAR,
+  SWORD,
+  THROWER,
+  archerModel,
+  arrowModel,
+  bannerCry,
+  clearSupport,
+  dmg,
+  fireArrow,
+  heroAttack,
+  heroBase,
+  heroDefense,
+  lob,
+  missiles,
+  multipliers,
+  offensive,
+  paceOf,
+  projectiles,
+  rankNames,
+  renderArrows,
+  resistance,
+  rockStep,
+  rocks,
+  scout,
+  season,
+  shieldModel,
+  standards,
+  stones,
+  supportVisual,
+  swordModel,
+  template,
+  unitStats,
+};

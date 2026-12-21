@@ -1,3 +1,42 @@
+import { PI, abs, clamp, cos, hypot, lerp, max, sin } from '../core/math.js';
+import { camera } from '../render/kit.js';
+import { cancelTechnique, releaseTechnique } from '../combat/rules.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import {
+  aimVolley,
+  arms,
+  auto25,
+  body,
+  cameraClear,
+  city252,
+  collide252,
+  contested,
+  deck251,
+  depth11,
+  follow,
+  halberd,
+  hero,
+  inside252,
+  interruptRun,
+  keys,
+  ladderX,
+  lateral11,
+  leaveWall25,
+  legs,
+  msg,
+  occupy25,
+  onWall25,
+  openPath252,
+  outward,
+  p,
+  rise252,
+  siegeShot,
+  street25,
+  wallWalk25,
+} from './index.js';
+
 function requestSiege(k) {
   if (!contested(game.town) || game.roundEnd || game.climb || game.ult >= 0 || game.cutTime) return;
   let s = game.town.siege;
@@ -147,3 +186,5 @@ function watchWall() {
   camera.lookAt(target.x, 1.41, target.z);
   cameraClear.value = 0.15;
 }
+
+export { frontCollision, ladderPose, requestSiege, siegeAutomation, traverseLadder, watchWall };

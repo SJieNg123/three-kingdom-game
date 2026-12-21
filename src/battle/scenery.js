@@ -1,3 +1,25 @@
+import * as T from 'three';
+import {
+  Model,
+  brick,
+  canvas,
+  coal,
+  gold,
+  group,
+  mesh,
+  plane,
+  red,
+  rim,
+  scene,
+  tex,
+  tile,
+  tone,
+  v,
+  wood,
+} from '../render/kit.js';
+import { PI, TAU, abs, cos, pow, sin, sqrt } from '../core/math.js';
+import { pick, rand } from '../core/random.js';
+
 function stoneMap(wall) {
   let a = canvas(1536, 1536);
   a.fillStyle = wall ? '#3c3031' : '#4c3b34';
@@ -366,3 +388,20 @@ function tree(x, z, k) {
     }
   }
 }
+
+export {
+  bannerMap,
+  brazier,
+  braziers,
+  doors,
+  fires,
+  flags,
+  ground,
+  groundMap,
+  leaves,
+  mapleMap,
+  obstacles,
+  tower,
+  tree,
+  trunks,
+};

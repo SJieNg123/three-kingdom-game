@@ -1,5 +1,10 @@
 // A corps has one strategic position. In the player's sector its soldiers
 // fight individually, elsewhere a half-second battle tick resolves losses.
+import { clamp, dirDistance, max, min } from '../core/math.js';
+import { game } from '../state/game.js';
+import { note } from '../audio/sound.js';
+import { BANNER, bout, chief23, enemies, knownRoad, opposite, supplyPower } from './index.js';
+
 game.homeBase = undefined;
 game.enemyBase = undefined;
 game.forces = [];
@@ -254,3 +259,26 @@ function report(text, side = 0) {
     note(523, 523, 0.53, 0.28, 0.15);
   }
 }
+
+export {
+  averageSpirit,
+  camps,
+  causes231,
+  changeSpirit,
+  drain231,
+  fallen231,
+  guard231,
+  live,
+  losses231,
+  mapState231,
+  moralePower231,
+  news231,
+  newsSerial,
+  officerPower231,
+  replace231,
+  report,
+  risks231,
+  shock231,
+  strength,
+  title231,
+};

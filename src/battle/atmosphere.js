@@ -1,3 +1,10 @@
+import * as T from 'three';
+import { Model, camera, canvas, group, rgb, scene, tex, v } from '../render/kit.js';
+import { cos, hypot, sin } from '../core/math.js';
+import { game } from '../state/game.js';
+import { pick, rand } from '../core/random.js';
+import { braziers, depth11, flags, follow, land251, propsRoot, street25 } from './index.js';
+
 function radial(stops) {
   let c = canvas(128, 128),
     g = c.createRadialGradient(64, 64, 0, 64, 64, 63);
@@ -242,3 +249,28 @@ const hero = group(scene),
 const brass = '#bb721e',
   ruby = '#cd1710',
   steel = '#4a4750';
+
+export {
+  COUNT,
+  arms,
+  autumn,
+  batch,
+  body,
+  brass,
+  dummy,
+  flush,
+  glowMap,
+  halberd,
+  head,
+  hero,
+  leafBatch,
+  legs,
+  plumes,
+  put,
+  radial,
+  ruby,
+  smokeMap,
+  sprites,
+  steel,
+  weather,
+};

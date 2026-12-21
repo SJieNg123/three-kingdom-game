@@ -1,4 +1,26 @@
 // Recycled sparks, hot air and ground dust
+import * as T from 'three';
+import { $, canvas, flare, gold, ivory, mesh, rgb, scene, tex, up, v } from '../render/kit.js';
+import { PI, TAU, clamp, cos, hypot, pow, sin, smooth, sqrt } from '../core/math.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  batch,
+  drawArts,
+  dummy,
+  flush,
+  p,
+  palette22,
+  put,
+  radial,
+  renderStorm,
+  renderVolley22,
+  shadowSlash,
+  smokeMap,
+  sprites,
+  war19,
+} from './index.js';
+
 const sparks = batch(
     new T.OctahedronGeometry(1),
     new T.MeshBasicMaterial({ blending: T.AdditiveBlending, transparent: true, depthWrite: false }),
@@ -325,3 +347,5 @@ function effects(dt) {
   $('blood').style.opacity = game.hurt;
   updateParticles(dt);
 }
+
+export { effects, emit, particles, ringFire, strikeFX };

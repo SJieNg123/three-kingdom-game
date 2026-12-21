@@ -1,5 +1,48 @@
 // Y-up. Yaw zero puts the lens south of the hero, looking north.
 // Player yaw, orbit yaw and cinematic offsets are independent.
+import { PI, abs, atan2, clamp, cos, hypot, lerp, max, min, sin, smooth } from '../core/math.js';
+import { camera, scene, sun } from '../render/kit.js';
+import { fighter } from '../combat/fighter.js';
+import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
+import {
+  autumn,
+  boom251,
+  bout,
+  cameraClear,
+  city252,
+  contested,
+  draw14,
+  draw15,
+  draw17,
+  drawMen,
+  drawSiege,
+  duelLens12,
+  effects,
+  fieldVisual,
+  indicators13,
+  keys,
+  light16,
+  officerLabel,
+  officerPan,
+  onWall25,
+  p,
+  planView13,
+  portal251,
+  pose,
+  poseOfficer,
+  renderClashes,
+  renderItems,
+  renderer,
+  sky,
+  townX,
+  townZ,
+  watchWall,
+  weather,
+  windVisual,
+  zones24,
+} from './index.js';
+
 const angleDelta = (a, b) => atan2(sin(a - b), cos(a - b));
 const follow = {
   yaw: 0,
@@ -275,3 +318,19 @@ function draw(dt, realDt = dt) {
   renderClashes(dt);
   renderer.render(scene, camera);
 }
+
+export {
+  angleDelta,
+  camX,
+  camZ,
+  clearance,
+  draw,
+  follow,
+  freeBearing,
+  lateralOffset,
+  lens,
+  registerWall,
+  relativeMove,
+  resetCamera,
+  rotateKey,
+};

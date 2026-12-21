@@ -1,3 +1,32 @@
+import { abs } from '../src/core/math.js';
+import { game } from '../src/state/game.js';
+import {
+  advance24,
+  camps,
+  changeTown,
+  contested,
+  depth11,
+  door251,
+  frontCollision,
+  lateral11,
+  layered25,
+  mode,
+  muster24,
+  newSiege,
+  onStation,
+  onWall25,
+  outward,
+  p,
+  plan24,
+  restart,
+  siegeAttack,
+  simulate,
+  ticket24,
+  tour18,
+  unseal,
+  woundGate,
+} from '../src/battle/index.js';
+
 window.runChecks = () => {
   let checks = [];
   const ok = (tag, yes) => {
