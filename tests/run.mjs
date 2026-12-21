@@ -23,12 +23,21 @@ async function openBattle(build, run) {
     if (route.request().url() === url)
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
     if (web && route.request().url().startsWith(url)) {
-      const file = route.request().url().slice(url.length);
+      const file = new URL(route.request().url()).pathname.slice(new URL(url).pathname.length);
       if (Object.hasOwn(build, file)) {
         const contentType = file.endsWith('.css') ? 'text/css' : 'text/javascript';
         return route.fulfill({ contentType, body: build[file] });
       }
-      if (/^(assets|lib)\/[a-z0-9.-]+$/.test(file)) return route.fulfill({ path: file });
+      // Assets, plus the modules that the unbundled strict build imports.
+      if (
+        /^assets\/[a-z0-9.-]+$/.test(file) ||
+        /^src\/core\/[a-z0-9-]+\.js$/.test(file) ||
+        file === 'node_modules/three/build/three.module.min.js'
+      )
+        return route.fulfill({
+          path: file,
+          contentType: file.endsWith('.js') ? 'text/javascript' : undefined,
+        });
     }
     problems.push(route.request().url());
     return route.abort();
@@ -63,7 +72,6 @@ try {
       console.log(name, checks.length, 'passed');
     });
   }
-  // Native modules enforce initialization order more strictly than the offline bundle.
   async function verifyBattle(page) {
     await page.waitForFunction(
       () => document.getElementById('holdName').textContent.includes('外門'),
@@ -79,7 +87,11 @@ try {
   await openBattle(await assemble(), verifyBattle);
   console.log('Offline WebGL2 smoke test passed');
   await openBattle(await assemble({ web: true }), verifyBattle);
-  console.log('Pages module WebGL2 smoke test passed');
+  console.log('Pages WebGL2 smoke test passed');
+  // Bundling turns top-level let and const into var. Native modules keep them in
+  // their temporal dead zone, so an out-of-order initialization throws here.
+  await openBattle(await assemble({ strict: true }), verifyBattle);
+  console.log('Native module WebGL2 smoke test passed');
 } finally {
   await browser.close();
 }

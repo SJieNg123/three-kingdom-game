@@ -39,14 +39,15 @@ npm run debug
 
 ## 線上發布
 
-GitHub Pages 從 `main` 根目錄自動發布。修改 [src](src) 後推送即可。Jekyll 使用 [play.html](play.html) 產生網站首頁，並透過 [battle.liquid](battle.liquid)、[menu.liquid](menu.liquid)、[game.liquid](game.liquid) 產生獨立的 JavaScript 和 CSS。[閱讀器模板](review.liquid) 使用相同的檔案順序。[lib](lib) 只存放第三方程式庫，更新 Three.js 或 highlight.js 後請執行 `npm run vendor` 並提交變更。無需提交 `dist`。
+推送到 `main` 後，[GitHub Actions](.github/workflows/pages.yml) 會執行全部測試，再以 `npm run pages` 建置網站並發布到 GitHub Pages。Pull request 也會跑同一組測試，但不發布。儲存庫的 Settings → Pages → Source 須設為 GitHub Actions。無需提交 `dist`。
 
-本機可執行 `npm run pages`，再執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`。開啟 [遊戲](http://127.0.0.1:8000/) 或 [閱讀器](http://127.0.0.1:8000/reader.html)。本機預覽和 GitHub Pages 均以原生 JavaScript 模組載入戰場。若修改頁面佔位符，請同步檢查兩邊的模板。
+本機可執行 `npm run pages`，再執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`。開啟 [遊戲](http://127.0.0.1:8000/) 或 [閱讀器](http://127.0.0.1:8000/reader.html)。網站版與離線單檔版一樣由 esbuild 打包戰場，差別在於圖片、字型、CSS 與腳本分檔載入，網址後附內容雜湊，更新後瀏覽器會重新下載。[lib](lib) 只存放閱讀器內嵌的 highlight.js，更新後請執行 `npm run vendor` 並提交變更。Three.js 由 node_modules 打包，不另存副本。
 
 ## 檔案與載入順序
 
+- [src/core](src/core) 是逐步抽出的真正 ES 模組，目前有數學工具和可重現的亂數產生器。它們不依賴遊戲狀態，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。亂數種子放在 `rng.seed`，測試以 `rng.fixed` 固定每場戰役的開局種子。
 - [_data/order.json](_data/order.json) 列出兩組 JavaScript 的組裝順序。每組內共用作用域和狀態。拆分依功能分界，各檔案仍須組裝後一起執行。新增檔案時須在對應群組加入檔名與說明，留意頂層變數的初始化先後。
-- [scripts/assemble.mjs](scripts/assemble.mjs) 組合選單閉包與延遲初始化的戰場。後者由 esbuild 打包 Three.js。選單在第一次出戰時呼叫 window.mountBattle，戰場準備完成後透過 window.campaign.deploy 啟動關卡。
+- [scripts/assemble.mjs](scripts/assemble.mjs) 組合選單閉包與延遲初始化的戰場。後者由 esbuild 打包 Three.js 與 src/core。選單在第一次出戰時呼叫 window.mountBattle，戰場準備完成後透過 window.campaign.deploy 啟動關卡。
 - [src/ui](src/ui) 包含頁面模板、選單和樣式。assets 的參照路徑相對於專案根目錄，離線建置時會自動嵌入圖片與字型。請保留模板的佔位註解。模型、音效和多數特效由 JavaScript 產生。字型沿用 V25.2 的 WOFF 子集，新增字元可能會由系統字型補足。
 - 原始函式名稱保留歷版數字後綴，方便比對。例子包括馬匹的 21、士氣的 231、戰術的 24、雙門的 25 和原野的 252。
 
@@ -59,7 +60,7 @@ npm test
 
 已有 Chromium 時可省略下載並將環境變數 CHROMIUM 設為瀏覽器執行檔的完整路徑。Linux 會自動檢查 /usr/bin/chromium。
 
-[測試入口](tests/run.mjs) 逐組開啟獨立頁面。五組模擬測試固定亂數並手動推進時間，涵蓋戰鬥核心 44 項（連段與輸入緩衝、蓄力重擊與破防、格擋、完美格擋反擊、受身、翻滾及跳躍）、原野及城門 40 項、攻城 73 項、軍團戰術 61 項、士氣 55 項。最後分別以離線單檔版和原生模組版確認出戰、1920 × 1080 畫布和 WebGL 2。測試不評估實機 FPS。
+[測試入口](tests/run.mjs) 逐組開啟獨立頁面。五組模擬測試固定亂數並手動推進時間，涵蓋戰鬥核心 44 項（連段與輸入緩衝、蓄力重擊與破防、格擋、完美格擋反擊、受身、翻滾及跳躍）、原野及城門 40 項、攻城 73 項、軍團戰術 61 項、士氣 55 項。最後分別以離線單檔版、網站版和未打包的原生模組版確認出戰、1920 × 1080 畫布和 WebGL 2。打包會把頂層的 let 和 const 改成 var，在宣告前讀取只會得到 undefined。原生模組版保留原本的規則，若某個檔案在初始化前就讀取其他檔案的變數會直接報錯。測試不評估實機 FPS。
 
 ## 版本與授權
 

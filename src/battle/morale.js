@@ -23,7 +23,6 @@ let friendly = [],
   redDef = 1;
 const camps = () => atlas.cities;
 const live = (f) => f && f.men > 0 && f.spirit > 0 && !f.out;
-const dirDistance = (a, b) => hypot(a.x - b.x, a.z - b.z);
 const strength = (f) =>
   supplyPower(f) *
   (f.spirit > 80

@@ -15,6 +15,10 @@
       "src/ui/screens.css": "介面與選單樣式",
       "src/ui/battle.css": "戰場基礎樣式"
     },
+    "共用模組": {
+      "src/core/math.js": "數學工具",
+      "src/core/random.js": "可重現的亂數產生器"
+    },
     "建置與測試": {
       "_data/order.json": "程式組裝順序",
       "package.json": "相依套件",
@@ -22,6 +26,7 @@
       "scripts/build.mjs": "發行與除錯建置",
       "scripts/pages.mjs": "線上遊戲與閱讀器建置",
       "scripts/reader.mjs": "原始碼閱讀器建置",
+      ".github/workflows/pages.yml": "自動測試與網站發布",
       "tests/run.mjs": "測試執行器",
       "tests/combat.js": "戰鬥核心測試",
       "tests/terrain.js": "原野與城門測試",

@@ -7,7 +7,7 @@ function fieldRanks252(dt) {
   for (const f of forces) {
     if (!f.goal || !live(f) || dirDistance(f, p) > 88) continue;
     if (!f.screen252) {
-      const before = seed;
+      const before = rng.seed;
       f.screen252 = Array.from({ length: 8 }, (_, k) => {
         const e = {
           id: 800 + f.id * 8 + k,
@@ -33,7 +33,7 @@ function fieldRanks252(dt) {
         });
         return e;
       });
-      seed = before;
+      rng.seed = before;
     }
     for (let j = 0; j < f.screen252.length; j++) {
       const e = f.screen252[j];

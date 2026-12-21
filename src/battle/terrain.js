@@ -14,8 +14,8 @@ const close252 = 2.42,
   alarm252 = 19,
   lip252 = 1.78;
 function terrain252() {
-  const old = seed;
-  seed = 21432 + level;
+  const old = rng.seed;
+  rng.seed = 21432 + level;
   const [left, top, right, bottom] = atlas.limits;
   const palette = [
     ['#94713c', '#bd9957', '#825132', '#cbaa62', '#dc6e24'],
@@ -125,7 +125,7 @@ function terrain252() {
   for (const z of [top, bottom])
     for (let x = left; x <= right; x += 6) b.cyl(wood, x, 1.1, z, 0.13, 0.15, 2.25, 5);
   b.add(townRoot, fortMaterial, false);
-  seed = old;
+  rng.seed = old;
 }
 function onField(x, z) {
   const [x0, z0, x1, z1] = atlas.limits;

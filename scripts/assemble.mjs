@@ -1,5 +1,7 @@
 import { build } from 'esbuild';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -34,39 +36,50 @@ function insert(text, token, content) {
   return text.replace(token, () => content);
 }
 
-export async function assemble({ debug = false, test = '', web = false } = {}) {
+const battleDir = fileURLToPath(new URL('../src/battle/', import.meta.url));
+
+// esbuild bundles three.js and src/core into one script. Bundling turns top-level
+// let and const into var, so reading a name before its declaration runs yields
+// undefined instead of throwing.
+async function bundle(code, debug) {
+  const result = await build({
+    stdin: { contents: code, resolveDir: battleDir, sourcefile: 'battle.js', loader: 'js' },
+    absWorkingDir: root,
+    bundle: true,
+    minify: !debug,
+    write: false,
+    charset: debug ? 'utf8' : 'ascii',
+  });
+  return 'window.mountBattle=function(){\n' + result.outputFiles[0].text + '\n}';
+}
+
+// The strict build runs the battle as an unbundled native module, where an
+// out-of-order initialization throws. Tests use it to catch such mistakes.
+// Imports move above the mount function and point at files the test server
+// serves from the project root.
+function native(code) {
+  const imports = [];
+  const body = code.replace(/^import\b[^;]*?\sfrom\s*'([^']+)';\n?/gm, (all, spec) => {
+    const target =
+      spec === 'three'
+        ? './node_modules/three/build/three.module.min.js'
+        : './' + posix.join('src/battle', spec);
+    imports.push(all.replace("'" + spec + "'", "'" + target + "'"));
+    return '';
+  });
+  if (/^import\b/m.test(body)) throw Error('Unrecognized import in battle files');
+  return imports.join('') + 'window.mountBattle=function(){\n' + body + '\n}';
+}
+
+export async function assemble({ debug = false, test = '', web = false, strict = false } = {}) {
   let code = program('battle', debug);
   if (test) {
-    // Freeze rendering and fix only the battle seed in the isolated test page.
-    code = code
-      .replaceAll('requestAnimationFrame(frame)', 'void 0')
-      .replace(/seed\s*=\s*\(Math\.random\(\)\s*\*\s*4294967296\)\s*>>>\s*0/, 'seed=42002');
-    if (!code.includes('seed=42002')) throw Error('Cannot set deterministic test seed');
-    code += '\n' + test;
+    // Freeze rendering and fix the battle seed in the isolated test page.
+    const frozen = code.replaceAll('requestAnimationFrame(frame)', 'void 0');
+    if (frozen === code) throw Error('Cannot freeze the render loop');
+    code = frozen + '\nrng.fixed = 42002;\n' + test;
   }
-  let battle;
-  if (web) {
-    // Keep the native module's initialization rules identical to battle.liquid.
-    const imported = "import * as T from 'three';";
-    battle =
-      "import * as T from './lib/three.module.min.js';\nwindow.mountBattle=function(){\n" +
-      insert(code, imported, '') +
-      '\n}';
-  } else {
-    mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
-    const entry = test ? 'dist/test-game.js' : debug ? 'dist/debug-game.js' : 'dist/game.js';
-    writeFileSync(new URL('../' + entry, import.meta.url), code);
-    const result = await build({
-      entryPoints: [entry],
-      absWorkingDir: root,
-      bundle: true,
-      minify: !debug,
-      write: false,
-      outfile: 'bundle.js',
-      charset: debug ? 'utf8' : 'ascii',
-    });
-    battle = 'window.mountBattle=function(){\n' + result.outputFiles[0].text + '\n}';
-  }
+  const battle = strict ? native(code) : await bundle(code, debug);
   const menu = '(()=>{\n' + program('menu', debug) + '})()\n';
   const css = read('src/ui/battle.css') + read('src/ui/screens.css');
   const script = (js) => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
@@ -74,12 +87,21 @@ export async function assemble({ debug = false, test = '', web = false } = {}) {
   page = insert(page, 'LIBLICENSE', read('licenses/YujiBoku.txt') + read('licenses/Three.txt'));
   page = insert(page, '/* STYLES */', css);
   page = insert(page, '<!-- MENU -->', read('src/ui/menu.html'));
-  if (web) {
-    // Keep the same bootstrap order as the standalone build.
+  if (web || strict) {
+    // Keep the same bootstrap order as the standalone build. Query strings with
+    // a content hash make browsers fetch changed files after each deploy.
+    const v = (text) => '?v=' + createHash('sha256').update(text).digest('hex').slice(0, 12);
     const html = insert(
-      page.replace(/<style>[^]*?<\/style>/, '<link rel="stylesheet" href="game.css">'),
+      page.replace(
+        /<style>[^]*?<\/style>/,
+        '<link rel="stylesheet" href="game.css' + v(css) + '">',
+      ),
       '<!-- SCRIPTS -->',
-      '<script type="module" src="battle.js"></script><script type="module" src="menu.js"></script>',
+      '<script type="module" src="battle.js' +
+        v(battle) +
+        '"></script><script type="module" src="menu.js' +
+        v(menu) +
+        '"></script>',
     );
     return {
       'index.html': html,
