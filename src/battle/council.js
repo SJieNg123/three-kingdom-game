@@ -1,12 +1,8 @@
 function warHud() {
   warSignal24();
-  const average = (blue) => {
-    let g = forces.filter((f) => f.blue === blue && !f.out);
-    return g.length ? g.reduce((n, f) => n + f.spirit, 0) / g.length : 0;
-  };
-  noticeUI(average(true), average(false));
-  $('spBlue').style.transform = 'scaleX(' + average(true) / 100 + ')';
-  $('spRed').style.transform = 'scaleX(' + average(false) / 100 + ')';
+  noticeUI(averageSpirit(true), averageSpirit(false));
+  $('spBlue').style.transform = 'scaleX(' + averageSpirit(true) / 100 + ')';
+  $('spRed').style.transform = 'scaleX(' + averageSpirit(false) / 100 + ')';
   $('alarm').hidden = !raidAlarm;
   if (raidAlarm)
     $('alarm').textContent =

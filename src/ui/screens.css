@@ -7644,3 +7644,23 @@
 #hud:has(#signal24:not([hidden])) #invite12 {
   top: 514px;
 }
+/* An enemy officer has called the hero out and waits for an answer. */
+#invite12.taunt {
+  background: linear-gradient(110deg, #2a0805, #b0261a 60%, #6b1209);
+  box-shadow:
+    0 0 0 2px #ffcf7a,
+    0 0 26px #ff7a3a;
+  animation: taunt12 0.9s ease-in-out infinite alternate;
+}
+#hud #invite12.taunt small {
+  display: block;
+  margin-left: 12px;
+  font-size: 17px;
+}
+@keyframes taunt12 {
+  to {
+    box-shadow:
+      0 0 0 2px #ffcf7a,
+      0 0 40px #ffb347;
+  }
+}

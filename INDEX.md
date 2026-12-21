@@ -134,7 +134,7 @@
 
 ### [morale.js](src/battle/morale.js)　士氣、補給風險與傷亡
 
-`mapState231` L58　·　`risks231` L99　·　`causes231` L121　·　`title231` L124　·　`news231` L127　·　`shift231` L131　·　`drain231` L140　·　`losses231` L159　·　`fallen231` L170　·　`shock231` L192　·　`moralePower231` L202　·　`guard231` L215　·　`replace231` L228　·　`officerPower231` L233　·　`report` L240
+`mapState231` L58　·　`risks231` L99　·　`causes231` L121　·　`title231` L124　·　`news231` L127　·　`shift231` L131　·　`drain231` L140　·　`losses231` L159　·　`fallen231` L170　·　`shock231` L192　·　`moralePower231` L202　·　`guard231` L215　·　`replace231` L228　·　`officerPower231` L233　·　`report` L245　·　`averageSpirit` L241
 
 ### [formations.js](src/battle/formations.js)　軍陣、集結與射擊
 
@@ -170,7 +170,7 @@
 
 ### [council.js](src/battle/council.js)　戰況預測、軍議與調兵
 
-`warHud` L1　·　`uiMode231` L24　·　`toggle231` L32　·　`select231` L43　·　`forecast231` L56　·　`preview231` L67　·　`symbol231` L83　·　`reason231` L86　·　`showForecast231` L105　·　`mark231` L216　·　`browse231` L255　·　`lineUp` L271　·　`showOrders` L318　·　`chooseMap` L399
+`warHud` L1　·　`uiMode231` L20　·　`toggle231` L28　·　`select231` L39　·　`forecast231` L52　·　`preview231` L63　·　`symbol231` L79　·　`reason231` L82　·　`showForecast231` L101　·　`mark231` L212　·　`browse231` L251　·　`lineUp` L267　·　`showOrders` L314　·　`chooseMap` L395
 
 ### [map.js](src/battle/map.js)　小地圖、全圖與據點旗色
 
@@ -210,7 +210,7 @@
 
 ### [duels.js](src/battle/duels.js)　武將單挑、場地與圍觀軍士
 
-`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`within12` L181　·　`silence12` L191　·　`challenge12` L204　·　`resolve12` L282　·　`release12` L316　·　`parry12` L352　·　`counter12` L368　·　`tick12` L376　·　`border12` L406　·　`face12` L415　·　`steer12` L434　·　`duelLens12` L458　·　`duelHint12` L485　·　`hud12` L509　·　`readyGuard12` L554　·　`demoGuard12` L559
+`crowd12` L64　·　`floorOffset` L147　·　`offer12` L158　·　`clear12` L174　·　`tauntReason12` L195　·　`tauntTick12` L200　·　`refuse12` L227　·　`within12` L233　·　`silence12` L243　·　`challenge12` L256　·　`resolve12` L335　·　`release12` L369　·　`parry12` L405　·　`counter12` L421　·　`tick12` L429　·　`border12` L459　·　`face12` L468　·　`steer12` L487　·　`duelLens12` L511　·　`duelHint12` L538　·　`hud12` L562　·　`readyGuard12` L612　·　`demoGuard12` L617
 
 ### [objectives.js](src/battle/objectives.js)　戰場軍令、護送與伏兵
 
@@ -230,7 +230,7 @@
 
 ### [loop.js](src/battle/loop.js)　戰鬥主迴圈、模擬與畫質
 
-`fight` L1　·　`hud` L324　·　`graphics` L354　·　`simulate` L378　·　`frame` L416
+`fight` L1　·　`hud` L325　·　`graphics` L355　·　`simulate` L379　·　`frame` L417
 
 ### [hud.js](src/battle/hud.js)　目標血條、據點進度與士氣提示
 

@@ -237,6 +237,11 @@ function officerPower231(g) {
 }
 
 const changeSpirit = shift231;
+// Average morale of one side's armies still in the field, as the top bar shows it.
+function averageSpirit(blue) {
+  const g = forces.filter((f) => f.blue === blue && !f.out);
+  return g.length ? g.reduce((n, f) => n + f.spirit, 0) / g.length : 0;
+}
 function report(text, side = 0) {
   chronicle.unshift({ text, side, stamp: warClock, id: ++newsSerial });
   if (chronicle.length > 32) chronicle.pop();
