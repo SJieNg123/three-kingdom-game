@@ -1,4 +1,4 @@
-// An icon from the SVG symbols defined at the top of menu.html.
+// An icon from the SVG symbols that the menu defines in src/app/screens.jsx.
 export function Icon({ name }) {
   return (
     <svg>

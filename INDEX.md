@@ -284,7 +284,7 @@
 
 ### [home.js](src/menu/home.js)　主選單、音樂、設定與關卡資料
 
-`resize` L5　·　`save` L51　·　`string` L66　·　`rhythm` L85　·　`gain` L105　·　`enable` L115　·　`update` L133　·　`music` L144　·　`adjust` L151　·　`choose` L174　·　`show` L178　·　`home` L198
+`resize` L5　·　`save` L51　·　`string` L66　·　`rhythm` L85　·　`gain` L105　·　`enable` L115　·　`update` L133　·　`music` L141　·　`adjust` L147　·　`choose` L152　·　`show` L156　·　`home` L165
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
@@ -308,7 +308,7 @@
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
-`chooseWarrior` L50　·　`pickText` L61　·　`selectStep` L65　·　`stepHouse` L70　·　`stepWarrior` L74　·　`setRank` L93　·　`chooseRank` L97　·　`launch` L101　·　`failure` L125　·　`deploy` L130
+`chooseWarrior` L50　·　`pickText` L60　·　`selectStep` L63　·　`stepHouse` L68　·　`stepWarrior` L72　·　`setRank` L79　·　`chooseRank` L83　·　`launch` L87　·　`failure` L111　·　`deploy` L116
 
 ### [screens.js](src/menu/screens.js)　React 畫面掛載
 
@@ -316,17 +316,17 @@
 
 ## React 畫面
 
-由一棵 React 樹以 portal 畫進 menu.html 的各個 `<section>`，其餘選單畫面仍是 HTML 與 src/menu 的程式。
+一棵 React 樹畫出 `#front` 裡的整個選單，狀態與規則仍在 src/menu。
 
-### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
+### [screens.jsx](src/app/screens.jsx)　整個選單
 
-`Screens` L16　·　`mountScreens` L32
+`Symbols` L27　·　`Sparks` L68　·　`Screen` L90　·　`HeroScreen` L99　·　`Menu` L123　·　`mountScreens` L186
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
 `useMenu` L6
 
-### [Icon.jsx](src/app/Icon.jsx)　menu.html 定義的 SVG 圖示
+### [Icon.jsx](src/app/Icon.jsx)　選單定義的 SVG 圖示
 
 `Icon` L2
 

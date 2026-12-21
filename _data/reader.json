@@ -11,12 +11,11 @@
   "other": {
     "畫面與樣式": {
       "src/ui/page.html": "頁面結構與戰場介面",
-      "src/ui/menu.html": "選單介面",
       "src/ui/screens.css": "介面與選單樣式",
       "src/ui/battle.css": "戰場基礎樣式"
     },
     "React 畫面": {
-      "src/app/screens.jsx": "掛載 React 畫面",
+      "src/app/screens.jsx": "整個選單",
       "src/app/store.js": "畫面訂閱選單狀態",
       "src/app/Icon.jsx": "SVG 圖示",
       "src/app/Home.jsx": "標題畫面按鈕",

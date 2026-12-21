@@ -187,11 +187,15 @@ export async function walk(page) {
     mimeType: 'application/json',
     buffer: Buffer.from(text),
   });
+  // Reading the file is asynchronous, so wait for the dialog.
+  const dialog = () => page.waitForSelector('#confirm18:not([hidden])');
   await page.setInputFiles('#file18', file('{"broken":'));
+  await dialog();
   await snap('import refused');
   await click('#cancel18');
   save.stock.iron = 345;
   await page.setInputFiles('#file18', file(JSON.stringify(save)));
+  await dialog();
   await snap('import preview');
   await click('#accept18');
   await snap('imported');
