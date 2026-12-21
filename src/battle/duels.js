@@ -183,7 +183,7 @@ function within12() {
     dirDistance(general, p) < 16 &&
     ult < 0 &&
     fighter.jumpY === 0 &&
-    !hurtState19() &&
+    !isHurt() &&
     blown <= 0
   );
 }
@@ -202,7 +202,7 @@ function silence12() {
 }
 function challenge12(auto = false) {
   if (!within12()) return false;
-  cancel16();
+  cancelTechnique();
   let g = general;
   if (!auto && automatic) mode(false);
   let b = (bout = {
@@ -268,7 +268,7 @@ function challenge12(auto = false) {
       0;
   fighter.invul = 0.16;
   wave = -1;
-  release16();
+  releaseTechnique();
   keys.clear();
   silence12();
   arena12.position.set(b.x, 0.036, b.z);
@@ -302,7 +302,7 @@ function resolve12(result) {
     win ? 2 : -2,
   );
   for (let a of missiles) a.active = false;
-  release16();
+  releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   if (!win) {
@@ -314,7 +314,7 @@ function resolve12(result) {
   }
 }
 function release12() {
-  cancel16();
+  cancelTechnique();
   let b = bout;
   for (let e of [...enemies, ...friendly]) {
     let x = e.x - b.x,
@@ -335,7 +335,7 @@ function release12() {
   if (b.wasMounted && hp > 0) mounted = true;
   p.dir = atan2(p.x - g.x, p.z - g.z);
   fighter.invul = max(fighter.invul, 1.8);
-  release16();
+  releaseTechnique();
   fighter.stun = fighter.down = 0;
   fighter.fall = false;
   keys.clear();

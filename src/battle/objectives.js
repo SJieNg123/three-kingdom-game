@@ -934,7 +934,7 @@ function panel14(open) {
   let s = ops14;
   if (!s || (open && (phase !== 'play' || bout || cutTime || climb || mapOpen || roundEnd))) return;
   s.open = open;
-  release16();
+  releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();

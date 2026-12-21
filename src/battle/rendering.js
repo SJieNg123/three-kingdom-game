@@ -20,6 +20,28 @@ import {
 } from '../core/math.js';
 import { rng, rand, pick, reseed } from '../core/random.js';
 import { fighter, resetTechnique, resetHurt } from '../combat/fighter.js';
+import {
+  TIMING,
+  stateOf,
+  isHurt,
+  canAct,
+  canUkemi,
+  canGuard,
+  tickTechnique,
+  tickHurt,
+  releaseTechnique,
+  cancelTechnique,
+  raiseGuard,
+  openParry,
+  takeParry,
+  guardHit,
+  spendGuard,
+  startCharge,
+  growCharge,
+  beginRoll,
+  takeHit,
+  beginUkemi,
+} from '../combat/rules.js';
 const $ = (n) => document.getElementById(n),
   V = T.Vector3,
   M = T.Matrix4,

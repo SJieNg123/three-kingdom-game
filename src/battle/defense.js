@@ -234,7 +234,7 @@ function dispatch15(c, k) {
     if (d.open) panel15(false);
     if (mapOpen) toggleChart();
     if (automatic) mode(false);
-    cancel16();
+    cancelTechnique();
     d.recall = warClock + 60;
     pin = null;
     ops14.autoRoute = null;
@@ -250,7 +250,7 @@ function dispatch15(c, k) {
       fighter.kbuf =
         0;
     charging = fighter.running = fighter.blocking = false;
-    release16();
+    releaseTechnique();
     keys.clear();
     if (contested(c)) {
       let g = c.siege.port;
@@ -585,7 +585,7 @@ function panel15(open) {
   if (!d || (open && (phase !== 'play' || bout || ops14.open || cutTime || roundEnd || climb)))
     return;
   d.open = open;
-  release16();
+  releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();
