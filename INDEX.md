@@ -20,7 +20,7 @@
 
 ### [profiles.js](src/combat/profiles.js)　角色的時間與格擋參數
 
-`PLAYER` L5
+`PLAYER` L5　·　`OFFICER` L38　·　`officerProfile` L48
 
 ### [rules.js](src/combat/rules.js)　戰鬥狀態與轉換規則
 
@@ -30,7 +30,7 @@
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`fit` L52　·　`canvas` L56　·　`ink` L62　·　`tex` L123　·　`mesh` L129　·　`group` L136　·　`wrapHorizon` L159　·　`armor` L171　·　`rgb` L194　·　`tone` L198　·　`plane` L295
+`fit` L53　·　`canvas` L57　·　`ink` L63　·　`tex` L124　·　`mesh` L130　·　`group` L137　·　`wrapHorizon` L160　·　`armor` L172　·　`rgb` L195　·　`tone` L199　·　`plane` L296
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -114,11 +114,11 @@
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 
-`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L381　·　`makeOfficer` L469　·　`enterOfficer` L510　·　`officerAI` L522　·　`dodge` L629　·　`officerHit` L654
+`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L380　·　`makeOfficer` L468　·　`officerBody` L509　·　`raiseOfficerGuard` L513　·　`enterOfficer` L517　·　`officerAI` L529　·　`dodge` L636　·　`officerHit` L660
 
 ### [officer-hud.js](src/battle/officer-hud.js)　敵將提示、運鏡與戰鬥重設
 
-`officerHUD` L1　·　`officerLabel` L36　·　`officerPan` L55　·　`officerTimers` L82　·　`resetEncounter` L94
+`officerHUD` L1　·　`officerLabel` L36　·　`officerPan` L55　·　`officerTimers` L82　·　`resetEncounter` L92
 
 ### [riding-combat.js](src/battle/riding-combat.js)　跳躍、騎乘與衝撞
 
@@ -126,7 +126,7 @@
 
 ### [abilities.js](src/battle/abilities.js)　扇擊、琴音、格擋與受傷
 
-`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L202　·　`captainDefense` L280　·　`interruptRun` L283　·　`blockHit` L288　·　`stance` L296　·　`actionHUD` L308　·　`resetArts` L324　·　`hurtHero` L341
+`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L203　·　`captainDefense` L281　·　`interruptRun` L284　·　`blockHit` L289　·　`stance` L297　·　`actionHUD` L309　·　`resetArts` L325　·　`hurtHero` L342
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
@@ -230,7 +230,7 @@
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 
-`reset17` L17　·　`build17` L43　·　`parry17` L52　·　`brink17` L62　·　`power17` L77　·　`wake17` L85　·　`clock17` L140　·　`near17` L161　·　`cast17` L175　·　`join17` L196　·　`blast17` L257　·　`impact17` L279　·　`sealMap17` L319　·　`draw17` L388　·　`obstruct17` L477　·　`hud17` L495　·　`closeGuide23` L532　·　`toggleGuide23` L537　·　`page17` L548
+`reset17` L17　·　`build17` L43　·　`parry17` L52　·　`brink17` L62　·　`power17` L77　·　`wake17` L85　·　`clock17` L140　·　`near17` L161　·　`cast17` L175　·　`join17` L196　·　`blast17` L257　·　`impact17` L279　·　`sealMap17` L320　·　`draw17` L389　·　`obstruct17` L478　·　`hud17` L496　·　`closeGuide23` L533　·　`toggleGuide23` L538　·　`page17` L549
 
 ### [loop.js](src/battle/loop.js)　戰鬥主迴圈、模擬與畫質
 

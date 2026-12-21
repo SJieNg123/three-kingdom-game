@@ -449,7 +449,7 @@ function motion16(dt, x, z) {
     if (m?.travel && !fighter.hit && !fighter.roll) {
       m.path ??= new Set();
       let touch = (e) => {
-        if (e && e.health > 0 && !e.rollTime && dirDistance(p, e) < 1.8) m.path.add(e);
+        if (e && e.health > 0 && !e.body?.roll && dirDistance(p, e) < 1.8) m.path.add(e);
       };
       touch(general);
       if (!bout) for (let e of targets14()) touch(e);

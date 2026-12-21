@@ -174,10 +174,11 @@ function hurl(e, source, force) {
       knockAge: 0,
       ramX: (dx / d) * force,
       ramZ: (dz / d) * force,
-      rollTime: 0,
       blockPose: 0,
       airTime: 1.15,
     });
+    // Being hurled stops a roll in progress.
+    e.body.roll = e.body.evade = 0;
     if (e.champion != null) {
       e.cast = -1;
       e.attack = 0;

@@ -182,7 +182,7 @@ function onCaptainDeath(g, assist = false) {
     emit(0, g.x, 1.43, g.z, rand(-6, 6), rand(1, 8), rand(-5, 5), rand(0.4, 1.1), 0.04, gold);
 }
 function ramTarget(e, officer, ax, az) {
-  if (e.health <= 0 || e.mode || e.knockTime > 0 || e.rollTime > 0) return false;
+  if (e.health <= 0 || e.mode || e.knockTime > 0 || e.body?.roll > 0) return false;
   let dx = e.x - p.x,
     dz = e.z - p.z,
     front = dx * ax + dz * az,
