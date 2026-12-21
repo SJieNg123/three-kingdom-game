@@ -8,3 +8,18 @@ export const ui = {
   // The officer whose armory was last shown, or -1 after a save is imported.
   lastOfficer19: -1,
 };
+
+// React screens re-render when menu code calls changed() after it changes state
+// that a screen shows. Screens read the state directly and subscribe through
+// useMenu() in src/app/store.js.
+const listeners = new Set();
+let version = 0;
+export function changed() {
+  version++;
+  for (const listener of listeners) listener();
+}
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+export const currentVersion = () => version;

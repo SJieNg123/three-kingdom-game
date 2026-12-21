@@ -147,7 +147,7 @@ el('heroes').addEventListener('pointerup', (e) => {
   else if (!pickHouse && Math.abs(x) > 42) stepWarrior(Math.sign(x));
 });
 el('options').onclick = () => show('settings');
-el('back').onclick = el('retry').onclick = home;
+el('retry').onclick = home;
 el('prev').onclick = () => choose(choice - 1);
 el('next').onclick = () => choose(choice + 1);
 let drag;

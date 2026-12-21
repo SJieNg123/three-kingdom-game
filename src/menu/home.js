@@ -1,3 +1,4 @@
+import { changed } from '../state/menu.js';
 import { chooseRank } from './index.js';
 
 const el = (id) => document.getElementById(id),
@@ -138,19 +139,7 @@ function update() {
   let on = settings.music;
   el('music').setAttribute('aria-pressed', on);
   el('music').title = (on ? '關閉' : '開啟') + '音樂（M）';
-  for (let [k, n] of [
-    ['volume', 10],
-    ['brightness', 5],
-  ]) {
-    let row = el(k),
-      v = settings[k];
-    row.querySelector('output').value = v;
-    row.querySelector('.ticks').innerHTML =
-      '<i class="lit"></i>'.repeat(v) + '<i></i>'.repeat(n - v);
-    let buttons = row.querySelectorAll('button');
-    buttons[0].disabled = v === 1;
-    buttons[1].disabled = v === n;
-  }
+  changed();
   gain();
 }
 function music() {
@@ -165,10 +154,6 @@ function adjust(k, d) {
   update();
   save();
 }
-for (let key of ['brightness', 'volume'])
-  el(key)
-    .querySelectorAll('button')
-    .forEach((b, i) => (b.onclick = () => adjust(key, 2 * i - 1)));
 for (let i = 0; i < 83; i++) {
   let dot = document.createElement('i');
   dot.style.cssText =

@@ -41,7 +41,7 @@ async function open(build, run) {
       // Assets, plus the modules that the unbundled strict build imports.
       if (
         /^assets\/[a-z0-9.-]+$/.test(file) ||
-        /^src\/(core|combat|render|state|audio|battle|menu)\/[a-z0-9-]+\.js$/.test(file) ||
+        /^src\/(core|combat|render|state|audio|battle|menu|app)\/[a-z0-9-]+\.js$/.test(file) ||
         file === 'node_modules/three/build/three.module.min.js'
       )
         return route.fulfill({

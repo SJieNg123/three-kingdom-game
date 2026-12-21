@@ -109,13 +109,16 @@ function render() {
     symbols.replaceChildren(new Option('跳至函式', ''));
     for (const [key, n] of f.func) symbols.add(new Option(key + '  ·  ' + n, n));
     symbols.hidden = !f.func.length;
-    const lang = f.file.split('.').pop().replace('mjs', 'js');
+    const lang = f.file.split('.').pop().replace(/^(mjs|jsx)$/, 'js');
     sheet.replaceChildren();
     const frag = document.createDocumentFragment();
     for (const s of f.lines) {
       const r = node('span');
       r.className = 'row';
-      if (s.length) r.innerHTML = window.syntax(s, lang);
+      // The bundled highlighter knows these languages. Other files show as plain text.
+      if (s.length)
+        if (['js', 'css', 'html', 'json'].includes(lang)) r.innerHTML = window.syntax(s, lang);
+        else r.textContent = s;
       frag.append(r);
     }
     sheet.append(frag);

@@ -42,9 +42,9 @@
 
 `game` L11
 
-### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態
+### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態與畫面訂閱
 
-`ui` L3
+`ui` L3　·　`changed` L17　·　`subscribe` L21　·　`currentVersion` L25
 
 ## 戰場
 
@@ -284,7 +284,7 @@
 
 ### [home.js](src/menu/home.js)　主選單、音樂、設定與關卡資料
 
-`resize` L5　·　`save` L51　·　`string` L66　·　`rhythm` L85　·　`gain` L105　·　`enable` L115　·　`update` L133　·　`music` L156　·　`adjust` L163　·　`choose` L208　·　`show` L212　·　`home` L231
+`resize` L6　·　`save` L52　·　`string` L67　·　`rhythm` L86　·　`gain` L106　·　`enable` L116　·　`update` L134　·　`music` L145　·　`adjust` L152　·　`choose` L193　·　`show` L197　·　`home` L216
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
@@ -309,3 +309,23 @@
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
 `chooseWarrior` L72　·　`pickText` L105　·　`selectStep` L116　·　`stepHouse` L121　·　`stepWarrior` L125　·　`setRank` L168　·　`chooseRank` L172　·　`launch` L187　·　`failure` L211　·　`deploy` L215
+
+### [screens.js](src/menu/screens.js)　React 畫面掛載
+
+其他選單檔案都執行完後，掛上 React 畫面。
+
+## React 畫面
+
+由一棵 React 樹以 portal 畫進 menu.html 的各個 `<section>`，其餘選單畫面仍是 HTML 與 src/menu 的程式。
+
+### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
+
+`Screens` L10　·　`mountScreens` L15
+
+### [store.js](src/app/store.js)　畫面訂閱選單狀態
+
+`useMenu` L6
+
+### [Settings.jsx](src/app/Settings.jsx)　選項畫面
+
+`rows` L5　·　`Settings` L10
