@@ -4,7 +4,7 @@
 
 ## 共用模組
 
-真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯，src/render 是 Three.js 工具，src/state 是多個檔案共同改寫的狀態。
+真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯，src/render 是 Three.js 工具，src/audio 是音效，src/state 是多個檔案共同改寫的狀態。
 
 ### [math.js](src/core/math.js)　數學工具
 
@@ -34,6 +34,10 @@
 
 `fit` L14　·　`canvas` L18　·　`ink` L24　·　`scene` L47　·　`tex` L62　·　`mesh` L68　·　`group` L75　·　`wrapHorizon` L81　·　`armor` L92　·　`rgb` L115　·　`tone` L119　·　`Model` L122　·　`plane` L216
 
+### [sound.js](src/audio/sound.js)　戰鬥音效與戰鼓
+
+`unlock` L13　·　`note` L29　·　`sfx` L56　·　`drums` L94
+
 ### [game.js](src/state/game.js)　多個戰場檔案共同改寫的狀態
 
 `game` L11
@@ -42,7 +46,7 @@
 
 ### [rendering.js](src/battle/rendering.js)　WebGL 2 渲染器與天空（出戰時建立）
 
-`renderer` L108　·　`sky` L121
+`renderer` L109　·　`sky` L122
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -120,9 +124,9 @@
 
 `emit` L22　·　`strikeFX` L26　·　`ringFire` L64　·　`updateParticles` L96　·　`arcTex` L156　·　`effects` L225
 
-### [audio.js](src/battle/audio.js)　戰鬥音效與戰鼓
+### [session.js](src/battle/session.js)　按鍵、訊息與戰況初值
 
-`unlock` L9　·　`note` L25　·　`sfx` L52　·　`drums` L90　·　`msg` L108
+`msg` L9
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 

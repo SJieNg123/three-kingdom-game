@@ -67,6 +67,7 @@ import {
   black,
 } from '../render/kit.js';
 import { game } from '../state/game.js';
+import { ac, master, unlock, note, sfx, drums } from '../audio/sound.js';
 import {
   TIMING,
   stateOf,
