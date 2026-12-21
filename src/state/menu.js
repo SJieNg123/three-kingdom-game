@@ -7,6 +7,8 @@ export const ui = {
   quality19: false,
   // The officer whose armory was last shown, or -1 after a save is imported.
   lastOfficer19: -1,
+  // Counts officer picks, so the portrait slides in again on every pick.
+  picks: 0,
   // The loading screen's message, and whether loading the battle failed.
   loading: '整軍待發',
   failed: false,

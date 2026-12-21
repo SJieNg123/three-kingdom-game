@@ -3,6 +3,7 @@
 // rest of the menu keeps its HTML from src/ui/menu.html.
 import { createRoot } from 'react-dom/client';
 import { createPortal, flushSync } from 'react-dom';
+import { Heroes } from './Heroes.jsx';
 import { Home } from './Home.jsx';
 import { Difficulty, Loading, Select } from './Missions.jsx';
 import { Settings } from './Settings.jsx';
@@ -14,6 +15,7 @@ function Screens() {
     <>
       {createPortal(<Home />, section('home'))}
       {createPortal(<Settings />, section('settings'))}
+      {createPortal(<Heroes />, section('heroes'))}
       {createPortal(<Select />, section('select'))}
       {createPortal(<Difficulty />, section('difficulty'))}
       {createPortal(<Loading />, section('loading'))}

@@ -6,7 +6,6 @@ import {
   chooseWarrior,
   el,
   grades18,
-  held19,
   missions,
   page,
   paths18,
@@ -23,11 +22,8 @@ import {
   selectStep,
   show,
   thresholds18,
-  tint19,
   titles18,
-  total20,
   verdict201,
-  weaponLabel19,
   yard21,
 } from './index.js';
 import { changed, ui } from '../state/menu.js';
@@ -141,30 +137,21 @@ function storeLabel18() {
 }
 function badge18() {
   badge21();
-  let h = book18.heroes[ui.chosen];
-  let w = held19(h);
-  el('quick19').textContent =
-    '武器庫　・　' +
-    weaponLabel19(w, ui.chosen) +
-    '　攻擊 +' +
-    total20(w) +
-    '%' +
-    (h.gear.length > 30 ? '　待整理' : '');
-  el('quick19').style.color = tint19(w);
-  el('heroDesc').textContent =
-    h.tree[0] === 3
-      ? [
-          '炎爆範圍擴大 25%，震飛周圍敵軍。',
-          '化身魔關羽 28 秒，傷害與防禦提升 30%。',
-          '前五震傷害提升 30%，尾聲擊飛敵軍。',
-          '青龍三連掃，傷害提升 30%。',
-          '震退敵軍，獲得 10 秒護身。',
-          '四輪箭雨，覆蓋半徑擴大 25%。',
-        ][schoolOf(ui.chosen)]
-      : portraits[ui.chosen][3];
-  el('profile18').textContent = titles18[grade18(h) - 1] + '　・　戰功 ' + h.xp;
-  el('points18').textContent = spare18(h) ? '可用 ' + spare18(h) + ' 點' : '查看天賦';
   changed();
+}
+// Officer i's musou art, described with its upgrade once the first talent
+// branch is complete.
+function ultimate18(i) {
+  return book18.heroes[i].tree[0] === 3
+    ? [
+        '炎爆範圍擴大 25%，震飛周圍敵軍。',
+        '化身魔關羽 28 秒，傷害與防禦提升 30%。',
+        '前五震傷害提升 30%，尾聲擊飛敵軍。',
+        '青龍三連掃，傷害提升 30%。',
+        '震退敵軍，獲得 10 秒護身。',
+        '四輪箭雨，覆蓋半徑擴大 25%。',
+      ][schoolOf(i)]
+    : portraits[i][3];
 }
 // The officer's best manual grade over the three difficulties of mission i.
 function medal18(i) {
@@ -283,7 +270,6 @@ function enter18() {
   tab18(false);
   render18();
 }
-el('open18').onclick = enter18;
 el('prev18').onclick = () => chooseWarrior(ui.chosen - 1);
 el('next18').onclick = () => chooseWarrior(ui.chosen + 1);
 el('return18').onclick = () => selectStep(false);
@@ -423,4 +409,18 @@ function settle18(r) {
   };
 }
 
-export { badge18, book18, close18, enter18, local18, medal18, render18, save18, settle18, tab18 };
+export {
+  badge18,
+  book18,
+  close18,
+  enter18,
+  grade18,
+  local18,
+  medal18,
+  render18,
+  save18,
+  settle18,
+  spare18,
+  tab18,
+  ultimate18,
+};

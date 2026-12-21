@@ -414,7 +414,6 @@ function strike20() {
   }
 }
 el('armTab19').onclick = () => openVault19();
-el('quick19').onclick = () => openVault19();
 el('sort19').onclick = () => {
   ui.quality19 = !ui.quality19;
   el('sort19').textContent = ui.quality19 ? '依品質排列 ⇅' : '依取得順序 ⇅';
