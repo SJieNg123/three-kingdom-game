@@ -316,8 +316,8 @@ function stance(dt) {
   if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) fighter.runLocked = false;
   fighter.blocking =
     !hurtState19() &&
-    !art16.roll &&
-    !art16.hold &&
+    !fighter.roll &&
+    !fighter.charge &&
     !!guarding &&
     !fighter.guardBroken &&
     fighter.guardLeft > 0 &&
@@ -361,7 +361,7 @@ function resetArts() {
 }
 
 function hurtHero(value, ranged = false, pulse = false, projectile = false) {
-  if (ult >= 0 || roundEnd || cutTime > 0 || art16.fade > 0) return false;
+  if (ult >= 0 || roundEnd || cutTime > 0 || fighter.evade > 0) return false;
   if (!pulse && blockHit(ranged)) return false;
   if (!pulse && fighter.invul > 0) return false;
   if (projectile && mod19(4)) value *= 0.9;

@@ -225,17 +225,14 @@ function abandon19(auto = false) {
 }
 function init19() {
   for (const a of flights22) a.life = 0;
+  resetHurt();
+  // Equipped weapon, chest progress and weapon effects for this battle.
   war19 = {
     w: window.career18.weapon(playerId()),
     chests: 0,
     action: 0,
     echo: null,
     thunder: 0,
-    stun: 0,
-    down: 0,
-    fall: false,
-    turn: 0,
-    aim: null,
   };
   updateChest19();
   tintBlade19();
@@ -330,7 +327,9 @@ function detonate19(q) {
 }
 function clock19(dt) {
   let a = war19;
-  for (let k of ['stun', 'down', 'thunder']) a[k] = max(0, a[k] - dt);
+  fighter.stun = max(0, fighter.stun - dt);
+  fighter.down = max(0, fighter.down - dt);
+  a.thunder = max(0, a.thunder - dt);
   if (a.echo && (a.echo.delay -= dt) <= 0) {
     let q = a.echo;
     a.echo = null;

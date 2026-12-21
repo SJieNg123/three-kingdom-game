@@ -368,7 +368,7 @@ addEventListener('keydown', (e) => {
   }
   if (k === 'KeyZ') {
     e.preventDefault();
-    if (!bout && !hurtState19() && !art16.roll) toggleRide();
+    if (!bout && !hurtState19() && !fighter.roll) toggleRide();
     return;
   }
   if (k === 'KeyU' || k === 'KeyO') {
@@ -405,8 +405,8 @@ addEventListener('keydown', (e) => {
     !hurtState19() &&
     fighter.jumpY === 0 &&
     !cutTime &&
-    !art16.roll &&
-    !art16.hold
+    !fighter.roll &&
+    !fighter.charge
   )
     fighter.jumpBuffer = 0.14;
   if (k === 'KeyJ') fighter.jbuf = 0.29;
@@ -421,7 +421,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   keys.delete(e.code);
-  if (e.code === 'KeyI' && art16?.hold) art16.hold.released = true;
+  if (e.code === 'KeyI' && fighter.charge) fighter.charge.released = true;
   if (e.code === 'KeyN') {
     fighter.blocking = false;
     fighter.guardBroken = false;

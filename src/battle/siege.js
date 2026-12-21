@@ -223,7 +223,7 @@ function siegeAttack(r, damage, radial = false, large = false) {
     return (
       hypot(t.x - p.x, t.z - p.z, y - fighter.jumpY - ride) <= r &&
       (guest === 7
-        ? large || within16(art16.move || attack22(false), t)
+        ? large || within16(fighter.move || attack22(false), t)
         : !scholar || radial || inFan(p, t, fighter.streak))
     );
   }

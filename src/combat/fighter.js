@@ -25,4 +25,44 @@ export const fighter = {
   invul: 0, // seconds of invulnerability left
   running: false, // sprinting with Shift
   runLocked: false, // Shift still held after a sprint was interrupted
+  // Special moves, heavy charge and roll. resetTechnique sets these each battle.
+  move: null, // special technique in progress (heavy, C move, counter, chase), null for a plain light
+  charge: null, // heavy charge while I is held: { t, released, air, chain }
+  rollQueued: 0, // Y was pressed and the roll starts on the next step
+  roll: 0, // time left in the roll
+  rollCool: 0, // time before the next roll
+  rollDir: 0, // direction of the roll
+  evade: 0, // invulnerable part of the roll
+  recovered: false, // the current roll is an ukemi out of a hit
+  parryWindow: 0, // time left for a hit to count as a perfect parry
+  parryCool: 0, // time before raising the guard opens a new parry window
+  counterWindow: 0, // time left to press J for the counter after a perfect parry
+  chaseWindow: 0, // time left to press J and chase a launched enemy into the air
+  // Hit reactions and attack steering. resetHurt sets these each battle.
+  stun: 0, // time left staggered on the ground
+  down: 0, // time left knocked down
+  fall: false, // knocked into the air and not yet landed
+  aimKey: 0, // movement keys held while attacking, 0 when none
+  aimDir: null, // camera-relative facing those keys ask for
 };
+
+export function resetTechnique() {
+  Object.assign(fighter, {
+    move: null,
+    charge: null,
+    rollQueued: 0,
+    roll: 0,
+    rollCool: 0,
+    rollDir: 0,
+    evade: 0,
+    recovered: false,
+    parryWindow: 0,
+    parryCool: 0,
+    counterWindow: 0,
+    chaseWindow: 0,
+  });
+}
+
+export function resetHurt() {
+  Object.assign(fighter, { stun: 0, down: 0, fall: false, aimKey: 0, aimDir: null });
+}

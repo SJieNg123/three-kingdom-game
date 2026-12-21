@@ -148,7 +148,13 @@ function impact22(m, big) {
 }
 function knock(big) {
   let m =
-    guest >= 5 ? (big ? attack22(true) : art16.move || attack22(false)) : big ? null : art16.move;
+    guest >= 5
+      ? big
+        ? attack22(true)
+        : fighter.move || attack22(false)
+      : big
+        ? null
+        : fighter.move;
   let n = 0,
     r = m
       ? m.r
