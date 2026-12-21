@@ -146,6 +146,15 @@ function impact22(m, big) {
   }
   if (lastPulse22()) sfx('boom');
 }
+// The hero's feet: above the ground while jumping or riding, on the wall walk
+// after climbing.
+function heroFeet() {
+  return fighter.jumpY + ride + climbY;
+}
+// How far up or down the hero's current strike reaches. Huang Zhong shoots.
+function strikeBand(big) {
+  return guest === 7 ? REACH.ranged : big ? REACH.musou : REACH.melee;
+}
 function knock(big) {
   let m =
     guest >= 5
@@ -210,7 +219,8 @@ function knock(big) {
         ? !within16(m, e)
         : d > r ||
           (!big && (scholar ? !inFan(p, e, fighter.streak) : !finale && !facing19(e))) ||
-          (!big && (e.y > 2.54 || (e.mode === 1 && e.clock < 0.24)))
+          !withinHeight(heroFeet(), e.y, strikeBand(big)) ||
+          (!big && e.mode === 1 && e.clock < 0.24)
     )
       continue;
     let guarded17 = e.guard > 0 && (e.kind !== IRON23 || front23(e, p));

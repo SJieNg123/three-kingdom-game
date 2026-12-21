@@ -221,7 +221,8 @@ function siegeAttack(r, damage, radial = false, large = false) {
   function reaches(l, d, y = 0) {
     let t = outward(g, l, d);
     return (
-      hypot(t.x - p.x, t.z - p.z, y - fighter.jumpY - ride) <= r &&
+      hypot(t.x - p.x, t.z - p.z) <= r &&
+      withinHeight(heroFeet(), y, strikeBand(large)) &&
       (guest === 7
         ? large || within16(fighter.move || attack22(false), t)
         : !scholar || radial || inFan(p, t, fighter.streak))

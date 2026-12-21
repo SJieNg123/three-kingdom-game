@@ -219,7 +219,7 @@ function championPose(g) {
     : g.knockTime > 0
       ? smooth(g.knockAge / 0.46) * smooth(g.knockTime / 0.29)
       : 0;
-  let h = g.airTime > 0 && !dead ? 3.12 * sin(PI * clamp(g.knockAge / 1.15)) : 0;
+  let h = dead ? 0 : airHeight(g);
   if (r.id !== id || r.dark !== g.dark > 0) {
     r.id = id;
     r.dark = g.dark > 0;
@@ -416,11 +416,7 @@ function poseOfficer() {
     let f = smooth(g.knockAge / 0.46) * smooth(g.knockTime / 0.29);
     pivot.rotation.x = f * 1.53;
     pivot.position.y =
-      1.012 -
-      0.72 * f +
-      (g.airTime > 0
-        ? 3.12 * sin(PI * clamp(g.knockAge / 1.15))
-        : 0.36 * sin(PI * clamp(g.knockAge / 0.46)));
+      1.012 - 0.72 * f + (g.airTime > 0 ? airHeight(g) : 0.36 * sin(PI * clamp(g.knockAge / 0.46)));
   }
   let w = weapons[g.kind];
   weapons.forEach((x) => (x.visible = x === w && tuck < 0.45));
@@ -504,6 +500,10 @@ function makeOfficer(rank, female = rand() < 0.5, kind = pick([SPEAR, SWORD, BOW
     notice: 4.5,
     body: officerBody(kind, null),
   };
+}
+// How high a launched officer's feet are; 0 on the ground.
+function airHeight(g) {
+  return g.airTime > 0 ? 3.12 * sin(PI * clamp(g.knockAge / 1.15)) : 0;
 }
 // Roll and guard state, run by the shared combat rules.
 function officerBody(kind, champion) {
@@ -665,6 +665,7 @@ function officerHit(big, radius, m = null) {
     roundEnd ||
     broken ||
     hypot(p.x - g.x, p.z - g.z) > radius ||
+    !withinHeight(heroFeet(), airHeight(g), strikeBand(big)) ||
     g.body.evade > 0
   )
     return 0;
