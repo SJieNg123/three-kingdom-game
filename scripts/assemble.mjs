@@ -37,6 +37,8 @@ function insert(text, token, content) {
 }
 
 const battleDir = fileURLToPath(new URL('../src/battle/', import.meta.url));
+// Where the test server serves three.js for the unbundled strict build.
+const THREE = './node_modules/three/build/three.module.min.js';
 
 // esbuild bundles three.js and src/core into one script. Bundling turns top-level
 // let and const into var, so reading a name before its declaration runs yields
@@ -60,10 +62,7 @@ async function bundle(code, debug) {
 function native(code) {
   const imports = [];
   const body = code.replace(/^import\b[^;]*?\sfrom\s*'([^']+)';\n?/gm, (all, spec) => {
-    const target =
-      spec === 'three'
-        ? './node_modules/three/build/three.module.min.js'
-        : './' + posix.join('src/battle', spec);
+    const target = spec === 'three' ? THREE : './' + posix.join('src/battle', spec);
     imports.push(all.replace("'" + spec + "'", "'" + target + "'"));
     return '';
   });
@@ -97,7 +96,11 @@ export async function assemble({ debug = false, test = '', web = false, strict =
         '<link rel="stylesheet" href="game.css' + v(css) + '">',
       ),
       '<!-- SCRIPTS -->',
-      '<script type="module" src="battle.js' +
+      // Unbundled modules import three by name, which an import map resolves.
+      (strict
+        ? '<script type="importmap">' + JSON.stringify({ imports: { three: THREE } }) + '</script>'
+        : '') +
+        '<script type="module" src="battle.js' +
         v(battle) +
         '"></script><script type="module" src="menu.js' +
         v(menu) +
