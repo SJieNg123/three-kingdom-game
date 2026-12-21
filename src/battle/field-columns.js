@@ -86,7 +86,7 @@ function fieldRanks252(dt) {
           if (e.charge) {
             const prev = e.charge;
             e.charge += dt * e.will;
-            if (prev < 0.47 && e.charge >= 0.47 && range < e.reach + 0.42 && jumpY < 1.3)
+            if (prev < 0.47 && e.charge >= 0.47 && range < e.reach + 0.42 && fighter.jumpY < 1.3)
               hurtHero(e.atk);
             if (e.charge > 0.76) {
               e.charge = 0;

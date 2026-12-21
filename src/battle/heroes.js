@@ -113,14 +113,7 @@ silkNormal.color.set('#96f6c6');
 silkDark.color.set('#c190ff');
 silkDark.emissive.set('#21083b');
 const luTorso = body.children.find((o) => o.isMesh && o !== cape);
-let scholar = false,
-  running = false,
-  blocking = false,
-  guardLeft = 0,
-  guardBroken = false,
-  runLocked = false,
-  guardPose = 0,
-  guardGlow = 0;
+let scholar = false;
 let qinTail = 0,
   songIndex = 0,
   exposed = 0,
@@ -662,19 +655,27 @@ function dress22() {
 }
 function motion22() {
   if (guest < 5 || climb || art16.roll || hurtState19()) return;
-  const t = attack ? clamp(1 - attack / swing) : 0,
+  const t = fighter.attack ? clamp(1 - fighter.attack / fighter.swing) : 0,
     b = ult >= 0 ? sin(PI * clamp(ult / 1.63)) : 0;
   const f = sin(t * PI),
-    swinging = streak === 4 || art16.move?.span === TAU;
+    swinging = fighter.streak === 4 || art16.move?.span === TAU;
   if (guest === 7) {
-    let draw = art16.hold ? 0.95 : attack ? smooth(t / 0.24) * (1 - smooth((t - 0.26) / 0.1)) : b;
+    let draw = art16.hold
+      ? 0.95
+      : fighter.attack
+        ? smooth(t / 0.24) * (1 - smooth((t - 0.26) / 0.1))
+        : b;
     body.rotation.y = 0.49 + 0.16 * draw;
     head.rotation.y = -body.rotation.y;
-    arms[1].arm.rotation.set(1.26 + 0.14 * draw - 0.42 * guardPose, -0.42, 0.14);
+    arms[1].arm.rotation.set(1.26 + 0.14 * draw - 0.42 * fighter.guardPose, -0.42, 0.14);
     arms[1].elbow.rotation.x = 0.29 + 0.09 * draw;
     arms[0].arm.rotation.set(0.87 - 0.53 * draw, -0.28, -0.35);
     arms[0].elbow.rotation.x = 1.16 + 0.85 * draw;
-    halberd.rotation.set(-b * 0.95, -body.rotation.y, 0.34 - 0.34 * draw + 0.97 * guardPose);
+    halberd.rotation.set(
+      -b * 0.95,
+      -body.rotation.y,
+      0.34 - 0.34 * draw + 0.97 * fighter.guardPose,
+    );
     for (const { seg, s } of strings22) {
       let a = v(0, s * 1.19, 0.38 - 0.17 * sin(PI * 1.65)),
         d = v(0, 0, 0.56 + 0.52 * draw);
@@ -685,7 +686,7 @@ function motion22() {
   } else if (guest === 5 && ult >= 0) {
     body.rotation.y = TAU * smooth(ult / 1.53) * 3;
     halberd.rotation.set(0.1, 0.42, 0.18 + 0.31 * cos(ult * 14));
-  } else if (guest === 5 && attack && !swinging && !art16.move?.type) {
+  } else if (guest === 5 && fighter.attack && !swinging && !art16.move?.type) {
     body.rotation.y = -0.28 * f;
     const thrust = sin(PI * smooth(t / 0.79));
     arms[1].arm.rotation.set(0.31 + thrust * 0.99, 0, 0.34);
@@ -697,7 +698,7 @@ function motion22() {
       arms[0].arm.rotation.x = 1.95 * b;
       arms[1].arm.rotation.x = 1.76 * b;
       halberd.rotation.z = 1.22 * b;
-    } else if (attack) body.rotation.x -= 0.29 * f;
+    } else if (fighter.attack) body.rotation.x -= 0.29 * f;
   }
   halberd.position.copy(
     v(0, -0.38, 0)

@@ -5,7 +5,7 @@ function officerHUD() {
   $('officerPanel').hidden = !g || (!alive && (g.health > 0 || g.notice <= 0));
   $('rout').hidden = morale <= 0;
   if (morale > 0) $('rout').textContent = '敵軍士氣低落　' + Math.ceil(morale) + ' 秒';
-  $('jump').classList.toggle('down', jumpY > 0);
+  $('jump').classList.toggle('down', fighter.jumpY > 0);
   $('officerTag').hidden = !alive;
   if (!g) return;
   $('officerTitle').textContent =
@@ -96,7 +96,7 @@ function resetEncounter() {
   general = null;
   targetRing.visible = false;
   entryTime = 1.6;
-  cutTime = morale = jumpBuffer = jumpY = jumpV = landTime = airSlash = 0;
+  cutTime = morale = fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = landTime = airSlash = 0;
   for (let c of flashes) c.life = 0;
 }
 const lines = new Model();

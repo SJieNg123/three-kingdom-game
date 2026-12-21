@@ -139,12 +139,12 @@ function drawArts(dt) {
   if (general?.exposed > 0 && general.health > 0 && !obstruct17(general))
     put(weakenMarks, count++, general.x, 2.56, general.z, 0.11, 0.21, 0.11, null);
   flush(weakenMarks, count);
-  barrier.visible = hero.visible && (blocking || guardGlow > 0);
+  barrier.visible = hero.visible && (fighter.blocking || fighter.guardGlow > 0);
   if (barrier.visible) {
     barrier.rotation.y = p.dir + PI;
-    barrier.position.set(p.x, jumpY + 1.17 + 0.86 * ride, p.z);
+    barrier.position.set(p.x, fighter.jumpY + 1.17 + 0.86 * ride, p.z);
     barrier.scale.set(1.08, 1.27, 1.2 + 0.48 * ride);
-    barrier.material.opacity = 0.125 + 0.33 * clamp(guardGlow * 6);
+    barrier.material.opacity = 0.125 + 0.33 * clamp(fighter.guardGlow * 6);
   }
 }
 function pluck(index) {
@@ -281,66 +281,78 @@ function captainDefense(g) {
   return g.def * (g.exposed > 0 ? 0.75 : 1) * (g.dark > 0 ? 1.3 : 1);
 }
 function interruptRun() {
-  if (keys.has('ShiftLeft') || keys.has('ShiftRight')) runLocked = true;
-  running = false;
-  blocking = false;
+  if (keys.has('ShiftLeft') || keys.has('ShiftRight')) fighter.runLocked = true;
+  fighter.running = false;
+  fighter.blocking = false;
 }
 function blockHit(ranged) {
-  if (!blocking) return false;
+  if (!fighter.blocking) return false;
   let cost = ranged ? 1 : 2;
-  if (guardLeft < cost) {
-    guardBroken = true;
-    blocking = false;
-    guardLeft = 0;
+  if (fighter.guardLeft < cost) {
+    fighter.guardBroken = true;
+    fighter.blocking = false;
+    fighter.guardLeft = 0;
     return false;
   }
   if (bout) parry12();
   else parry16();
-  guardLeft -= cost;
-  guardGlow = 0.19;
-  clash(p, 1.48 + jumpY + ride);
-  if (!guardLeft) {
-    blocking = false;
-    guardBroken = true;
+  fighter.guardLeft -= cost;
+  fighter.guardGlow = 0.19;
+  clash(p, 1.48 + fighter.jumpY + ride);
+  if (!fighter.guardLeft) {
+    fighter.blocking = false;
+    fighter.guardBroken = true;
   }
   return true;
 }
 function stance(dt) {
   if (bout) demoGuard12();
   let guarding = keys.has('KeyN') || bout?.autoGuard;
-  guardGlow = max(0, guardGlow - dt);
+  fighter.guardGlow = max(0, fighter.guardGlow - dt);
   if (!guarding) {
-    guardBroken = false;
-    guardLeft = 0;
+    fighter.guardBroken = false;
+    fighter.guardLeft = 0;
   }
-  if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) runLocked = false;
-  blocking =
+  if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) fighter.runLocked = false;
+  fighter.blocking =
     !hurtState19() &&
     !art16.roll &&
     !art16.hold &&
     !!guarding &&
-    !guardBroken &&
-    guardLeft > 0 &&
-    attack <= 0 &&
+    !fighter.guardBroken &&
+    fighter.guardLeft > 0 &&
+    fighter.attack <= 0 &&
     ult < 0 &&
     !cutTime &&
     !roundEnd;
-  guardPose = lerp(guardPose, +blocking, 1 - Math.exp(-22 * dt));
+  fighter.guardPose = lerp(fighter.guardPose, +fighter.blocking, 1 - Math.exp(-22 * dt));
 }
 function actionHUD() {
-  $('runHint').classList.toggle('down', running);
-  $('guardHint').classList.toggle('down', blocking);
+  $('runHint').classList.toggle('down', fighter.running);
+  $('guardHint').classList.toggle('down', fighter.blocking);
   $('guardMeter').hidden = !(keys.has('KeyN') || bout?.autoGuard) || cutTime > 0;
-  $('guardMeter').classList.toggle('spent', guardBroken);
-  $('guardText').textContent = guardBroken ? '格擋耗盡　鬆開 N' : blocking ? '防禦' : '待防禦';
-  for (let i = 0; i < 6; i++) $('guardSlots').children[i].classList.toggle('filled', i < guardLeft);
+  $('guardMeter').classList.toggle('spent', fighter.guardBroken);
+  $('guardText').textContent = fighter.guardBroken
+    ? '格擋耗盡　鬆開 N'
+    : fighter.blocking
+      ? '防禦'
+      : '待防禦';
+  for (let i = 0; i < 6; i++)
+    $('guardSlots').children[i].classList.toggle('filled', i < fighter.guardLeft);
   $('weak').hidden = exposed <= 0;
   $('qinCount').hidden = !scholar || (ult < 0 && !qinTail);
   $('qinCount').textContent = '琴音　' + '◆'.repeat(songIndex) + '◇'.repeat(6 - songIndex);
 }
 function resetArts() {
-  running = blocking = guardBroken = runLocked = false;
-  guardLeft = guardGlow = guardPose = songIndex = exposed = blown = qinTail = 0;
+  fighter.running = fighter.blocking = fighter.guardBroken = fighter.runLocked = false;
+  fighter.guardLeft =
+    fighter.guardGlow =
+    fighter.guardPose =
+    songIndex =
+    exposed =
+    blown =
+    qinTail =
+      0;
   for (let q of squalls) {
     q.life = 0;
     q.sheet.visible = false;
@@ -351,7 +363,7 @@ function resetArts() {
 function hurtHero(value, ranged = false, pulse = false, projectile = false) {
   if (ult >= 0 || roundEnd || cutTime > 0 || art16.fade > 0) return false;
   if (!pulse && blockHit(ranged)) return false;
-  if (!pulse && invul > 0) return false;
+  if (!pulse && fighter.invul > 0) return false;
   if (projectile && mod19(4)) value *= 0.9;
   let oldHP = hp;
   hp = max(
@@ -366,7 +378,7 @@ function hurtHero(value, ranged = false, pulse = false, projectile = false) {
   brink17(oldHP);
   hurt = 0.76;
   if (!pulse) stagger19();
-  invul = bout ? 0.39 : 1.55;
+  fighter.invul = bout ? 0.39 : 1.55;
   shake = 0.086;
   sfx('hit');
   energy = min(100, energy + 8);

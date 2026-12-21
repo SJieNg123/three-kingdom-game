@@ -22,7 +22,11 @@ function hurtState19() {
 }
 function timing19() {
   let a = war19;
-  return a.fall ? jumpV < 0 && jumpY < 1.45 : a.down > 0 ? a.down > 0.49 : a.stun > 0.13;
+  return a.fall
+    ? fighter.jumpV < 0 && fighter.jumpY < 1.45
+    : a.down > 0
+      ? a.down > 0.49
+      : a.stun > 0.13;
 }
 function stagger19(air = false) {
   if (!hp || roundEnd || bout?.done || (!air && (mounted || hurtState19() || art16.roll))) return;
@@ -34,15 +38,15 @@ function stagger19(air = false) {
   }
   war19.stun = air ? 0 : 0.36;
   cancel16();
-  attack = jumpBuffer = jbuf = kbuf = 0;
-  blocking = running = false;
+  fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = 0;
+  fighter.blocking = fighter.running = false;
 }
 function recover19() {
   if (!timing19() || mounted || art16.roll) return;
   let dir = aim19() ?? p.dir;
   war19.fall = false;
   war19.down = war19.stun = blown = 0;
-  art16.cool = jumpV = jumpY = 0;
+  art16.cool = fighter.jumpV = fighter.jumpY = 0;
   tumble16(-sin(dir), -cos(dir));
   art16.roll = 0.32;
   art16.fade = 0.12;
@@ -52,7 +56,7 @@ function recover19() {
 }
 function pose19() {
   if (!hurtState19()) return;
-  let f = war19.fall ? clamp((10 - jumpV) / 12) : smooth(war19.down / 0.35),
+  let f = war19.fall ? clamp((10 - fighter.jumpV) / 12) : smooth(war19.down / 0.35),
     s = sin((war19.stun * PI) / 0.36);
   hero.rotation.x = -1.47 * f;
   hero.position.y += 0.29 * f;
@@ -82,8 +86,8 @@ function officerEvade19(g, dt) {
     return false;
   let hitWindow = g.knockTime > 0 ? g.knockAge >= 0.98 && g.knockAge < 1.35 : g.flinch > 0.65;
   let threatened =
-    attack > 0 &&
-    !hit &&
+    fighter.attack > 0 &&
+    !fighter.hit &&
     !g.knockTime &&
     dirDistance(g, p) < (scholar ? 11 : 6) &&
     (p.x - g.x) * sin(p.dir) + (p.z - g.z) * cos(p.dir) > 0;

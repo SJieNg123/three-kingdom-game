@@ -298,7 +298,7 @@ function impact17(e, m, big, blocked, boss) {
     }
   }
   if (e.health <= 0) return;
-  if (scholar && !m && streak === 4) {
+  if (scholar && !m && fighter.streak === 4) {
     a.trait = 4;
     e.exposed = max(4, e.exposed || 0);
   }

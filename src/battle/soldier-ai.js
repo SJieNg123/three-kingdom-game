@@ -128,7 +128,7 @@ function special23(e, t, d, urge, dt) {
         if (a >= -0.42 && a < 1.47 && abs(dx * z - dz * x) < 1.01) {
           e.struck23 = true;
           if (target !== p) hurtFriend(target, offensive(e) * 3.6, e);
-          else if (jumpY < 1.32 && hurtHero(offensive(e) * 1.35)) {
+          else if (fighter.jumpY < 1.32 && hurtHero(offensive(e) * 1.35)) {
             blown = 0.29;
             blowX = x * 12;
             blowZ = z * 12;
@@ -171,7 +171,7 @@ function special23(e, t, d, urge, dt) {
           '#deb780',
         );
       note(98, 24, 0.25, 0.21, 0, 0.34);
-      if (jumpY < 0.87 && dirDistance(o, p) < 1.87) hurtHero(offensive(e) * 1.29);
+      if (fighter.jumpY < 0.87 && dirDistance(o, p) < 1.87) hurtHero(offensive(e) * 1.29);
       for (let s of friendly)
         if (activeFriend(s) && dirDistance(o, s) < 1.87) hurtFriend(s, offensive(e) * 2.7, e);
       release23(e, 2.34);
@@ -247,7 +247,7 @@ function actionAI(e, dt) {
           }
         } else if (d < e.reach + 0.26) {
           if (target !== p) hurtFriend(target, offensive(e) * 2.6, e);
-          else if (jumpY < 1.27) hurtHero(offensive(e));
+          else if (fighter.jumpY < 1.27) hurtHero(offensive(e));
         }
       }
       if (e.charge >= cycle) {
@@ -273,7 +273,7 @@ function actionAI(e, dt) {
   if (charging13(town.red) && !ranged && d < 1.93 && e.stamp13 !== town.red.stamp13) {
     e.stamp13 = town.red.stamp13;
     if (target !== p) hurtFriend(target, offensive(e) * 2.2, e);
-    else if (jumpY < 1.14 && hurtHero(offensive(e) * 1.32)) {
+    else if (fighter.jumpY < 1.14 && hurtHero(offensive(e) * 1.32)) {
       blown = 0.24;
       blowX = (-dx / d) * 10;
       blowZ = (-dz / d) * 10;

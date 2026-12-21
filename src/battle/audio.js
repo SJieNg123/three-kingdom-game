@@ -99,9 +99,7 @@ function drums() {
   }
 }
 const keys = new Set();
-let jbuf = 0,
-  kbuf = 0,
-  autoClock = 0,
+let autoClock = 0,
   roundEnd = 0,
   airborne = 0,
   gate = false,

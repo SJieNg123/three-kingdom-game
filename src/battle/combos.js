@@ -112,7 +112,7 @@ function guard16() {
     readyGuard12();
     return;
   }
-  attack = jbuf = 0;
+  fighter.attack = fighter.jbuf = 0;
   a.move = null;
   if (!a.lock) {
     a.parry = 0.22;
@@ -127,7 +127,7 @@ function parry16() {
   a.parries++;
   parry17();
   energy = min(100, energy + 12);
-  invul = max(invul, 0.32);
+  fighter.invul = max(fighter.invul, 0.32);
   shake = 0.092;
   hitStop = 0.09;
   call16('完美格擋', 0.56);
@@ -137,7 +137,7 @@ function parry16() {
     emit(
       0,
       p.x,
-      jumpY + ride + 1.38,
+      fighter.jumpY + ride + 1.38,
       p.z,
       rand(-7, 7),
       rand(-1, 9),
@@ -152,7 +152,7 @@ function clock16(dt) {
   let a = art16;
   for (let k of ['cool', 'roll', 'fade', 'parry', 'reply', 'lock', 'aim', 'linger'])
     a[k] = max(0, a[k] - dt);
-  if (!attack) a.move = null;
+  if (!fighter.attack) a.move = null;
   if (ult >= 0 || blown > 0 || roundEnd || cutTime) {
     release16();
     a.roll = a.fade = 0;
@@ -181,8 +181,8 @@ function press16(k) {
       a.hold = {
         t: 0,
         released: false,
-        air: jumpY > 0 || jumpBuffer > 0,
-        chain: step > 0 ? streak : 0,
+        air: fighter.jumpY > 0 || fighter.jumpBuffer > 0,
+        chain: fighter.step > 0 ? fighter.streak : 0,
       };
       interruptRun();
     }
@@ -191,7 +191,7 @@ function press16(k) {
       call16('下馬後可翻滾');
       return;
     }
-    if (a.cool || jumpY > 0 || jumpBuffer) return;
+    if (a.cool || fighter.jumpY > 0 || fighter.jumpBuffer) return;
     a.dodge = 1;
     a.hold = null;
   }
@@ -199,7 +199,7 @@ function press16(k) {
 function tumble16(x, z) {
   let a = art16;
   a.dodge = 0;
-  if (mounted || jumpY > 0 || a.cool) return;
+  if (mounted || fighter.jumpY > 0 || a.cool) return;
   a.dir = hypot(x, z) > 0.01 ? atan2(-x, -z) : p.dir;
   interruptRun();
   a.hold = a.move = null;
@@ -208,8 +208,14 @@ function tumble16(x, z) {
   a.fade = 0.3;
   a.cool = 1.32;
   a.parry = a.aim = 0;
-  attack = step = jumpBuffer = jbuf = kbuf = streak = 0;
-  guardPose = 0;
+  fighter.attack =
+    fighter.step =
+    fighter.jumpBuffer =
+    fighter.jbuf =
+    fighter.kbuf =
+    fighter.streak =
+      0;
+  fighter.guardPose = 0;
   call16('翻滾閃避', 0.42);
   note(430, 65, 0.34, 0.28, 0, 1.6);
 }
@@ -360,27 +366,27 @@ function launch16(m) {
   let a = art16;
   interruptRun();
   a.parry = 0;
-  guardPose = 0;
+  fighter.guardPose = 0;
   a.move = m;
   a.hold = null;
   war19.action++;
-  attack = swing = m.length;
-  hit = false;
-  jbuf = 0;
+  fighter.attack = fighter.swing = m.length;
+  fighter.hit = false;
+  fighter.jbuf = 0;
   if (m.type < 8) {
-    streak = 0;
-    step = 0;
+    fighter.streak = 0;
+    fighter.step = 0;
   }
   if (m.type === 5) {
     a.aim = 0;
     if (!mounted) {
-      jumpY = max(0.05, jumpY);
-      jumpV = jumpY < 0.22 ? 8.8 : 2.25;
+      fighter.jumpY = max(0.05, fighter.jumpY);
+      fighter.jumpV = fighter.jumpY < 0.22 ? 8.8 : 2.25;
     }
     a.chases++;
   }
   if (m.type === 6) {
-    jumpV = -15;
+    fighter.jumpV = -15;
     airSlash = 0;
   }
   if (m.type <= 3 || m.type === 6) a.heavies++;
@@ -391,13 +397,18 @@ function launch16(m) {
 function start16(strike, x, z) {
   let a = art16,
     q = a.hold;
-  if (q && q.air && !jumpY && !jumpBuffer) q.air = false;
-  if (q && (q.released || q.air) && !(jbuf > 0 && !streak && !q.air)) {
+  if (q && q.air && !fighter.jumpY && !fighter.jumpBuffer) q.air = false;
+  if (q && (q.released || q.air) && !(fighter.jbuf > 0 && !fighter.streak && !q.air)) {
     let idx = q.air ? 6 : min(q.chain, 3);
     launch16(technique16(idx, q.t >= 0.799 && !q.air));
     return;
   }
-  if (!strike || (q && !jbuf) || (blocking && !jbuf && !a.reply && !bout?.counter)) return;
+  if (
+    !strike ||
+    (q && !fighter.jbuf) ||
+    (fighter.blocking && !fighter.jbuf && !a.reply && !bout?.counter)
+  )
+    return;
   if (!bout && a.reply) {
     a.reply = 0;
     launch16(technique16(7));
@@ -412,10 +423,10 @@ function start16(strike, x, z) {
   if (
     automatic &&
     !gate &&
-    !jumpY &&
+    !fighter.jumpY &&
     !bout &&
-    step > 0 &&
-    streak === 2 &&
+    fighter.step > 0 &&
+    fighter.streak === 2 &&
     time >= a.autoAt &&
     !contested(town)
   ) {
@@ -423,49 +434,49 @@ function start16(strike, x, z) {
     launch16(technique16(2));
     return;
   }
-  if (running && !mounted && jumpY === 0 && hypot(x, z) > 0.01) {
+  if (fighter.running && !mounted && fighter.jumpY === 0 && hypot(x, z) > 0.01) {
     p.dir = atan2(-x, -z);
     launch16(technique16(4));
     return;
   }
   interruptRun();
   a.parry = 0;
-  streak = step > 0 ? (streak % cap16()) + 1 : 1;
-  step = 0.96;
-  if (q) q.chain = streak;
-  a.peak = max(a.peak, streak);
-  if (streak === 6 || streak === 8) {
-    launch16(technique16(streak === 6 ? 8 : 9));
+  fighter.streak = fighter.step > 0 ? (fighter.streak % cap16()) + 1 : 1;
+  fighter.step = 0.96;
+  if (q) q.chain = fighter.streak;
+  a.peak = max(a.peak, fighter.streak);
+  if (fighter.streak === 6 || fighter.streak === 8) {
+    launch16(technique16(fighter.streak === 6 ? 8 : 9));
     return;
   }
   a.move = null;
   war19.action++;
-  attack = swing =
+  fighter.attack = fighter.swing =
     guest === 5
-      ? streak === 4
+      ? fighter.streak === 4
         ? 0.485
         : 0.317
       : guest === 6
-        ? streak === 4
+        ? fighter.streak === 4
           ? 0.72
           : 0.524
         : guest === 7
-          ? streak === 4
+          ? fighter.streak === 4
             ? 0.55
             : 0.39
-          : streak === 4
+          : fighter.streak === 4
             ? 0.62
-            : streak > 4
+            : fighter.streak > 4
               ? 0.337
               : 0.412;
-  hit = false;
-  jbuf = 0;
+  fighter.hit = false;
+  fighter.jbuf = 0;
   sfx('swish');
 }
 function motion16(dt, x, z) {
   let a = art16,
     m = a.move;
-  if ((attack > 0 || a.hold) && !a.roll && ult < 0) {
+  if ((fighter.attack > 0 || a.hold) && !a.roll && ult < 0) {
     let turn = aim19();
     if (turn !== null) {
       p.dir = turn;
@@ -483,8 +494,8 @@ function motion16(dt, x, z) {
     dist = dt * (a.recover ? 7 : 6.7 + 9.3 * sin(PI * u));
     x = z = 0;
     if (rand() < 0.45) emit(2, p.x, 0.16, p.z, 0, 0.81, 0, 0.31, 0.94, '#bf9766');
-  } else if (m && attack > 0 && m.travel && !mounted) {
-    let v = smooth(clamp((1 - attack / swing) / 0.42));
+  } else if (m && fighter.attack > 0 && m.travel && !mounted) {
+    let v = smooth(clamp((1 - fighter.attack / fighter.swing) / 0.42));
     dist = m.travel * (v - m.progress);
     m.progress = v;
     dir = m.dir;
@@ -496,7 +507,7 @@ function motion16(dt, x, z) {
     if (onWall25() || onField(nx, p.z)) p.x = nx;
     if (onWall25() || onField(p.x, nz)) p.z = nz;
     if (bout) border12(p);
-    if (m?.travel && !hit && !a.roll) {
+    if (m?.travel && !fighter.hit && !a.roll) {
       m.path ??= new Set();
       let touch = (e) => {
         if (e && e.health > 0 && !e.rollTime && dirDistance(p, e) < 1.8) m.path.add(e);
@@ -564,7 +575,7 @@ function onContact16(m, e, boss) {
 }
 function impact16(m) {
   let color = m.kind === 'dark' ? '#c48cff' : school16().color;
-  let y = jumpY + ride * 0.81;
+  let y = fighter.jumpY + ride * 0.81;
   gust(p, m.r, m.span, m.kind, y);
   if (m.charged || [3, 6, 9].includes(m.type)) {
     gust(p, m.r * 0.77, TAU, m.kind === 'wind' ? 'song' : m.kind, 0.68);
@@ -616,7 +627,7 @@ function pose16() {
       elbow.rotation.x = 1.66;
     }
     halberd.rotation.set(0, 0, 1.48);
-  } else if (a.hold && !attack) {
+  } else if (a.hold && !fighter.attack) {
     let t = smooth(a.hold.t / 0.8),
       f = 0.42 + 0.58 * t;
     body.rotation.y -= f * 0.91;
@@ -628,8 +639,8 @@ function pose16() {
       elbow.rotation.x += f * 0.55;
     }
     halberd.rotation.set(-0.52 * f, -0.88 * f, scholar ? 0.74 : 0.06);
-  } else if (m && attack > 0 && ult < 0) {
-    let t = clamp(1 - attack / swing),
+  } else if (m && fighter.attack > 0 && ult < 0) {
+    let t = clamp(1 - fighter.attack / fighter.swing),
       u = sin(t * PI),
       sw = smooth((t - 0.03) / 0.71),
       f = m.type;
@@ -687,7 +698,7 @@ function light16(dt) {
   let a = art16,
     q = a.hold,
     hue = demon ? '#c577ff' : school16().color;
-  pulse16.visible = !!(q && q.t > 0.115 && !attack && ult < 0 && !cutTime);
+  pulse16.visible = !!(q && q.t > 0.115 && !fighter.attack && ult < 0 && !cutTime);
   if (!pulse16.visible) return;
   let k = clamp(q.t / 0.8),
     r = 2.6 - 1.45 * k + 0.066 * cos(time * 14);
@@ -712,7 +723,7 @@ function hud16() {
     w = school16(),
     q = a.hold,
     reply = bout ? bout.counter : a.reply;
-  let now = step > 0 ? min(streak, t) : 0;
+  let now = fighter.step > 0 ? min(fighter.streak, t) : 0;
   $('form16').style.setProperty('--lit', demon ? '#d69aff' : w.color);
   $('stage16').textContent = ['四段', '六段', '八段'][t / 2 - 2];
   for (let i = 0; i < 8; i++) {
@@ -733,9 +744,9 @@ function hud16() {
         ? 'J　浮空追擊'
         : a.linger > 0
           ? a.tag
-          : jumpY > 0.04
+          : fighter.jumpY > 0.04
             ? 'I　' + w.names[6]
-            : running && !mounted
+            : fighter.running && !mounted
               ? 'J　' + w.names[4]
               : now
                 ? 'I　' + w.names[min(3, now)]
@@ -753,7 +764,7 @@ function hud16() {
   bar.style.transform =
     'scaleX(' + clamp(q ? q.t / 0.8 : reply ? reply / 2 : comboTime / 3.35) + ')';
   bar.style.background = q ? '#fff499' : reply ? '#7fefff' : 'var(--lit)';
-  $('strong16').classList.toggle('down', !!q || !!(a.move && attack));
+  $('strong16').classList.toggle('down', !!q || !!(a.move && fighter.attack));
   $('evade16').classList.toggle('down', a.roll > 0);
   $('evade16').classList.toggle('off16', a.cool > 0 || mounted);
   $('evade16').lastChild.nodeValue = mounted
@@ -779,7 +790,7 @@ function manual16(open) {
   a.open = open;
   release16();
   keys.clear();
-  jbuf = kbuf = jumpBuffer = 0;
+  fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();
   $('book16').hidden = !open;
   if (!open) {

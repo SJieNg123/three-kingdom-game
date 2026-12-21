@@ -28,7 +28,7 @@ function menu(title, info, end) {
   $('reset').classList.toggle('active', end);
   release16();
   keys.clear();
-  jbuf = kbuf = jumpBuffer = 0;
+  fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
 }
 function finish() {
   phase = 'end';
@@ -149,20 +149,20 @@ function restart(auto = false) {
     record =
     comboTime =
     pop =
-    streak =
-    step =
+    fighter.streak =
+    fighter.step =
     walk =
-    invul =
+    fighter.invul =
     speed =
-    attack =
+    fighter.attack =
     roundEnd =
     hitStop =
     shake =
     hurt =
     notify =
     flash =
-    jbuf =
-    kbuf =
+    fighter.jbuf =
+    fighter.kbuf =
       0;
   gate = broken = false;
   doorTime = 0;
@@ -394,19 +394,26 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   if (phase === 'ready' || automatic) mode(false);
   if (k === 'KeyN' && !keys.has('KeyN')) {
-    guardLeft = 6;
-    guardBroken = false;
+    fighter.guardLeft = 6;
+    fighter.guardBroken = false;
     guard16();
   }
-  if (k === 'ShiftLeft' || k === 'ShiftRight') runLocked = attack > 0 || ult >= 0;
+  if (k === 'ShiftLeft' || k === 'ShiftRight') fighter.runLocked = fighter.attack > 0 || ult >= 0;
   keys.add(k);
-  if (k === 'Space' && !hurtState19() && jumpY === 0 && !cutTime && !art16.roll && !art16.hold)
-    jumpBuffer = 0.14;
-  if (k === 'KeyJ') jbuf = 0.29;
+  if (
+    k === 'Space' &&
+    !hurtState19() &&
+    fighter.jumpY === 0 &&
+    !cutTime &&
+    !art16.roll &&
+    !art16.hold
+  )
+    fighter.jumpBuffer = 0.14;
+  if (k === 'KeyJ') fighter.jbuf = 0.29;
   if (k === 'KeyK') {
-    kbuf = 0.26;
+    fighter.kbuf = 0.26;
     if (demon && !(spirit17.recast && spirit17.awake)) {
-      kbuf = 0;
+      fighter.kbuf = 0;
       msg('魔化中');
     } else if (energy < 100 && ult < 0)
       msg(scholar ? '琴音蓄力中' : guan ? '魔化蓄力中' : '炎爆蓄力中');
@@ -416,13 +423,13 @@ addEventListener('keyup', (e) => {
   keys.delete(e.code);
   if (e.code === 'KeyI' && art16?.hold) art16.hold.released = true;
   if (e.code === 'KeyN') {
-    blocking = false;
-    guardBroken = false;
-    guardLeft = 0;
+    fighter.blocking = false;
+    fighter.guardBroken = false;
+    fighter.guardLeft = 0;
   }
   if (!keys.has('ShiftLeft') && !keys.has('ShiftRight')) {
-    running = false;
-    runLocked = false;
+    fighter.running = false;
+    fighter.runLocked = false;
   }
 });
 addEventListener('blur', () => {

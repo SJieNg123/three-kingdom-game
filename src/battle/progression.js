@@ -17,7 +17,7 @@ function rescue18() {
   if (hp > 0 || !tour18.alive || !skill18(1, 3)) return;
   tour18.alive = false;
   hp = 30;
-  invul = max(invul, 2);
+  fighter.invul = max(fighter.invul, 2);
   flash = 0.32;
   msg('不　屈　・　回復生命', 1.6);
   report('不屈發動　免死一次', 1);

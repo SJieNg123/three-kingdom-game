@@ -198,7 +198,7 @@ function lens(dt, realDt = dt) {
     ride * 1.7 -
     zoom * 4.66 +
     pull * 3.31 +
-    jumpY * (0.43 + 0.5 * zoom);
+    fighter.jumpY * (0.43 + 0.5 * zoom);
   let pitch =
     -0.186 -
     (contested(town) ? 0.073 : 0) +

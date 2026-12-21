@@ -277,7 +277,7 @@ function projectiles(dt) {
       arrowHit13(a);
       continue;
     }
-    if (jumpY < a.y && (a.x - p.x) ** 2 + (a.z - p.z) ** 2 < 0.52 ** 2) {
+    if (fighter.jumpY < a.y && (a.x - p.x) ** 2 + (a.z - p.z) ** 2 < 0.52 ** 2) {
       a.active = false;
       hurtHero(a.attack * (incident14(0) && !bout ? 0.5 : 1), true, false, true);
     }
@@ -464,7 +464,7 @@ function rockStep(dt) {
       r.u += dt / r.duration;
       if (r.u < 1) continue;
       r.live = false;
-      if (jumpY < 0.85 && hypot(p.x - r.tx, p.z - r.tz) < 1.85)
+      if (fighter.jumpY < 0.85 && hypot(p.x - r.tx, p.z - r.tz) < 1.85)
         hurtHero(r.power, true, false, true);
       if (hypot(p.x - r.tx, p.z - r.tz) < 6) {
         note(111, 32, 0.32, 0.52);

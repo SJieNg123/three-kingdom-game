@@ -36,21 +36,21 @@ function renderClashes(dt) {
 }
 function jumpStep(dt) {
   if (scholar && ult >= 0) {
-    jumpBuffer = jumpY = jumpV = landTime = 0;
+    fighter.jumpBuffer = fighter.jumpY = fighter.jumpV = landTime = 0;
     return;
   }
   landTime = max(0, landTime - dt);
-  if (jumpBuffer > 0 && jumpY <= 0 && jumpV === 0 && !roundEnd) {
-    jumpBuffer = 0;
-    jumpV = 8.88 * (mounted ? steed21.jump : 1);
+  if (fighter.jumpBuffer > 0 && fighter.jumpY <= 0 && fighter.jumpV === 0 && !roundEnd) {
+    fighter.jumpBuffer = 0;
+    fighter.jumpV = 8.88 * (mounted ? steed21.jump : 1);
     note(167, 713, 0.26, 0.32, 0, 1.25);
   }
-  jumpBuffer = max(0, jumpBuffer - dt);
-  if (jumpV === 0 && jumpY <= 0) return;
-  jumpY += jumpV * dt - 10.5 * dt * dt;
-  jumpV -= 21 * dt;
-  if (jumpY <= 0) {
-    jumpV = jumpY = 0;
+  fighter.jumpBuffer = max(0, fighter.jumpBuffer - dt);
+  if (fighter.jumpV === 0 && fighter.jumpY <= 0) return;
+  fighter.jumpY += fighter.jumpV * dt - 10.5 * dt * dt;
+  fighter.jumpV -= 21 * dt;
+  if (fighter.jumpY <= 0) {
+    fighter.jumpV = fighter.jumpY = 0;
     landTime = 0.17;
     if (war19.fall) {
       war19.fall = false;
@@ -88,7 +88,7 @@ function toggleRide() {
     return;
   }
   if (art16.roll || art16.hold) return;
-  if (cutTime > 0 || roundEnd || ult >= 0 || jumpY > 0 || phase !== 'play') return;
+  if (cutTime > 0 || roundEnd || ult >= 0 || fighter.jumpY > 0 || phase !== 'play') return;
   mounted = !mounted;
   runClock = 0;
   charging = false;
@@ -273,7 +273,7 @@ function rideStep(dt, ox, oz) {
     let phaseBefore = strideClock;
     strideClock += moved * 1.46;
     let hoof = Math.floor(strideClock / PI);
-    if (hoof !== Math.floor(phaseBefore / PI) && jumpY < 0.2) {
+    if (hoof !== Math.floor(phaseBefore / PI) && fighter.jumpY < 0.2) {
       note(123, 42, 0.158, 0.46);
       note(464, 131, 0.144, 0.31, 0.044, 1.68);
       for (let i of [-1, 1])
@@ -294,7 +294,7 @@ function rideStep(dt, ox, oz) {
       let ax = dx / moved,
         az = dz / moved;
       if (
-        jumpY < 0.85 &&
+        fighter.jumpY < 0.85 &&
         ((armyHere && !gate && !contested(town)) || enemies14() || fieldFoes252())
       )
         ram(ax, az);
@@ -302,8 +302,19 @@ function rideStep(dt, ox, oz) {
         for (let i of [-1, 1]) {
           let x = p.x - i * 0.58 * az,
             z = p.z + i * 0.58 * ax;
-          emit(0, x, 0.38 + jumpY, z, -ax * 8, rand(0.5, 2), -az * 8, 0.275, 0.049, '#ffbf3c');
-          emit(1, x, 0.28 + jumpY, z, -ax * 2, 0.23, -az * 2, 0.29, 1.13, '#ff5216');
+          emit(
+            0,
+            x,
+            0.38 + fighter.jumpY,
+            z,
+            -ax * 8,
+            rand(0.5, 2),
+            -az * 8,
+            0.275,
+            0.049,
+            '#ffbf3c',
+          );
+          emit(1, x, 0.28 + fighter.jumpY, z, -ax * 2, 0.23, -az * 2, 0.29, 1.13, '#ff5216');
         }
         hoofBeat = 0.028;
       }

@@ -17,7 +17,7 @@ function range22() {
 function attack22(big) {
   const z = guest === 5,
     f = guest === 6,
-    last = streak === 4;
+    last = fighter.streak === 4;
   let span = TAU,
     power = 1,
     r = 6,
@@ -35,14 +35,14 @@ function attack22(big) {
   } else if (z) {
     r = (last ? 8.1 : 9.8) + range22();
     power = last ? 2.76 : 1.53;
-    span = last ? TAU : streak === 3 ? PI * 0.94 : 0.99;
+    span = last ? TAU : fighter.streak === 3 ? PI * 0.94 : 0.99;
   } else if (f) {
     span = last ? TAU : PI * 1.36;
     r = last ? 8.85 : 6.75;
     power = last ? 3.4 : 1.51;
   } else {
     r = 19 + range22();
-    span = last ? PI * 1.28 : streak === 3 ? 1.56 : 0.92;
+    span = last ? PI * 1.28 : fighter.streak === 3 ? 1.56 : 0.92;
     power = last ? 2.4 : 1.16;
   }
   return {
@@ -52,7 +52,7 @@ function attack22(big) {
     span,
     power,
     kind,
-    pierce: big || last || (f && streak === 3),
+    pierce: big || last || (f && fighter.streak === 3),
   };
 }
 function bonus22(e, m) {
@@ -95,7 +95,7 @@ function volley22(m, big) {
       d,
       x: p.x,
       z: p.z,
-      y: 1.51 + jumpY + ride,
+      y: 1.51 + fighter.jumpY + ride,
     });
   }
   note(big ? 1600 : 1040, 174, 0.24, 0.18, 0, 0.52);
@@ -129,9 +129,9 @@ function renderVolley22(dt) {
 function impact22(m, big) {
   if (guest === 7) volley22(m, big);
   if (guest === 7 && !big) {
-    if (!m.normal) gust(p, m.r * 0.6, m.span, 'gold', jumpY + ride);
+    if (!m.normal) gust(p, m.r * 0.6, m.span, 'gold', fighter.jumpY + ride);
   } else if (big || m.normal)
-    gust(p, m.r, m.span, m.kind, big ? 0.22 + songIndex * 0.38 : 0.26 + jumpY + ride);
+    gust(p, m.r, m.span, m.kind, big ? 0.22 + songIndex * 0.38 : 0.26 + fighter.jumpY + ride);
   else impact16(m);
   if (!big) return;
   shake = lastPulse22() ? 0.208 : 0.089;
@@ -155,20 +155,21 @@ function knock(big) {
       : big
         ? (powered17() ? 17 : 12.95) * (!guan && skill18(0, 3) ? 1.25 : 1)
         : scholar
-          ? windReach[streak]
-          : streak === 4
+          ? windReach[fighter.streak]
+          : fighter.streak === 4
             ? 6.37
             : 5.13;
   if (guest >= 5) impact22(m, big);
   else if (m) impact16(m);
-  else if (scholar && !big) gust(p, r, windAngle[streak], 'wind', jumpY + ride * 0.82);
+  else if (scholar && !big)
+    gust(p, r, windAngle[fighter.streak], 'wind', fighter.jumpY + ride * 0.82);
   wx = p.x;
   wz = p.z;
   wd = p.dir;
-  wside = streak % 2 ? 1 : -1;
-  finale = guest >= 5 ? m.pierce : !!m || streak === 4;
+  wside = fighter.streak % 2 ? 1 : -1;
+  finale = guest >= 5 ? m.pierce : !!m || fighter.streak === 4;
   wave = 0;
-  airSlash = jumpY * 0.81 + ride * 0.77;
+  airSlash = fighter.jumpY * 0.81 + ride * 0.77;
   if (
     siegeAttack(
       r,
@@ -189,7 +190,7 @@ function knock(big) {
     !general ||
     (m
       ? within16(m, general)
-      : big || (scholar ? inFan(p, general, streak) : finale || facing19(general)))
+      : big || (scholar ? inFan(p, general, fighter.streak) : finale || facing19(general)))
   )
     n += officerHit(big, r, m);
   for (let e of targets14()) {
@@ -202,14 +203,18 @@ function knock(big) {
       m
         ? !within16(m, e)
         : d > r ||
-          (!big && (scholar ? !inFan(p, e, streak) : !finale && !facing19(e))) ||
+          (!big && (scholar ? !inFan(p, e, fighter.streak) : !finale && !facing19(e))) ||
           (!big && (e.y > 2.54 || (e.mode === 1 && e.clock < 0.24)))
     )
       continue;
     let guarded17 = e.guard > 0 && (e.kind !== IRON23 || front23(e, p));
     if (guarded17) clash(e, 1.22);
     let block =
-      guarded17 && !big && !finale && !powered17() && !(town?.red?.spirit < 40 && streak >= 2);
+      guarded17 &&
+      !big &&
+      !finale &&
+      !powered17() &&
+      !(town?.red?.spirit < 40 && fighter.streak >= 2);
     hitUI(e);
     n++;
     e.health -= dmg(

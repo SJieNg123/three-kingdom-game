@@ -10,14 +10,14 @@ window.runChecks = () => {
           JSON.stringify({
             extra,
             hp,
-            streak,
-            step,
-            attack,
-            blocking,
-            guardLeft,
-            guardBroken,
-            invul,
-            jumpY,
+            streak: fighter.streak,
+            step: fighter.step,
+            attack: fighter.attack,
+            blocking: fighter.blocking,
+            guardLeft: fighter.guardLeft,
+            guardBroken: fighter.guardBroken,
+            invul: fighter.invul,
+            jumpY: fighter.jumpY,
             move: art16.move && { type: art16.move.type, charged: art16.move.charged },
             hold: art16.hold,
             roll: art16.roll,
@@ -66,7 +66,7 @@ window.runChecks = () => {
     for (let i = 0; i < 4 && contested(town); i++) woundGate(town, town.siege.max, '兵刃');
     for (let a of missiles) a.active = false;
     tick(2);
-    invul = 0;
+    fighter.invul = 0;
     return enemies.some((e) => e.health > 0 && hypot(e.x - p.x, e.z - p.z) < 12);
   }
   // Move one plain spearman two steps in front of the hero.
@@ -85,24 +85,24 @@ window.runChecks = () => {
   ok('hero is Lu Bu', guest === 0 && !scholar && !guan);
   tap('KeyJ');
   tick(2);
-  ok('light starts chain', streak === 1 && attack > 0 && !art16.move);
+  ok('light starts chain', fighter.streak === 1 && fighter.attack > 0 && !art16.move);
   seconds(0.25);
   tap('KeyJ');
   tick(2);
-  ok('press during swing is buffered', streak === 1 && jbuf > 0);
+  ok('press during swing is buffered', fighter.streak === 1 && fighter.jbuf > 0);
   seconds(0.2);
-  ok('buffered press continues chain', streak === 2);
+  ok('buffered press continues chain', fighter.streak === 2);
   for (let n = 3; n <= 4; n++) {
     seconds(0.25);
     tap('KeyJ');
     seconds(0.2);
-    ok('light chain step ' + n, streak === n);
+    ok('light chain step ' + n, fighter.streak === n);
   }
   seconds(1.4);
-  ok('chain window expires', step <= 0 && attack === 0);
+  ok('chain window expires', fighter.step <= 0 && fighter.attack === 0);
   tap('KeyJ');
   tick(2);
-  ok('late press restarts chain', streak === 1);
+  ok('late press restarts chain', fighter.streak === 1);
 
   // ---- Light attack connects ----
   arena();
@@ -170,21 +170,24 @@ window.runChecks = () => {
   arena();
   key('KeyN', true);
   seconds(0.4);
-  ok('guard raised', blocking && guardLeft === 6);
-  ok('guard absorbs melee', hurtHero(20) === false && hp === 100 && guardLeft === 4);
-  ok('ranged costs one slot', hurtHero(20, true) === false && guardLeft === 3);
+  ok('guard raised', fighter.blocking && fighter.guardLeft === 6);
+  ok('guard absorbs melee', hurtHero(20) === false && hp === 100 && fighter.guardLeft === 4);
+  ok('ranged costs one slot', hurtHero(20, true) === false && fighter.guardLeft === 3);
   hurtHero(20);
-  ok('guard has 1 slot left', guardLeft === 1 && hp === 100);
-  ok('melee breaks spent guard', hurtHero(20) === true && hp < 100 && guardBroken && !blocking);
+  ok('guard has 1 slot left', fighter.guardLeft === 1 && hp === 100);
+  ok(
+    'melee breaks spent guard',
+    hurtHero(20) === true && hp < 100 && fighter.guardBroken && !fighter.blocking,
+  );
   key('KeyN', false);
   tick(1);
-  ok('release resets guard', !guardBroken && !blocking);
+  ok('release resets guard', !fighter.guardBroken && !fighter.blocking);
 
   // ---- Perfect parry and counter ----
   arena();
   key('KeyN', true);
   tick(3);
-  ok('parry window open on raise', art16.parry > 0 && blocking);
+  ok('parry window open on raise', art16.parry > 0 && fighter.blocking);
   hurtHero(20);
   ok('perfect parry', art16.reply > 0 && art16.parries === 1 && hitStop > 0 && hp === 100);
   ok('hit stop slows time', simulate(1 / 60) < 0.1 / 60);
@@ -196,7 +199,10 @@ window.runChecks = () => {
   key('KeyN', true);
   seconds(0.4);
   hurtHero(20);
-  ok('late block is not a parry', art16.reply === 0 && art16.parries === 0 && guardLeft === 4);
+  ok(
+    'late block is not a parry',
+    art16.reply === 0 && art16.parries === 0 && fighter.guardLeft === 4,
+  );
   tap('KeyJ');
   tick(2);
   ok('no counter without parry', art16.move?.type !== 7);
@@ -242,9 +248,9 @@ window.runChecks = () => {
   arena();
   tap('Space');
   seconds(0.2);
-  ok('jump leaves ground', jumpY > 0.5);
+  ok('jump leaves ground', fighter.jumpY > 0.5);
   seconds(2);
-  ok('jump lands', jumpY === 0);
+  ok('jump lands', fighter.jumpY === 0);
 
   return checks;
 };

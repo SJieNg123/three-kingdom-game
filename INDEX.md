@@ -4,7 +4,7 @@
 
 ## 共用模組
 
-真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。
+真正的 ES 模組，由 [rendering.js](src/battle/rendering.js) 匯入後供全部戰場檔案使用。src/core 不依賴遊戲狀態，src/combat 存放戰鬥相關的狀態與邏輯。
 
 ### [math.js](src/core/math.js)　數學工具
 
@@ -14,11 +14,15 @@
 
 `rng` L4　·　`rand` L5　·　`pick` L9　·　`reseed` L11
 
+### [fighter.js](src/combat/fighter.js)　玩家武將的戰鬥狀態
+
+`fighter` L4　·　連段、輸入緩衝、跳躍、格擋、無敵時間與奔跑
+
 ## 戰場
 
 ### [rendering.js](src/battle/rendering.js)　渲染初始化、材質與幾何
 
-`fit` L27　·　`canvas` L31　·　`ink` L37　·　`tex` L98　·　`mesh` L104　·　`group` L111　·　`wrapHorizon` L134　·　`armor` L146　·　`rgb` L169　·　`tone` L173　·　`plane` L270
+`fit` L28　·　`canvas` L32　·　`ink` L38　·　`tex` L99　·　`mesh` L105　·　`group` L112　·　`wrapHorizon` L135　·　`armor` L147　·　`rgb` L170　·　`tone` L174　·　`plane` L271
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -58,7 +62,7 @@
 
 ### [heroes.js](src/battle/heroes.js)　關羽、諸葛亮與其他武將造型
 
-`guanModel` L1　·　`scholarlyAttire` L140　·　`rigCopy` L224　·　`dress` L284　·　`specialPose` L318　·　`dress22` L654　·　`motion22` L663
+`guanModel` L1　·　`scholarlyAttire` L133　·　`rigCopy` L217　·　`dress` L277　·　`specialPose` L311　·　`dress22` L647　·　`motion22` L656
 
 ### [hero-effects.js](src/battle/hero-effects.js)　武將外觀、變身與特效
 
@@ -74,7 +78,7 @@
 
 ### [soldiers.js](src/battle/soldiers.js)　士兵模型、物件池與重生
 
-`soldiers` L1　·　`spawn` L82　·　`joint` L158　·　`armTo` L167
+`soldiers` L1　·　`spawn` L76　·　`joint` L152　·　`armTo` L161
 
 ### [soldier-rendering.js](src/battle/soldier-rendering.js)　特殊兵種渲染、武器與四肢
 
@@ -98,11 +102,11 @@
 
 ### [audio.js](src/battle/audio.js)　戰鬥音效與戰鼓
 
-`unlock` L9　·　`note` L25　·　`sfx` L52　·　`drums` L90　·　`msg` L110
+`unlock` L9　·　`note` L25　·　`sfx` L52　·　`drums` L90　·　`msg` L108
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 
-`officerModel` L22　·　`initChampion` L195　·　`championPose` L216　·　`blastPlayer` L274　·　`enemyPulse` L286　·　`rivalAI` L300　·　`poseOfficer` L384　·　`makeOfficer` L472　·　`enterOfficer` L513　·　`officerAI` L525　·　`dodge` L632　·　`officerHit` L657
+`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L381　·　`makeOfficer` L469　·　`enterOfficer` L510　·　`officerAI` L522　·　`dodge` L629　·　`officerHit` L654
 
 ### [officer-hud.js](src/battle/officer-hud.js)　敵將提示、運鏡與戰鬥重設
 
@@ -114,11 +118,11 @@
 
 ### [abilities.js](src/battle/abilities.js)　扇擊、琴音、格擋與受傷
 
-`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L202　·　`captainDefense` L280　·　`interruptRun` L283　·　`blockHit` L288　·　`stance` L308　·　`actionHUD` L330　·　`resetArts` L341　·　`hurtHero` L351
+`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L202　·　`captainDefense` L280　·　`interruptRun` L283　·　`blockHit` L288　·　`stance` L308　·　`actionHUD` L330　·　`resetArts` L346　·　`hurtHero` L363
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
-`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`knock` L149　·　`enemyAI` L275
+`range22` L2　·　`attack22` L17　·　`bonus22` L58　·　`lastPulse22` L65　·　`volley22` L79　·　`renderVolley22` L104　·　`impact22` L129　·　`knock` L149　·　`enemyAI` L280
 
 ### [items.js](src/battle/items.js)　掉落道具與增益效果
 
@@ -206,15 +210,15 @@
 
 ### [objectives.js](src/battle/objectives.js)　戰場軍令、護送與伏兵
 
-`reset14` L18　·　`alert14` L73　·　`record14` L78　·　`rescue14` L105　·　`saveVanguard14` L120　·　`escort14` L135　·　`finishEscort14` L148　·　`ambush14` L166　·　`enemies14` L210　·　`cartFight14` L213　·　`drive14` L293　·　`raid14` L310　·　`finishRaid14` L318　·　`surprise14` L344　·　`advance14` L361　·　`driveAuto14` L410　·　`cast14` L441　·　`targets14` L503　·　`drawRaiders14` L508　·　`draw14` L625　·　`map14` L758　·　`clock14` L783　·　`guide14` L787　·　`point14` L806　·　`hud14` L836　·　`panel14` L922　·　`choose14` L975
+`reset14` L18　·　`alert14` L73　·　`record14` L78　·　`rescue14` L105　·　`saveVanguard14` L120　·　`escort14` L135　·　`finishEscort14` L148　·　`ambush14` L166　·　`enemies14` L210　·　`cartFight14` L213　·　`drive14` L293　·　`raid14` L310　·　`finishRaid14` L318　·　`surprise14` L344　·　`advance14` L361　·　`driveAuto14` L410　·　`cast14` L441　·　`targets14` L503　·　`drawRaiders14` L508　·　`draw14` L625　·　`map14` L769　·　`clock14` L794　·　`guide14` L798　·　`point14` L817　·　`hud14` L847　·　`panel14` L933　·　`choose14` L986
 
 ### [defense.js](src/battle/defense.js)　城防部署、守備與反撲
 
-`stock15` L3　·　`init15` L17　·　`defend15` L41　·　`fell15` L55　·　`spot15` L64　·　`urgent15` L94　·　`priority231` L108　·　`forecast15` L117　·　`advanceFront15` L151　·　`cost15` L179　·　`valid15` L183　·　`dispatch15` L212　·　`auto15` L260　·　`sentry15` L269　·　`fort15` L276　·　`drawGuard15` L279　·　`launch15` L290　·　`landing15` L305　·　`barrage15` L334　·　`tick15` L380　·　`draw15` L461　·　`trace15` L517　·　`hud15` L559　·　`panel15` L574　·　`show15` L596　·　`atlas15` L675
+`stock15` L3　·　`init15` L17　·　`defend15` L41　·　`fell15` L55　·　`spot15` L64　·　`urgent15` L94　·　`priority231` L108　·　`forecast15` L117　·　`advanceFront15` L151　·　`cost15` L179　·　`valid15` L183　·　`dispatch15` L212　·　`auto15` L269　·　`sentry15` L278　·　`fort15` L285　·　`drawGuard15` L288　·　`launch15` L299　·　`landing15` L314　·　`barrage15` L343　·　`tick15` L389　·　`draw15` L470　·　`trace15` L526　·　`hud15` L568　·　`panel15` L583　·　`show15` L605　·　`atlas15` L684
 
 ### [combos.js](src/battle/combos.js)　連招、蓄力攻擊與翻滾
 
-`reset16` L68　·　`release16` L93　·　`cancel16` L98　·　`call16` L103　·　`guard16` L107　·　`parry16` L122　·　`clock16` L151　·　`press16` L171　·　`tumble16` L199　·　`airTarget16` L216　·　`technique16` L237　·　`launch16` L359　·　`start16` L391　·　`motion16` L465　·　`within16` L510　·　`onContact16` L520　·　`impact16` L565　·　`pose16` L595　·　`light16` L686　·　`hud16` L709　·　`manual16` L765
+`reset16` L68　·　`release16` L93　·　`cancel16` L98　·　`call16` L103　·　`guard16` L107　·　`parry16` L122　·　`clock16` L151　·　`press16` L171　·　`tumble16` L199　·　`airTarget16` L222　·　`technique16` L243　·　`launch16` L365　·　`start16` L397　·　`motion16` L476　·　`within16` L521　·　`onContact16` L531　·　`impact16` L576　·　`pose16` L606　·　`light16` L697　·　`hud16` L720　·　`manual16` L776
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 
@@ -222,7 +226,7 @@
 
 ### [loop.js](src/battle/loop.js)　戰鬥主迴圈、模擬與畫質
 
-`fight` L1　·　`hud` L317　·　`graphics` L347　·　`simulate` L371　·　`frame` L409
+`fight` L1　·　`hud` L332　·　`graphics` L362　·　`simulate` L386　·　`frame` L424
 
 ### [hud.js](src/battle/hud.js)　目標血條、據點進度與士氣提示
 
@@ -234,7 +238,7 @@
 
 ### [recovery.js](src/battle/recovery.js)　攻擊轉向、受身與敵將閃避
 
-`aim19` L2　·　`facing19` L15　·　`hurtState19` L20　·　`timing19` L23　·　`stagger19` L27　·　`recover19` L40　·　`pose19` L53　·　`officerEvade19` L67
+`aim19` L2　·　`facing19` L15　·　`hurtState19` L20　·　`timing19` L23　·　`stagger19` L31　·　`recover19` L44　·　`pose19` L57　·　`officerEvade19` L71
 
 ### [progression.js](src/battle/progression.js)　武將成長、技能與獎勵
 
@@ -242,7 +246,7 @@
 
 ### [lifecycle.js](src/battle/lifecycle.js)　暫停、重開、鍵盤事件與戰役入口
 
-`mode` L1　·　`menu` L19　·　`finish` L33　·　`pause` L97　·　`restart` L120　·　`toggleAudio` L182　·　`leave` L452
+`mode` L1　·　`menu` L19　·　`finish` L33　·　`pause` L97　·　`restart` L120　·　`toggleAudio` L182　·　`leave` L459
 
 ## 選單與持久化資料
 

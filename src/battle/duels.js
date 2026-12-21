@@ -182,7 +182,7 @@ function within12() {
     offer12() &&
     dirDistance(general, p) < 16 &&
     ult < 0 &&
-    jumpY === 0 &&
+    fighter.jumpY === 0 &&
     !hurtState19() &&
     blown <= 0
   );
@@ -244,29 +244,29 @@ function challenge12(auto = false) {
   Object.assign(p, { x: b.x - 2.91, z: b.z + 2.08, dir: b.axis });
   resetCamera();
   follow.yaw = follow.view = 0;
-  mounted = charging = blocking = running = false;
+  mounted = charging = fighter.blocking = fighter.running = false;
   runClock =
     ride =
     rideBob =
-    guardLeft =
-    guardPose =
-    attack =
-    jumpBuffer =
-    jumpV =
-    jbuf =
-    kbuf =
+    fighter.guardLeft =
+    fighter.guardPose =
+    fighter.attack =
+    fighter.jumpBuffer =
+    fighter.jumpV =
+    fighter.jbuf =
+    fighter.kbuf =
     hitStop =
     combo =
     comboTime =
-    guardGlow =
+    fighter.guardGlow =
     speed =
-    streak =
-    step =
+    fighter.streak =
+    fighter.step =
     landTime =
     shake =
     notify =
       0;
-  invul = 0.16;
+  fighter.invul = 0.16;
   wave = -1;
   release16();
   keys.clear();
@@ -304,7 +304,7 @@ function resolve12(result) {
   for (let a of missiles) a.active = false;
   release16();
   keys.clear();
-  jbuf = kbuf = jumpBuffer = 0;
+  fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   if (!win) {
     note(169, 35, 1.4, 0.9);
     note(187, 59, 1.57, 0.56, 0.24);
@@ -334,12 +334,12 @@ function release12() {
   g.wait = 1.1;
   if (b.wasMounted && hp > 0) mounted = true;
   p.dir = atan2(p.x - g.x, p.z - g.z);
-  invul = max(invul, 1.8);
+  fighter.invul = max(fighter.invul, 1.8);
   release16();
   war19.stun = war19.down = 0;
   war19.fall = false;
   keys.clear();
-  attack = jumpBuffer = jbuf = kbuf = blown = 0;
+  fighter.attack = fighter.jumpBuffer = fighter.jbuf = fighter.kbuf = blown = 0;
   if (ult >= 0) {
     ult = -1;
     wave = -1;
@@ -431,7 +431,7 @@ function face12(dt) {
   border12(p);
   border12(g);
   b.axis = atan2(p.x - g.x, p.z - g.z);
-  if (ult < 0 && (automatic || (!attack && !art16.hold && !art16.roll))) p.dir = b.axis;
+  if (ult < 0 && (automatic || (!fighter.attack && !art16.hold && !art16.roll))) p.dir = b.axis;
 }
 function steer12(x, z) {
   let b = bout,
@@ -453,8 +453,8 @@ function steer12(x, z) {
   return [
     x * cos(ang) + z * sin(ang),
     z * cos(ang) - x * sin(ang),
-    (!blocking && keys.has('KeyJ')) || jbuf > 0,
-    kbuf > 0,
+    (!fighter.blocking && keys.has('KeyJ')) || fighter.jbuf > 0,
+    fighter.kbuf > 0,
   ];
 }
 function duelLens12(dt) {
@@ -481,7 +481,7 @@ function duelLens12(dt) {
     y + rand(-shake, shake),
     focusZ + cos(a) * dist,
   );
-  camera.lookAt(focusX, 1.21 + jumpY * 0.25, focusZ);
+  camera.lookAt(focusX, 1.21 + fighter.jumpY * 0.25, focusZ);
   follow.yaw = a;
 }
 function duelHint12(b) {
@@ -518,7 +518,7 @@ function hud12() {
     $('ask12').textContent =
       dirDistance(p, general) >= 16
         ? '靠近敵將單挑'
-        : ult >= 0 || jumpY > 0
+        : ult >= 0 || fighter.jumpY > 0
           ? '招式結束後單挑'
           : '陣前單挑';
     inv.disabled = !within12();
@@ -557,7 +557,7 @@ function readyGuard12() {
   // A committed swing can be cancelled with a new guard input, never a special.
   if (!bout || bout.done || bout.intro || ult >= 0 || blown > 0) return;
   bout.parry = 0.245;
-  attack = jbuf = 0;
+  fighter.attack = fighter.jbuf = 0;
 }
 function demoGuard12() {
   let b = bout,
@@ -571,8 +571,8 @@ function demoGuard12() {
     nearbyArrow;
   let defend = automatic && !b.done && !b.intro && ult < 0 && danger;
   if (defend && !b.autoGuard) {
-    guardBroken = false;
-    guardLeft = 6;
+    fighter.guardBroken = false;
+    fighter.guardLeft = 6;
     readyGuard12();
   }
   b.autoGuard = defend;

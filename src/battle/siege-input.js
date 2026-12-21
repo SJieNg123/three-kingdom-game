@@ -13,7 +13,7 @@ function requestSiege(k) {
     return;
   }
   if (k === 'KeyL') {
-    if (s.defend || jumpY > 0.01) return;
+    if (s.defend || fighter.jumpY > 0.01) return;
     if (mounted) {
       msg('請先按 Z 下馬', 1.4);
       return;
@@ -26,8 +26,8 @@ function requestSiege(k) {
     }
     cancel16();
     interruptRun();
-    jumpBuffer = attack = jbuf = kbuf = 0;
-    guardLeft = 0;
+    fighter.jumpBuffer = fighter.attack = fighter.jbuf = fighter.kbuf = 0;
+    fighter.guardLeft = 0;
     release16();
     keys.clear();
     climb = { s, t: 0, u, d, approach: max(0.38, hypot(u - ladderX, d - 4.76 * city252) / 8.4) };

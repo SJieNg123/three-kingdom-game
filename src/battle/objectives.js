@@ -258,7 +258,7 @@ function cartFight14(dt, w) {
       e.charge += dt * e.will * (incident14(2) ? 1.28 : 1);
       if (a < 0.47 && e.charge >= 0.47 && d < range + 0.5) {
         if (t === p) {
-          if (jumpY < 1.2) hurtHero(e.atk);
+          if (fighter.jumpY < 1.2) hurtHero(e.atk);
         } else {
           w.hp = max(0, w.hp - e.atk * (activeBuff14(2) ? 0.126 : 0.34));
           w.hit = 0.25;
@@ -381,7 +381,7 @@ function advance14(dt) {
     }
     let near = dirDistance(p, s.campfire) < 4.5;
     s.ignite =
-      near && (keys.has('KeyX') || automatic) && !mounted && jumpY === 0
+      near && (keys.has('KeyX') || automatic) && !mounted && fighter.jumpY === 0
         ? min(3, s.ignite + dt)
         : max(0, s.ignite - dt * 2);
     if (s.ignite >= 3 - 1e-6) finishRaid14(true, true);
@@ -424,7 +424,7 @@ function driveAuto14() {
     }
   if (e) {
     if (best < 3.46) {
-      if (!attack) p.dir = atan2(p.x - e.x, p.z - e.z);
+      if (!fighter.attack) p.dir = atan2(p.x - e.x, p.z - e.z);
       dx = dz = 0;
     } else {
       dx = e.x - p.x;
@@ -674,7 +674,18 @@ function draw14(dt) {
       let f = cos(p.dir) * 0.6,
         g = sin(p.dir) * 0.6;
       for (let i of [-1, 1])
-        emit(0, p.x + i * f, jumpY + 0.22, p.z - i * g, g * 7, 1.4, f * 7, 0.32, 0.059, '#8fffea');
+        emit(
+          0,
+          p.x + i * f,
+          fighter.jumpY + 0.22,
+          p.z - i * g,
+          g * 7,
+          1.4,
+          f * 7,
+          0.32,
+          0.059,
+          '#8fffea',
+        );
     }
     if (activeBuff14(2)) {
       let t = time * 4;
@@ -682,7 +693,7 @@ function draw14(dt) {
         emit(
           1,
           p.x + i * cos(t) * 1.04,
-          0.66 + ride + jumpY,
+          0.66 + ride + fighter.jumpY,
           p.z + i * sin(t) * 1.04,
           0,
           1.7,
@@ -925,7 +936,7 @@ function panel14(open) {
   s.open = open;
   release16();
   keys.clear();
-  jbuf = kbuf = jumpBuffer = 0;
+  fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
   last = performance.now();
   $('council14').hidden = !open;
   if (!open) {
