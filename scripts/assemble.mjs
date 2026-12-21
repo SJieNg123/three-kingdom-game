@@ -1,5 +1,5 @@
-import { build } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { build, transform } from 'esbuild';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -69,16 +69,60 @@ async function bundle({ debug, test }) {
 // the test server serves src/ and three.js from the project root.
 const native = "window.mountBattle = () => import('./src/battle/index.js');\n";
 
+// React ships as CommonJS, which browsers cannot import. For the strict build one
+// esbuild bundle re-exports what the menu uses, and the import map points every
+// React specifier at it, so the page has a single copy of React.
+const REACT = './vendor/react.js';
+const reactEntry = `import React from 'react';
+import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
+export default React;
+export const { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback,
+  useReducer, useContext, useSyncExternalStore, createContext, memo } = React;
+export const { flushSync, createPortal } = ReactDOM;
+export { createRoot, jsx, jsxs, Fragment };
+`;
+
+// The menu is bundled like the battle, with React in production mode outside
+// debug builds. The strict build instead loads the menu as native modules: its
+// JSX files are compiled one by one and still import each other by name.
+async function strictMenu() {
+  const files = { 'menu.js': "import './src/menu/index.js';\n" };
+  const vendor = await build({
+    stdin: { contents: reactEntry, resolveDir: root, sourcefile: 'react.js', loader: 'js' },
+    absWorkingDir: root,
+    bundle: true,
+    format: 'esm',
+    write: false,
+    define: { 'process.env.NODE_ENV': '"development"' },
+  });
+  files['vendor/react.js'] = vendor.outputFiles[0].text;
+  for (const name of readdirSync(new URL('../src/app/', import.meta.url)))
+    if (name.endsWith('.jsx')) {
+      const { code } = await transform(read('src/app/' + name), {
+        loader: 'jsx',
+        jsx: 'automatic',
+        sourcefile: name,
+      });
+      files['src/app/' + name] = code;
+    }
+  return files;
+}
+
 export async function assemble({ debug = false, test = '', web = false, strict = false } = {}) {
   const battle = strict ? native : await bundle({ debug, test });
+  const modules = strict ? await strictMenu() : {};
   const menu = strict
-    ? "import './src/menu/index.js';\n"
+    ? modules['menu.js']
     : (
         await build({
           entryPoints: ['src/menu/index.js'],
           absWorkingDir: root,
           bundle: true,
           format: 'iife',
+          jsx: 'automatic',
+          define: { 'process.env.NODE_ENV': debug ? '"development"' : '"production"' },
           minify: !debug,
           write: false,
           charset: debug ? 'utf8' : 'ascii',
@@ -87,7 +131,11 @@ export async function assemble({ debug = false, test = '', web = false, strict =
   const css = read('src/ui/battle.css') + read('src/ui/screens.css');
   const script = (js) => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>';
   let page = read('src/ui/page.html');
-  page = insert(page, 'LIBLICENSE', read('licenses/YujiBoku.txt') + read('licenses/Three.txt'));
+  page = insert(
+    page,
+    'LIBLICENSE',
+    read('licenses/YujiBoku.txt') + read('licenses/Three.txt') + read('licenses/React.txt'),
+  );
   page = insert(page, '/* STYLES */', css);
   page = insert(page, '<!-- MENU -->', read('src/ui/menu.html'));
   if (web || strict) {
@@ -100,11 +148,20 @@ export async function assemble({ debug = false, test = '', web = false, strict =
         '<link rel="stylesheet" href="game.css' + v(css) + '">',
       ),
       '<!-- SCRIPTS -->',
-      // Unbundled modules import three by name, which an import map resolves. The
-      // flag makes src/state/game.js throw on values read before they are set.
+      // Unbundled modules import three and React by name, which an import map
+      // resolves. The flag makes src/state/game.js throw on values read before
+      // they are set.
       (strict
         ? '<script type="importmap">' +
-          JSON.stringify({ imports: { three: THREE } }) +
+          JSON.stringify({
+            imports: {
+              three: THREE,
+              react: REACT,
+              'react-dom': REACT,
+              'react-dom/client': REACT,
+              'react/jsx-runtime': REACT,
+            },
+          }) +
           '</script><script>globalThis.__CHIXIA_STRICT_STATE__ = true</script>'
         : '') +
         '<script type="module" src="battle.js' +
@@ -114,6 +171,7 @@ export async function assemble({ debug = false, test = '', web = false, strict =
         '"></script>',
     );
     return {
+      ...modules,
       'index.html': html,
       'game.css': css,
       'battle.js': battle,

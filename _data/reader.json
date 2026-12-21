@@ -15,6 +15,11 @@
       "src/ui/screens.css": "介面與選單樣式",
       "src/ui/battle.css": "戰場基礎樣式"
     },
+    "React 畫面": {
+      "src/app/screens.jsx": "掛載 React 畫面",
+      "src/app/store.js": "畫面訂閱選單狀態",
+      "src/app/Settings.jsx": "選項畫面"
+    },
     "共用模組": {
       "src/core/math.js": "數學工具",
       "src/core/random.js": "可重現的亂數產生器",

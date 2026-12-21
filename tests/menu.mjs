@@ -3,20 +3,25 @@
 // The walk must give the same record before and after a change to the menu code,
 // so behavior that the menu shows is pinned down in tests/menu.json.
 
-// Text and pressed state of every visible element with an id on the menu.
+// Text and pressed state of every visible element with an id on the menu, and
+// which visible buttons are disabled.
 function look(label) {
   const front = document.getElementById('front');
   const shown = (e) => !e.closest('[hidden]') && e.checkVisibility();
   const items = {};
+  // innerText follows the layout, so markup-only whitespace does not count. SVG
+  // elements have no innerText.
+  const words = (node) => (node.innerText ?? node.textContent).replace(/\s+/g, ' ').trim();
   for (const e of front.querySelectorAll('[id]')) {
     if (!shown(e)) continue;
-    const text = e.children.length > 8 ? '' : e.textContent.replace(/\s+/g, ' ').trim();
-    const pressed = [...e.querySelectorAll('[aria-pressed="true"]')]
-      .filter(shown)
-      .map((b) => b.textContent.replace(/\s+/g, ' ').trim());
+    const text = e.children.length > 8 ? '' : words(e);
+    const pressed = [...e.querySelectorAll('[aria-pressed="true"]')].filter(shown).map(words);
     items[e.id] = [text.slice(0, 120), pressed.join('|')].filter(Boolean).join(' / ');
   }
-  return { label, page: front.dataset.page, hero: front.dataset.hero, items };
+  const disabled = [...front.querySelectorAll('button:disabled')]
+    .filter(shown)
+    .map((b) => b.id || b.getAttribute('aria-label') || words(b));
+  return { label, page: front.dataset.page, hero: front.dataset.hero, items, disabled };
 }
 
 export async function walk(page) {
@@ -35,6 +40,10 @@ export async function walk(page) {
   await key('ArrowRight');
   await key('ArrowDown');
   await snap('settings');
+  for (let i = 0; i < 5; i++) await key('ArrowRight');
+  await click('[aria-label="降低畫面亮度"]');
+  await click('[aria-label="降低畫面亮度"]');
+  await snap('settings at the limits');
   await click('#back');
   await key('KeyM');
   await snap('music off');

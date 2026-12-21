@@ -1,0 +1,18 @@
+// The menu screens drawn by React. One React tree renders each screen into its
+// section of the menu page, so screens move to React one at a time while the
+// rest of the menu keeps its HTML from src/ui/menu.html.
+import { createRoot } from 'react-dom/client';
+import { createPortal, flushSync } from 'react-dom';
+import { Settings } from './Settings.jsx';
+
+const section = (id) => document.getElementById(id);
+
+function Screens() {
+  return <>{createPortal(<Settings />, section('settings'))}</>;
+}
+
+// Renders synchronously, so the screens exist as soon as the menu has loaded.
+export function mountScreens() {
+  const root = createRoot(document.createElement('div'));
+  flushSync(() => root.render(<Screens />));
+}
