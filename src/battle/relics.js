@@ -308,7 +308,7 @@ function detonate19(q) {
     strikeFX(e, false);
     if (boss) {
       if (!e.health) onCaptainDeath(e);
-      else e.flinch = 0.8;
+      else staggerOfficer(e, 0.8);
     } else if (!e.health) {
       onTroopDeath(e);
       hurl(e, q, 6);

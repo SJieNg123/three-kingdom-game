@@ -9,7 +9,7 @@ const browser = await chromium.launch({ executablePath, args: ['--enable-unsafe-
 const suites = {
   combat: 53,
   duels: 17,
-  officers: 19,
+  officers: 33,
   reach: 13,
   terrain: 40,
   siege: 73,

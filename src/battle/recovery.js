@@ -60,13 +60,13 @@ function officerEvade19(g, dt) {
     if (!b.roll) {
       g.wait = max(0.4, g.wait);
       g.guardWait = max(0.54, g.guardWait);
-      g.flinch = 0;
+      b.stun = 0;
     }
     return true;
   }
   if (b.rollCool > 0 || g.guard || g.cast >= 0 || g.attack > 0 || g.charge || bout?.intro)
     return false;
-  let hitWindow = g.knockTime > 0 ? g.knockAge >= 0.98 && g.knockAge < 1.35 : g.flinch > 0.65;
+  let hitWindow = canUkemi(b);
   let threatened =
     fighter.attack > 0 &&
     !fighter.hit &&
@@ -84,9 +84,9 @@ function officerEvade19(g, dt) {
   if (g.tried19 === war19.action) return false;
   g.tried19 = war19.action;
   if (rand() > (hitWindow ? [0.2, 0.38, 0.55] : [0.045, 0.085, 0.14])[difficulty]) return false;
-  dodge(g);
+  dodge(g, hitWindow);
   if (hitWindow) {
-    g.knockTime = g.airTime = g.flinch = 0;
+    g.knockTime = g.airTime = 0;
     g.wait = 0.59;
     smallSparks(g, '#b5dcff');
   }

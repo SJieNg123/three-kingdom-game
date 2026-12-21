@@ -168,7 +168,7 @@ function airTarget16() {
       !e ||
       e.health <= 0 ||
       e.escaped ||
-      !(e === general ? e.airTime > 0 : e.mode === 1 && e.y > 0.1)
+      !(e === general ? e.body.fall : e.mode === 1 && e.y > 0.1)
     )
       return;
     let l = dirDistance(p, e);
@@ -496,6 +496,7 @@ function onContact16(m, e, boss) {
       e.airTime = 0;
       e.knockTime = 0.62;
       e.knockAge = 0.72;
+      syncKnock(e);
     }
     if (!boss) {
       e.vy = m.type === 6 ? 3.1 : 6.1;

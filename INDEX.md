@@ -20,7 +20,7 @@
 
 ### [profiles.js](src/combat/profiles.js)　角色的時間與格擋參數
 
-`PLAYER` L5　·　`OFFICER` L38　·　`officerProfile` L48
+`PLAYER` L5　·　`OFFICER` L38　·　`officerProfile` L57
 
 ### [reach.js](src/combat/reach.js)　攻擊的高度範圍
 
@@ -118,7 +118,7 @@
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 
-`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L380　·　`makeOfficer` L464　·　`airHeight` L505　·　`officerBody` L509　·　`raiseOfficerGuard` L513　·　`enterOfficer` L517　·　`officerAI` L529　·　`dodge` L636　·　`officerHit` L660
+`officerModel` L19　·　`initChampion` L192　·　`championPose` L213　·　`blastPlayer` L271　·　`enemyPulse` L283　·　`rivalAI` L297　·　`poseOfficer` L380　·　`makeOfficer` L464　·　`staggerOfficer` L504　·　`syncKnock` L510　·　`airHeight` L518　·　`officerBody` L522　·　`raiseOfficerGuard` L526　·　`enterOfficer` L530　·　`officerAI` L542　·　`dodge` L651　·　`officerHit` L675
 
 ### [officer-hud.js](src/battle/officer-hud.js)　敵將提示、運鏡與戰鬥重設
 
@@ -126,11 +126,11 @@
 
 ### [riding-combat.js](src/battle/riding-combat.js)　跳躍、騎乘與衝撞
 
-`clash` L1　·　`renderClashes` L28　·　`jumpStep` L37　·　`resetRide` L78　·　`toggleRide` L85　·　`rideStatus` L113　·　`onTroopDeath` L128　·　`onCaptainDeath` L143　·　`ramTarget` L184　·　`ram` L228　·　`rideStep` L249
+`clash` L1　·　`renderClashes` L28　·　`jumpStep` L37　·　`resetRide` L78　·　`toggleRide` L85　·　`rideStatus` L113　·　`onTroopDeath` L128　·　`onCaptainDeath` L143　·　`ramTarget` L184　·　`ram` L231　·　`rideStep` L252
 
 ### [abilities.js](src/battle/abilities.js)　扇擊、琴音、格擋與受傷
 
-`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L203　·　`captainDefense` L281　·　`interruptRun` L284　·　`blockHit` L289　·　`stance` L297　·　`actionHUD` L309　·　`resetArts` L325　·　`hurtHero` L342
+`inFan` L4　·　`gust` L41　·　`drawArts` L106　·　`pluck` L150　·　`hurl` L161　·　`songPulse` L204　·　`captainDefense` L282　·　`interruptRun` L285　·　`blockHit` L290　·　`stance` L298　·　`actionHUD` L310　·　`resetArts` L326　·　`hurtHero` L343
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
@@ -230,7 +230,7 @@
 
 ### [combos.js](src/battle/combos.js)　連招、蓄力攻擊與翻滾
 
-`reset16` L68　·　`call16` L84　·　`guard16` L88　·　`parry16` L93　·　`clock16` L118　·　`press16` L132　·　`tumble16` L154　·　`airTarget16` L163　·　`technique16` L184　·　`launch16` L306　·　`start16` L338　·　`motion16` L416　·　`within16` L460　·　`onContact16` L470　·　`impact16` L515　·　`pose16` L545　·　`light16` L635　·　`hud16` L657　·　`manual16` L713
+`reset16` L68　·　`call16` L84　·　`guard16` L88　·　`parry16` L93　·　`clock16` L118　·　`press16` L132　·　`tumble16` L154　·　`airTarget16` L163　·　`technique16` L184　·　`launch16` L306　·　`start16` L338　·　`motion16` L416　·　`within16` L460　·　`onContact16` L470　·　`impact16` L516　·　`pose16` L546　·　`light16` L636　·　`hud16` L658　·　`manual16` L714
 
 ### [spirit.js](src/battle/spirit.js)　武將戰意、覺醒及招式提示
 
