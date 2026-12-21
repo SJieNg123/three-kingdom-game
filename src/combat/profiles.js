@@ -41,6 +41,15 @@ export const OFFICER = Object.freeze({
   rollEvade: 0.55, // untouchable for the whole roll
   rollCool: 5.8, // before difficulty; see officerProfile
   guardSlots: 6, // three blocked blows, or six from light-handed heroes
+  // Hit reactions. A blow staggers briefly. A launch keeps him in the air for
+  // 1.15 s and down for 1.22 s after landing. His AI tries an ukemi early in a
+  // stagger, on the way down below 1.4, or in the first 0.2 s on the ground.
+  stagger: 1 / 5.4,
+  ukemiStagger: 0.65 / 5.4,
+  ukemiHeight: 1.396,
+  ukemiDown: 1.02,
+  ukemiRoll: 0.55, // an ukemi is the same side-step as a dodge
+  ukemiEvade: 0.55,
 });
 
 // An officer's profile for this battle. Archers dodge more often; on harder

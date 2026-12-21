@@ -205,7 +205,10 @@ function ramTarget(e, officer, ax, az) {
     }
     e.blockPose = 0;
     if (e.health <= 0) onCaptainDeath(e);
-    else Object.assign(e, { knockTime: a + 0.75, knockAge: 0, ramX: vx, ramZ: vz });
+    else {
+      Object.assign(e, { knockTime: a + 0.75, knockAge: 0, ramX: vx, ramZ: vz });
+      syncKnock(e);
+    }
   } else {
     if (e.health <= 0) onTroopDeath(e);
     Object.assign(e, {

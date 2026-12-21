@@ -60,6 +60,19 @@ window.runChecks = () => {
     for (let i = 0; i < 900 && !general; i++) simulate(1 / 60);
     return !!general;
   }
+  // Every pose of the officer's model must stay a number; a missing field would
+  // turn a rotation into NaN and the model would vanish.
+  const finite = () => {
+    poseOfficer();
+    let bad = 0;
+    const models = general.champion != null ? [rivalRig.hero] : captainModels;
+    for (const m of models)
+      (m.root || m).traverse((o) => {
+        for (const v of [o.position.x, o.position.y, o.rotation.x, o.rotation.z, o.scale.y])
+          if (!Number.isFinite(v)) bad++;
+      });
+    return bad === 0;
+  };
   // One light blow; returns the damage it did.
   function light() {
     const before = general.health;
@@ -138,5 +151,48 @@ window.runChecks = () => {
   );
   seconds(1.2);
   ok('then blows land', light() > 0);
+  ok('champion pose is finite after a blow', finite());
+  // ---- Hit reactions ----
+  field();
+  freeze = { x: general.x, z: general.z + 2.5 };
+  tick(2);
+  general.guard = 0;
+  officerHit(false, 99);
+  ok('a blow staggers him', stateOf(general.body) === 'stagger');
+  ok('stagger pose is finite', finite());
+  ok('ukemi possible early in the stagger', canUkemi(general.body));
+  seconds(0.1);
+  ok('but not late in it', isHurt(general.body) && !canUkemi(general.body));
+  seconds(0.2);
+  ok('stagger wears off', stateOf(general.body) === 'idle');
+  freeze = null;
+  hurl(general, p, 5.5);
+  ok('a launch puts him in the air', stateOf(general.body) === 'fall' && finite());
+  const at = (t) => {
+    for (let i = 0; i < 400 && general.knockTime > 0 && general.knockAge < t - 1e-6; i++) {
+      fighter.invul = 9;
+      general.tried19 = war19.action;
+      simulate(1 / 60);
+    }
+  };
+  at(0.5);
+  ok('no ukemi on the way up', !canUkemi(general.body));
+  at(1.0);
+  ok('ukemi on the way down, low enough', general.body.fall && canUkemi(general.body));
+  at(1.2);
+  ok('landed and down', stateOf(general.body) === 'down' && canUkemi(general.body) && finite());
+  at(1.4);
+  ok('too late to ukemi once settled', !canUkemi(general.body));
+  at(3);
+  ok('back on his feet', !general.knockTime && stateOf(general.body) === 'idle');
+  hurl(general, p, 5.5);
+  at(1.0);
+  dodge(general, true);
+  general.knockTime = general.airTime = 0;
+  ok(
+    'ukemi turns the fall into a roll',
+    stateOf(general.body) === 'roll' && general.body.recovered,
+  );
+  ok('ukemi pose is finite', finite());
   return checks;
 };

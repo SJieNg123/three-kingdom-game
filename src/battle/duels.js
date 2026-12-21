@@ -289,11 +289,11 @@ function challenge12(auto = false) {
     knockTime: 0,
     airTime: 0,
     blockPose: 0,
-    flinch: 0,
     notice: 0,
     contact: false,
   });
-  g.body.roll = g.body.evade = 0;
+  g.body.roll = g.body.evade = g.body.stun = 0;
+  syncKnock(g);
   Object.assign(p, { x: b.x - 2.91, z: b.z + 2.08, dir: b.axis });
   resetCamera();
   follow.yaw = follow.view = 0;

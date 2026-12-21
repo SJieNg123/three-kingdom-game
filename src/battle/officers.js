@@ -233,7 +233,7 @@ function championPose(g) {
       spin = g.rollSide * TAU * smooth(u);
     r.hero.rotation.z = spin;
     r.hero.position.y += 0.92 * (1 - cos(spin)) - 0.19 * sin(PI * u);
-  } else if (!dead) r.hero.rotation.x += g.flinch * 0.26;
+  } else if (!dead) r.hero.rotation.x += (g.body.stun / g.body.profile.stagger) * 0.26;
   targetRing.visible = !dead && !gate;
   targetRing.position.set(g.x, 0.043, g.z);
   animateRig(r, {
@@ -393,7 +393,7 @@ function poseOfficer() {
     tuck = sin(PI * roll),
     step = sin(g.walk) * g.gait;
   let block = g.blockPose,
-    hit = g.flinch,
+    hit = g.body.stun / g.body.profile.stagger,
     draw = g.charge,
     melee = g.kind !== BOW;
   let swing = melee ? sin(PI * clamp((draw - 0.2) / 0.53)) : 0,
@@ -490,7 +490,6 @@ function makeOfficer(rank, female = rand() < 0.5, kind = pick([SPEAR, SWORD, BOW
     will: template.will * will,
     walk: 0,
     gait: 0,
-    flinch: 0,
     charge: 0,
     wait: 1.16,
     guard: 0,
@@ -500,6 +499,20 @@ function makeOfficer(rank, female = rand() < 0.5, kind = pick([SPEAR, SWORD, BOW
     notice: 4.5,
     body: officerBody(kind, null),
   };
+}
+// A blow staggers the officer; strength 1 is a full stagger.
+function staggerOfficer(g, strength = 1) {
+  g.body.stun = max(g.body.stun, g.body.profile.stagger * strength);
+}
+// knockTime, knockAge and airTime time the knockdown and drive its animation and
+// slide. The body mirrors them so the shared rules see the officer airborne
+// (falling once past the top of the arc) or down.
+function syncKnock(g) {
+  const b = g.body;
+  b.fall = g.knockTime > 0 && g.airTime > 0;
+  b.down = b.fall ? 0 : g.knockTime;
+  b.jumpY = airHeight(g);
+  b.jumpV = b.fall && g.knockAge < 0.575 ? 1 : -1;
 }
 // How high a launched officer's feet are; 0 on the ground.
 function airHeight(g) {
@@ -547,6 +560,7 @@ function officerAI(dt) {
     g.knockTime = max(0, g.knockTime - dt);
     g.knockAge += dt;
     g.airTime = max(0, (g.airTime || 0) - dt);
+    syncKnock(g);
     let power = dt * Math.exp(-3.85 * max(0, g.knockAge - 0.42));
     g.x = clamp(g.x + power * g.ramX, town.x - 21 * land251, town.x + 21 * land251);
     g.z = clamp(g.z + power * g.ramZ, town.z - 21 * land251, town.z + 21 * land251);
@@ -559,7 +573,7 @@ function officerAI(dt) {
     w = dz / d,
     bow = g.kind === BOW,
     spear = g.kind === SPEAR;
-  g.flinch = max(0, g.flinch - 5.4 * dt);
+  g.body.stun = max(0, g.body.stun - dt);
   g.blockPose = lerp(g.blockPose, +(g.guard > 0), 1 - Math.exp(-21 * dt));
   if (g.champion != null) {
     rivalAI(g, dt, d, u, w);
@@ -633,7 +647,8 @@ function officerAI(dt) {
       }
     }
 }
-function dodge(g) {
+// A side-step, or with ukemi an escape out of a stagger or knockdown.
+function dodge(g, ukemi = false) {
   g.charge = 0;
   g.wait = 0.44;
   g.guard = 0;
@@ -652,7 +667,7 @@ function dodge(g) {
       best = score;
     }
   }
-  beginRoll(atan2(g.endX - g.x, g.endZ - g.z), g.body);
+  (ukemi ? beginUkemi : beginRoll)(atan2(g.endX - g.x, g.endZ - g.z), g.body);
   for (let i = 0; i < 7; i++)
     emit(2, g.x, 0.14, g.z, rand(-1.2, 1.2), 0.36, rand(-1, 1), 0.45, 1.5, '#e6c8a7');
   note(1303, 175, 0.33, 0.31, 0, 1.4);
@@ -715,7 +730,7 @@ function officerHit(big, radius, m = null) {
   );
   if (!reduced) {
     strikeFX(g, big);
-    g.flinch = 1;
+    staggerOfficer(g);
     onContact16(m, g, true);
     impact17(g, m, big, block, true);
     if (g.guard) {

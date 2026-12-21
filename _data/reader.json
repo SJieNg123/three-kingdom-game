@@ -35,7 +35,7 @@
       "tests/unit/rules.test.mjs": "戰鬥規則單元測試",
       "tests/combat.js": "戰鬥核心測試",
       "tests/duels.js": "敵將叫陣測試",
-      "tests/officers.js": "敵將翻滾與格擋測試",
+      "tests/officers.js": "敵將翻滾、格擋與受身測試",
       "tests/reach.js": "攻擊高度測試",
       "tests/terrain.js": "原野與城門測試",
       "tests/siege.js": "攻城測試",

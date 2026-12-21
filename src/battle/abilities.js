@@ -179,6 +179,7 @@ function hurl(e, source, force) {
     });
     // Being hurled stops a roll in progress.
     e.body.roll = e.body.evade = 0;
+    syncKnock(e);
     if (e.champion != null) {
       e.cast = -1;
       e.attack = 0;
@@ -252,7 +253,7 @@ function songPulse(i) {
         ),
     );
     if (i === 0) e.exposed = max(e.exposed || 0, 2.51);
-    if (e === general) e.flinch = 0.86;
+    if (e === general) staggerOfficer(e, 0.86);
     if (e.health === 0) {
       if (e === general) onCaptainDeath(e);
       else {
