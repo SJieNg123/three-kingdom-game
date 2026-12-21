@@ -39,7 +39,7 @@ npm run debug
 
 ## 線上發布
 
-GitHub Pages 從 `main` 根目錄自動發布。修改 [src](src) 後推送即可。Jekyll 使用 [play.html](play.html) 產生網站首頁，並透過 [battle.liquid](battle.liquid)、[menu.liquid](menu.liquid)、[game.liquid](game.liquid) 產生獨立的 JavaScript 和 CSS。[閱讀器模板](reader.html) 使用相同的檔案順序。[lib](lib) 只存放第三方程式庫，更新 Three.js 或 highlight.js 後請執行 `npm run vendor` 並提交變更。無需提交 `dist`。
+GitHub Pages 從 `main` 根目錄自動發布。修改 [src](src) 後推送即可。Jekyll 使用 [play.html](play.html) 產生網站首頁，並透過 [battle.liquid](battle.liquid)、[menu.liquid](menu.liquid)、[game.liquid](game.liquid) 產生獨立的 JavaScript 和 CSS。[閱讀器模板](review.liquid) 使用相同的檔案順序。[lib](lib) 只存放第三方程式庫，更新 Three.js 或 highlight.js 後請執行 `npm run vendor` 並提交變更。無需提交 `dist`。
 
 本機可執行 `npm run pages`，再執行 `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/pages`。開啟 [遊戲](http://127.0.0.1:8000/) 或 [閱讀器](http://127.0.0.1:8000/reader.html)。本機預覽使用 esbuild 組裝，GitHub Pages 使用 Jekyll。若修改頁面佔位符，請同步檢查兩邊的模板。
 
