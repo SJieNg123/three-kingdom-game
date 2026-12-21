@@ -1,4 +1,3 @@
-import { ui } from '../state/menu.js';
 import {
   badge18,
   book18,
@@ -22,6 +21,7 @@ import {
   weaponArt201,
   weaponLabel19,
 } from './index.js';
+import { ui } from '../state/menu.js';
 
 let item19 = 0;
 function artwork19(i) {

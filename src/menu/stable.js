@@ -1,5 +1,6 @@
 // Pedigree is immutable. A horse's entire growth curve can be recovered from its seed.
 import { book18, el, local18, music, page, save18, show } from './index.js';
+import { changed } from '../state/menu.js';
 
 const coats21 = ['赤', '白', '烏', '金', '栗', '青驄'],
   names21 = ['赤兔', '的盧', '絕影', '飛黃', '燎原', '踏雪'];
@@ -219,11 +220,13 @@ const icon21 = (c) =>
   (c > 2 ? 100 : 0) +
   '%"></i>';
 function badge21() {
-  const y = book18.stable,
-    h = horse21(lead21(y));
-  el('go21').textContent = '馬廄　' + h.name + '　' + h.lvl + ' 級';
-  el('tab21').textContent = y.horses.some((q) => q.fresh) ? '馬廄 ◆' : '馬廄';
-  el('rank21').textContent = '軍馬　' + h.name + '　' + h.lvl + ' 級';
+  el('tab21').textContent = book18.stable.horses.some((q) => q.fresh) ? '馬廄 ◆' : '馬廄';
+  changed();
+}
+// The lead horse's name and level, shown on the stable buttons.
+function label21() {
+  const h = horse21(lead21(book18.stable));
+  return h.name + '　' + h.lvl + ' 級';
 }
 function open21(from = page, text = '', select) {
   origin21 = from;
@@ -389,7 +392,7 @@ el('guide21').onclick = () =>
       '馬王　5 級時四項皆達 485，按毛色覺醒專屬魂技。馬廄可養八匹，出戰中、鎖定與初始赤兔不可放歸。',
     ].join('\n\n'),
   );
-el('go21').onclick = el('tab21').onclick = el('rank21').onclick = () => open21();
+el('tab21').onclick = () => open21();
 el('back21').onclick = () => {
   show(origin21);
   badge21();
@@ -499,4 +502,4 @@ function report21(prize) {
 }
 window.mount21.report = report21;
 
-export { badge21, keys21, open21, pay21, readYard21, yard21 };
+export { badge21, keys21, label21, open21, pay21, readYard21, yard21 };

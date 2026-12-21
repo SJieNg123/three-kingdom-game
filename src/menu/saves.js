@@ -1,9 +1,7 @@
-import { ui } from '../state/menu.js';
 import {
   archive18,
   badge21,
   battlePay20,
-  cards,
   checkGear19,
   chooseWarrior,
   el,
@@ -32,6 +30,7 @@ import {
   weaponLabel19,
   yard21,
 } from './index.js';
+import { changed, ui } from '../state/menu.js';
 
 const blank18 = () => ({
   format: 'chixia-7',
@@ -165,18 +164,12 @@ function badge18() {
       : portraits[ui.chosen][3];
   el('profile18').textContent = titles18[grade18(h) - 1] + '　・　戰功 ' + h.xp;
   el('points18').textContent = spare18(h) ? '可用 ' + spare18(h) + ' 點' : '查看天賦';
-  for (let i = 0; i < 3; i++) {
-    let best = Math.max(...h.stages.slice(i * 3, i * 3 + 3).map((s) => s.medal));
-    let m = cards[i].querySelector('.medal18');
-    if (!m) {
-      m = document.createElement('b');
-      m.className = 'medal18';
-      cards[i].append(m);
-    }
-    m.hidden = !best;
-    m.textContent = grades18[best];
-    m.title = '手動最高評價';
-  }
+  changed();
+}
+// The officer's best manual grade over the three difficulties of mission i.
+function medal18(i) {
+  const h = book18.heroes[ui.chosen];
+  return Math.max(...h.stages.slice(i * 3, i * 3 + 3).map((s) => s.medal));
 }
 function clock18(n) {
   return String(Math.floor(n / 60)).padStart(2, '0') + '′' + String(n % 60).padStart(2, '0') + '″';
@@ -430,4 +423,4 @@ function settle18(r) {
   };
 }
 
-export { badge18, book18, close18, enter18, local18, render18, save18, settle18, tab18 };
+export { badge18, book18, close18, enter18, local18, medal18, render18, save18, settle18, tab18 };

@@ -44,7 +44,7 @@
 
 ### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態與畫面訂閱
 
-`ui` L3　·　`changed` L17　·　`subscribe` L21　·　`currentVersion` L25
+`ui` L3　·　`changed` L20　·　`subscribe` L24　·　`currentVersion` L28
 
 ## 戰場
 
@@ -284,7 +284,7 @@
 
 ### [home.js](src/menu/home.js)　主選單、音樂、設定與關卡資料
 
-`resize` L6　·　`save` L52　·　`string` L67　·　`rhythm` L86　·　`gain` L106　·　`enable` L116　·　`update` L134　·　`music` L145　·　`adjust` L152　·　`choose` L193　·　`show` L197　·　`home` L216
+`resize` L5　·　`save` L51　·　`string` L66　·　`rhythm` L85　·　`gain` L105　·　`enable` L115　·　`update` L133　·　`music` L144　·　`adjust` L151　·　`choose` L174　·　`show` L178　·　`home` L198
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
@@ -292,11 +292,11 @@
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
-`yard21` L30　·　`readYard21` L38　·　`horse21` L59　·　`lead21` L149　·　`find21` L152　·　`pay21` L168　·　`badge21` L221　·　`open21` L228　·　`draw21` L236　·　`dialog21` L364　·　`keys21` L397　·　`report21` L421
+`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L222　·　`open21` L231　·　`draw21` L239　·　`dialog21` L367　·　`keys21` L400　·　`report21` L424　·　`label21` L227
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
-`parse18` L56　·　`save18` L126　·　`storeLabel18` L136　·　`badge18` L143　·　`clock18` L181　·　`render18` L184　·　`tab18` L280　·　`enter18` L288　·　`close18` L314　·　`settle18` L370
+`parse18` L55　·　`save18` L125　·　`storeLabel18` L135　·　`badge18` L142　·　`clock18` L174　·　`render18` L177　·　`tab18` L273　·　`enter18` L281　·　`close18` L307　·　`settle18` L363　·　`medal18` L170
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
@@ -308,7 +308,7 @@
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
-`chooseWarrior` L72　·　`pickText` L105　·　`selectStep` L116　·　`stepHouse` L121　·　`stepWarrior` L125　·　`setRank` L168　·　`chooseRank` L172　·　`launch` L187　·　`failure` L211　·　`deploy` L215
+`chooseWarrior` L71　·　`pickText` L104　·　`selectStep` L115　·　`stepHouse` L120　·　`stepWarrior` L124　·　`setRank` L147　·　`chooseRank` L151　·　`launch` L155　·　`failure` L179　·　`deploy` L184
 
 ### [screens.js](src/menu/screens.js)　React 畫面掛載
 
@@ -320,12 +320,24 @@
 
 ### [screens.jsx](src/app/screens.jsx)　掛載 React 畫面
 
-`Screens` L10　·　`mountScreens` L15
+`Screens` L12　·　`mountScreens` L25
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
 `useMenu` L6
 
+### [Icon.jsx](src/app/Icon.jsx)　menu.html 定義的 SVG 圖示
+
+`Icon` L2
+
+### [Home.jsx](src/app/Home.jsx)　標題畫面的按鈕
+
+`Home` L5
+
 ### [Settings.jsx](src/app/Settings.jsx)　選項畫面
 
-`rows` L5　·　`Settings` L10
+`rows` L6　·　`Settings` L11
+
+### [Missions.jsx](src/app/Missions.jsx)　選關、難度與載入畫面
+
+`Select` L27　·　`Difficulty` L95　·　`Loading` L134

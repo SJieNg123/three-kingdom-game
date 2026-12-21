@@ -83,5 +83,28 @@ export async function walk(page) {
   await click('#chooseHero');
   await click('#open18');
   await snap('school after reload');
+  // Export the save, give Zhang Liao grades on the first two missions, and load it.
+  const save = await page.evaluate(async () => {
+    let blob;
+    const { createObjectURL } = URL;
+    const { click } = HTMLAnchorElement.prototype;
+    URL.createObjectURL = (b) => ((blob = b), 'about:blank');
+    HTMLAnchorElement.prototype.click = () => {};
+    document.getElementById('write18').click();
+    URL.createObjectURL = createObjectURL;
+    HTMLAnchorElement.prototype.click = click;
+    return JSON.parse(await blob.text());
+  });
+  Object.assign(save.heroes[3].stages[1], { medal: 3, time: 300 });
+  Object.assign(save.heroes[3].stages[5], { medal: 2, time: 400 });
+  await page.evaluate(
+    (text) => localStorage.setItem('chixia.growth.7', text),
+    JSON.stringify(save),
+  );
+  await page.reload();
+  await click('#play');
+  await click('#chooseHero');
+  await click('#chooseHero');
+  await snap('missions with grades');
   return record;
 }

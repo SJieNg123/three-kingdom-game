@@ -1,9 +1,7 @@
-import { ui } from '../state/menu.js';
 import {
   adjust,
   badge18,
   canDeploy19,
-  cards,
   choice,
   choose,
   close18,
@@ -25,6 +23,7 @@ import {
   show,
   update,
 } from './index.js';
+import { changed, ui } from '../state/menu.js';
 
 let loaded = false;
 const realms = [
@@ -130,8 +129,6 @@ function stepWarrior(dir) {
 chooseWarrior(preferred[0]);
 el('heroPrev').onclick = () => stepWarrior(-1);
 el('heroNext').onclick = () => stepWarrior(1);
-el('play').onclick = () => selectStep(true);
-el('return').onclick = () => selectStep(false);
 el('heroBack').onclick = () => (pickHouse ? home() : selectStep(true));
 el('chooseHero').onclick = () => (pickHouse ? selectStep(false) : show('select'));
 let swipeStart;
@@ -146,44 +143,15 @@ el('heroes').addEventListener('pointerup', (e) => {
   if (Math.abs(y) > Math.abs(x) && Math.abs(y) > 42) stepHouse(Math.sign(y));
   else if (!pickHouse && Math.abs(x) > 42) stepWarrior(Math.sign(x));
 });
-el('options').onclick = () => show('settings');
-el('retry').onclick = home;
-el('prev').onclick = () => choose(choice - 1);
-el('next').onclick = () => choose(choice + 1);
-let drag;
-el('cards').addEventListener('pointerdown', (e) => (drag = e.clientX));
-el('cards').addEventListener('pointerup', (e) => {
-  if (drag != null && Math.abs(e.clientX - drag) > 48) {
-    choose(choice + (drag > e.clientX ? 1 : -1));
-    el('cards').addEventListener('click', (e) => e.stopImmediatePropagation(), {
-      capture: true,
-      once: true,
-      signal: AbortSignal.timeout(180),
-    });
-  }
-  drag = null;
-});
-const ranks = Array.from(el('ranks').children);
 let difficulty = 1;
 function setRank(i) {
   difficulty = (i + 3) % 3;
-  ranks.forEach((b, k) => b.setAttribute('aria-pressed', k === difficulty));
+  changed();
 }
 function chooseRank() {
-  el('missionName').textContent =
-    portraits[ui.chosen][0] + '　・　' + missions[choice].name + '　・　' + missions[choice].info;
   setRank(difficulty);
   show('difficulty');
 }
-ranks.forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      setRank(i);
-      b.blur();
-    }),
-);
-el('pickAgain').onclick = () => show('select');
-el('chooseRank').onclick = chooseRank;
 function launch() {
   if (page !== 'difficulty') return;
   if (window.mount21.full()) {
@@ -191,9 +159,9 @@ function launch() {
     return;
   }
   if (!canDeploy19()) return;
+  ui.loading = missions[choice].name + '　整軍待發';
+  ui.failed = false;
   show('loading');
-  el('loadingText').textContent = missions[choice].name + '　整軍待發';
-  el('retry').hidden = true;
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
       try {
@@ -209,8 +177,9 @@ function launch() {
   );
 }
 function failure() {
-  el('loadingText').textContent = '無法載入戰場，請確認瀏覽器支援 WebGL 2 並開啟硬體加速';
-  el('retry').hidden = false;
+  ui.loading = '無法載入戰場，請確認瀏覽器支援 WebGL 2 並開啟硬體加速';
+  ui.failed = true;
+  changed();
 }
 function deploy() {
   try {
@@ -238,7 +207,6 @@ window.campaign = {
     show('select');
   },
 };
-el('launch').onclick = launch;
 addEventListener('pointerdown', enable);
 addEventListener(
   'keydown',
@@ -295,6 +263,7 @@ addEventListener(
       document.activeElement.blur();
     } else if (page === 'select' && dir) {
       choose(choice + dir);
+      const cards = [...el('cards').children];
       if (cards.includes(document.activeElement)) cards[choice].focus();
     } else if (page === 'settings' && dir) {
       let r = document.activeElement.closest('.row');
@@ -319,4 +288,4 @@ choose(0);
 home();
 enable();
 
-export { chooseRank, chooseWarrior, selectStep, setRank };
+export { chooseRank, chooseWarrior, difficulty, launch, selectStep, setRank };

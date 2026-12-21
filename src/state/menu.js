@@ -7,6 +7,9 @@ export const ui = {
   quality19: false,
   // The officer whose armory was last shown, or -1 after a save is imported.
   lastOfficer19: -1,
+  // The loading screen's message, and whether loading the battle failed.
+  loading: '整軍待發',
+  failed: false,
 };
 
 // React screens re-render when menu code calls changed() after it changes state
