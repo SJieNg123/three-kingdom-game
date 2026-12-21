@@ -213,7 +213,7 @@ function fieldHUD() {
   let hint = $('cue198');
   const arrival = general?.notice > 0 && general.health > 0 && !bout;
   const ask = $('ask12');
-  if (arrival && !$('invite12').hidden)
+  if (arrival && !taunt12 && !$('invite12').hidden)
     ask.textContent = general.name + '出陣 ・ ' + ask.textContent;
   let line =
     canUkemi() || fighter.charge || fighter.counterWindow || fighter.chaseWindow

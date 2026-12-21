@@ -21,6 +21,7 @@ function fight(dt) {
     areaTick(dt);
     advance14(dt);
     if (!roundEnd) landing15(dt);
+    tauntTick12(dt);
     if (
       automatic &&
       within12() &&

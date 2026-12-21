@@ -173,10 +173,62 @@ function offer12() {
 }
 function clear12() {
   bout = null;
+  taunt12 = null;
   clearParry();
   arena12.visible = false;
   $('hud').classList.remove('duelling');
   $('invite12').hidden = $('duel12').hidden = true;
+}
+// An enemy officer may call the hero out instead of waiting to be challenged.
+// Named champions do so out of pride. Others do when their side's morale trails
+// ours, as a gamble to turn the battle. Each officer calls out at most once. The
+// hero answers with E; staying silent or walking away counts as refusing, which
+// costs our side morale. The call lapses without a cost when the duel can no
+// longer happen (a cutscene, the officer falls, the hero is already duelling).
+const TAUNT12 = Object.freeze({
+  delay: 3, // seconds the hero must stand within reach before the call
+  answer: 5, // seconds to answer
+  gap: 15, // morale lead of ours that makes an ordinary officer call out
+  cost: 5, // morale each side gains or loses when the hero refuses
+});
+let taunt12 = null;
+function tauntReason12(g) {
+  if (g.champion != null) return 'pride';
+  if (averageSpirit(true) - averageSpirit(false) >= TAUNT12.gap) return 'desperate';
+  return '';
+}
+function tauntTick12(dt) {
+  if (taunt12) {
+    if (bout || !offer12() || taunt12.g !== general) {
+      taunt12 = null;
+      return;
+    }
+    if (automatic) {
+      challenge12(true);
+      return;
+    }
+    taunt12.left -= dt;
+    if (taunt12.left <= 0) refuse12();
+    return;
+  }
+  let g = general;
+  if (!offer12() || g.taunted) return;
+  // Time counts only while the hero could answer, so it pauses during a stagger.
+  if (within12()) g.tauntWait = (g.tauntWait || 0) + dt;
+  if ((g.tauntWait || 0) < TAUNT12.delay) return;
+  let reason = tauntReason12(g);
+  if (!reason) return;
+  g.taunted = true;
+  taunt12 = { g, reason, left: TAUNT12.answer };
+  report(g.name + (reason === 'pride' ? '傲然叫陣' : '不甘敗退，陣前叫陣'), -1);
+  note(196, 98, 0.9, 0.55);
+  note(147, 73, 1.1, 0.4, 0.18);
+}
+function refuse12() {
+  let g = taunt12.g;
+  taunt12 = null;
+  for (let f of forces) if (live(f)) changeSpirit(f, f.blue ? -TAUNT12.cost : TAUNT12.cost);
+  report('拒絕' + g.name + '的單挑，我軍士氣下降', -1);
 }
 function within12() {
   return (
@@ -203,6 +255,7 @@ function silence12() {
 }
 function challenge12(auto = false) {
   if (!within12()) return false;
+  taunt12 = null;
   cancelTechnique();
   clearParry();
   let g = general;
@@ -512,13 +565,18 @@ function hud12() {
     inv = $('invite12');
   $('hud').classList.toggle('duelling', !!b);
   inv.hidden = !off;
+  inv.classList.toggle('taunt', !!taunt12);
   if (off) {
-    $('ask12').textContent =
-      dirDistance(p, general) >= 16
+    $('ask12').textContent = taunt12
+      ? taunt12.g.name + '叫陣 ・ ' + Math.ceil(taunt12.left) + ' 秒內應戰'
+      : dirDistance(p, general) >= 16
         ? '靠近敵將單挑'
         : ult >= 0 || fighter.jumpY > 0
           ? '招式結束後單挑'
           : '陣前單挑';
+    inv.querySelector('small').textContent = taunt12
+      ? '拒絕則我軍士氣 −' + TAUNT12.cost
+      : '勝者全軍士氣上升';
     inv.disabled = !within12();
   }
   $('duel12').hidden = !b;
