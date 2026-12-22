@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { assemble } from '../scripts/assemble.mjs';
 import { walk } from './menu.mjs';
+import { results, seedRandom } from './results.mjs';
 
 const executablePath =
   process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
@@ -19,10 +20,11 @@ const suites = {
 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.
-async function open(build, run) {
+async function open(build, run, { seeded = false } = {}) {
   const web = typeof build !== 'string';
   const html = web ? build['index.html'] : build;
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true });
+  if (seeded) await page.addInitScript(seedRandom);
   const problems = [];
   page.on('pageerror', (err) => problems.push(err.message));
   page.on('console', (msg) => {
@@ -65,19 +67,40 @@ async function open(build, run) {
 }
 
 // Starts the first mission on Wei's officer, then runs the checks.
-function openBattle(build, run) {
-  return open(build, async (page) => {
-    await page.click('#play');
-    await page.locator('#houses button').nth(3).click();
-    for (const id of ['chooseHero', 'chooseRank', 'launch']) await page.click('#' + id);
-    await page.waitForFunction(
-      () => document.getElementById('front').hidden || !document.getElementById('retry').hidden,
-      null,
-      { timeout: 90000 },
-    );
-    assert.equal(await page.locator('#front').isHidden(), true, 'Battle failed to load');
-    await run(page);
-  });
+function openBattle(build, run, options) {
+  return open(
+    build,
+    async (page) => {
+      await page.click('#play');
+      await page.locator('#houses button').nth(3).click();
+      for (const id of ['chooseHero', 'chooseRank', 'launch']) await page.click('#' + id);
+      await page.waitForFunction(
+        () => document.getElementById('front').hidden || !document.getElementById('retry').hidden,
+        null,
+        { timeout: 90000 },
+      );
+      assert.equal(await page.locator('#front').isHidden(), true, 'Battle failed to load');
+      await run(page);
+    },
+    options,
+  );
+}
+
+// The pause and result screens must show what tests/results.json records.
+// After an intended change, rerun with UPDATE_RESULTS=1.
+async function checkResults() {
+  const file = new URL('results.json', import.meta.url);
+  const test = readFileSync(new URL('results.js', import.meta.url), 'utf8');
+  await openBattle(
+    await assemble({ test }),
+    async (page) => {
+      const record = await results(page);
+      if (process.env.UPDATE_RESULTS) writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
+      assert.deepEqual(record, JSON.parse(readFileSync(file, 'utf8')));
+    },
+    { seeded: true },
+  );
+  console.log('Result screen walk matches');
 }
 
 // The menu walk must show the same screens as the record in tests/menu.json.
@@ -118,6 +141,7 @@ try {
   // Bundling turns top-level let and const into var. Native modules keep them in
   // their temporal dead zone, so an out-of-order initialization throws here.
   const strict = await assemble({ strict: true });
+  await checkResults();
   await checkMenu(offline, 'Offline');
   await checkMenu(pages, 'Pages');
   await checkMenu(strict, 'Native module');
