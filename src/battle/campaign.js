@@ -1,9 +1,11 @@
 import * as T from 'three';
 import { atan2, clamp, dirDistance, lerp, max, min } from '../core/math.js';
 import { game } from '../state/game.js';
+import { rand } from '../core/random.js';
 import {
   activeBuff14,
   approach252,
+  averageSpirit,
   camps,
   changeSpirit,
   connected,
@@ -36,6 +38,7 @@ import {
   planTrip,
   report,
   roadRate,
+  routOnDefeat,
   routing13,
   rush252,
   schemes24,
@@ -155,6 +158,8 @@ function invade(c, f) {
   Object.assign(c, {
     red: f,
     leaders: [f.name],
+    troops: [],
+    ranks: [],
     officers: 1,
     duels: 0,
     fallen: 0,
@@ -329,15 +334,45 @@ function dealFallen(c, n) {
     report(c.name + '守兵潰散', 1);
   }
 }
+// Troops that leave the stronghold count against what it still needs, not as kills.
+function routed(c, n) {
+  if (!c.red || n <= 0) return;
+  c.required = max(c.fallen, c.required - n);
+  c.red.men = max(0, c.required - c.fallen);
+}
 function officerLost(c, name) {
+  const troops = c.troops?.[c.duels] || 0;
   c.duels++;
   c.duelWear = 0;
   c.low = 30;
-  report(name + '敗退，敵軍士氣下降', 1);
   changeSpirit(c.red, -17);
   for (let a of onStation(c)) changeSpirit(a, 12);
   if (c.duels < c.officers) c.red.name = c.leaders[c.duels];
   else c.red.disarmed = true;
+  if (!troops || !c.red) {
+    report(name + '敗退，敵軍士氣下降', 1);
+    return;
+  }
+  // Part of the officer's own troops leave; more stay while the enemy's morale is high.
+  const r = routOnDefeat(troops, c.required - c.fallen, c.required, averageSpirit(false), rand);
+  let leaving = min(r.leaving, max(0, c.required - c.fallen));
+  if (c === game.town && !game.gate) {
+    const here = enemies.filter((e) => e.health > 0 && !e.escaped && !e.flee),
+      share = leaving / max(1, c.required - c.fallen),
+      running = min(leaving, Math.round(here.length * share));
+    for (let i = 0; i < running; i++) {
+      const e = here.splice(Math.floor(rand(0, here.length)), 1)[0];
+      e.flee = true;
+      e.charge = e.guard = e.raising = e.rockCharge = 0;
+    }
+    // Soldiers seen running away leave the count when they get out.
+    leaving -= running;
+  }
+  routed(c, leaving);
+  report(
+    name + '敗退，部下' + r.leaving + '人撤走' + (r.staying ? '，' + r.staying + '人留守' : ''),
+    1,
+  );
 }
 function sector(c, dt) {
   let enemy = c.red;
@@ -479,6 +514,7 @@ export {
   friendsPool,
   march,
   officerLost,
+  routed,
   retire,
   sendTo,
   takeLoss,

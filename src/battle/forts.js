@@ -236,12 +236,13 @@ function buildField() {
     id: game.level,
     tiles: [],
     links: [],
-    cities: template.cities.map(([name, x, z, post = 0, friendlyStart = false], id) => ({
+    cities: template.cities.map(([name, x, z, post = 0, friendlyStart = false, size = 0], id) => ({
       id,
       name,
       x,
       z,
       post,
+      size,
       friendlyStart,
       links: [],
       node: point(x, z),

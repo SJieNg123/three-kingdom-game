@@ -166,6 +166,40 @@ function weather(time) {
       );
     }
   }
+  // Camp bonfires burn wherever the camera is near.
+  for (const c of game.atlas?.cities || []) {
+    if (
+      !c.campfires ||
+      !c.fort.visible ||
+      hypot(c.x - camera.position.x, c.z - camera.position.z) > 95
+    )
+      continue;
+    for (const [u, w] of c.campfires) {
+      const x = c.x + u * land251,
+        z = c.z + w * land251;
+      if (f > 228 || k > 214) break;
+      put(flameGlow, k++, x, 0.9, z, 3.1, 2.6 + 0.3 * sin(time * 11 + x), 1, '#ffa040', true);
+      for (let i = 0; i < 9; i++) {
+        let t = (time * 1.5 + i / 9) % 1,
+          q = 1 - t;
+        put(
+          flames,
+          f++,
+          x + 0.45 * sin(i * 5 + time) * q,
+          0.3 + t * 1.25,
+          z + 0.45 * cos(i * 4 + time) * q,
+          0.3 * q,
+          0.5 * q + 0.15,
+          0.24 * q,
+          i % 2 ? '#ff7a12' : '#ffe35a',
+          false,
+          0.3,
+          0,
+          -t * 0.6,
+        );
+      }
+    }
+  }
   flush(flameGlow, k);
   flush(smoke, j);
   flush(flames, f);

@@ -26,6 +26,7 @@ import {
   BOW,
   SPEAR,
   SWORD,
+  WOMEN,
   animateRig,
   archerModel,
   armed19,
@@ -606,9 +607,11 @@ function raiseOfficerGuard(g, t) {
 function enterOfficer() {
   game.general = makeOfficer(game.difficulty);
   game.general.name = game.town.red?.name || game.general.name;
-  game.general.female = ['韓瑩', '凌霜', '甄羽', '夏蘭'].includes(game.general.name);
+  game.general.female = WOMEN.includes(game.general.name);
   game.general.health = game.general.maxHP * max(0.01, 1 - game.town.duelWear);
-  if (game.town.champion != null) initChampion(game.general, game.town.champion);
+  // In the headquarters only the last officer to come out is the boss.
+  if (game.town.champion != null && game.town.duels >= game.town.officers - 1)
+    initChampion(game.general, game.town.champion);
   let g = game.general;
   for (let j = 0; j < 27; j++)
     emit(0, g.x, 0.1, g.z, rand(-1.9, 1.9), rand(2, 8), rand(-1.9, 1.9), 0.86, 0.036, gold);

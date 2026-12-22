@@ -52,6 +52,85 @@ function routeDecor(road, a, b, model) {
     }
   }
 }
+// Camp life in the free corners beside the tents: bonfires with firewood,
+// weapon racks and food. Bigger camps have more of each. Bonfire positions are
+// kept so their flames can be drawn.
+function campProps(c, b) {
+  c.campfires = [];
+  const sides = c.size ? [-1, 1] : [-1];
+  for (const s of sides) {
+    const x = s * 12.6,
+      z = 9.9;
+    c.campfires.push([x, z]);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      b.box(
+        '#6d6662',
+        x + Math.cos(a) * 1.05,
+        0.13,
+        z + Math.sin(a) * 1.05,
+        0.42,
+        0.26,
+        0.36,
+        0,
+        -a,
+        0,
+      );
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI + 0.4;
+      b.line(
+        '#5a3518',
+        v(x + Math.cos(a) * 0.85, 0.1, z + Math.sin(a) * 0.85),
+        v(x - Math.cos(a) * 0.85, 0.45, z - Math.sin(a) * 0.85),
+        0.11,
+      );
+    }
+    b.cyl('#ff7b1c', x, 0.2, z, 0.5, 0.62, 0.12, 9);
+    // Firewood stacked beside the fire.
+    for (let row = 0; row < 3; row++)
+      for (let k = 0; k < 3 - row; k++) {
+        const y = 0.17 + row * 0.3,
+          u = s * 17.6 + (k - (2 - row) / 2) * 0.33;
+        b.line(row % 2 ? '#7a4b25' : '#8c5a2e', v(u, y, z - 1.3), v(u, y, z + 1.3), 0.15);
+      }
+  }
+  // Weapon racks behind the tents, along the fence.
+  for (const s of c.size ? [-1, 1] : [1]) {
+    const x = s * 15,
+      z = 20.3;
+    for (const t of [-1, 1]) b.cyl(wood, x + t * 1.9, 0.8, z, 0.08, 0.1, 1.6, 6);
+    for (const y of [0.45, 1.45]) b.box(wood, x, y, z, 4.1, 0.12, 0.14);
+    for (let k = 0; k < 5; k++) {
+      const u = x - 1.5 + k * 0.75;
+      b.line('#6b4426', v(u, 0, z + 0.32), v(u + 0.04, 2.55, z - 0.12), 0.045);
+      b.line(
+        k % 2 ? gold : '#b9b8b0',
+        v(u + 0.04, 2.5, z - 0.11),
+        v(u + 0.05, 2.95, z - 0.17),
+        0.075,
+        0.005,
+        4,
+      );
+    }
+  }
+  // Food: sacks of grain and crates, more in bigger camps.
+  for (const s of c.size === 2 ? [-1, 1] : [1]) {
+    const x = s * 20.6;
+    for (let i = 0; i < 4 + 2 * c.size; i++)
+      b.ball(
+        '#c6a26a',
+        x + (i % 2) * 0.55 * -s,
+        0.36 + Math.floor(i / 4) * 0.55,
+        12.6 + (i % 4) * 0.8,
+        0.5,
+        0.36,
+        0.42,
+      );
+    b.box('#8a5a32', x, 0.45, 17.6, 1.1, 0.9, 1.1);
+    b.box('#6a4024', x, 0.92, 17.6, 1.16, 0.06, 1.16);
+  }
+}
 function makePost(c, root) {
   let b = new Model();
   let pad = mesh(new T.BoxGeometry(48.8, 1.55, 48.8), ground.material, root, false);
@@ -141,6 +220,7 @@ function makePost(c, root) {
       c.banners.push(f);
     }
   }
+  campProps(c, b);
   b.add(root, fortMaterial, false);
   // The gate sign is visible on both approaches.
   let sig = canvas(512, 142);
@@ -278,6 +358,7 @@ function layRoad(a, b, stone, road) {
 
 export {
   layRoad,
+  campProps,
   makePost,
   navNodes,
   point,

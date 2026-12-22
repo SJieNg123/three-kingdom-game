@@ -3,6 +3,9 @@ import { abs, clamp, dirDistance, max, min } from '../core/math.js';
 import { game } from '../state/game.js';
 import { rand } from '../core/random.js';
 import {
+  NAMED_PAIRS,
+  NPC_NAMES,
+  OFFICER_TROOPS,
   allied22,
   camps,
   changeSpirit,
@@ -18,6 +21,7 @@ import {
   news231,
   p,
   paintMap,
+  planGarrison,
   planTrip,
   postNames,
   report,
@@ -51,6 +55,12 @@ function warSetup() {
   game.selected = -1;
   game.warVersion = -1;
   game.bluePower = game.redPower = game.redDrive = game.redDef = 1;
+  const npcNames = NPC_NAMES.slice(),
+    pairs = NAMED_PAIRS.map((q) => (rand() < 0.5 ? q.slice().reverse() : q.slice()));
+  for (let i = npcNames.length - 1; i > 0; i--) {
+    const j = Math.floor(rand(0, i + 1));
+    [npcNames[i], npcNames[j]] = [npcNames[j], npcNames[i]];
+  }
   for (let c of camps()) {
     c.seen231 = [false, false];
     c.start231 = c === game.homeBase || !!c.friendlyStart;
@@ -64,25 +74,45 @@ function warSetup() {
     c.breach = 0;
     c.duelWear = 0;
     c.assist = 0;
-    c.leaders = c.boss
-      ? [warriorNames[c.champion]]
-      : [
-          ['魏延', '韓瑩'],
-          ['徐晃', '凌霜'],
-          ['張郃', '甄羽'],
-          ['龐德', '夏蘭'],
-        ][c.id] || [];
+    c.leaders = [];
+    c.troops = [];
+    c.ranks = [];
     if (c.isHome || c.friendlyStart) {
       flagColor(c, true);
       if (c.isHome) c.officers = 1;
       continue;
     }
+    const plan = planGarrison(
+      {
+        post: c.post,
+        size: c.size,
+        named: c.post || c.boss ? [] : pairs.shift() || [],
+        boss: c.boss ? warriorNames[c.champion] : null,
+      },
+      rand,
+      npcNames,
+    );
+    if (c.boss) {
+      // The headquarters keeps the next pair of named officers as guards.
+      const guards = pairs.shift() || [];
+      for (const o of plan.officers)
+        if (o.rank === 'npc' && guards.length) {
+          o.rank = 'named';
+          o.name = guards.shift();
+          plan.required += OFFICER_TROOPS.named - o.troops;
+          o.troops = OFFICER_TROOPS.named;
+        }
+    }
+    c.required = plan.required;
+    c.officers = plan.officers.length;
+    c.leaders = plan.officers.map((o) => o.name);
+    c.troops = plan.officers.map((o) => o.troops);
+    c.ranks = plan.officers.map((o) => o.rank);
     if (c.post) {
-      c.red = createCorps(c.name, false, c, c.required, 57, '駐軍');
+      c.red = createCorps(c.leaders[0] || c.name, false, c, c.required, 57, '駐軍');
       c.red.aux = true;
       continue;
     }
-    if (!c.boss && rand() < 0.5) c.leaders.reverse();
     c.red = createCorps(c.leaders[0], false, c, c.required, c.boss ? 78 : 55 + 3 * c.id, '守城');
   }
   supplyGraph();

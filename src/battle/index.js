@@ -4,6 +4,7 @@
 export * from './rendering.js';
 export * from './scenery.js';
 export * from './terrain.js';
+export * from './garrison.js';
 export * from './layouts.js';
 export * from './roads-posts.js';
 export * from './navigation.js';
