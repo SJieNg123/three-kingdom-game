@@ -20,7 +20,7 @@ const suites = {
 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.
-async function open(build, run, { seeded = false } = {}) {
+async function open(build, run, { seeded = false, query = '' } = {}) {
   const web = typeof build !== 'string';
   const html = web ? build['index.html'] : build;
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, offline: true });
@@ -32,7 +32,7 @@ async function open(build, run, { seeded = false } = {}) {
   });
   const url = 'https://chixia.test/game/';
   await page.route('**/*', (route) => {
-    if (route.request().url() === url)
+    if (route.request().url() === url + query)
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
     if (web && route.request().url().startsWith(url)) {
       const file = new URL(route.request().url()).pathname.slice(new URL(url).pathname.length);
@@ -55,7 +55,7 @@ async function open(build, run, { seeded = false } = {}) {
     return route.abort();
   });
   try {
-    await page.goto(url);
+    await page.goto(url + query);
     await run(page);
     assert.deepEqual(problems, []);
   } catch (err) {
@@ -151,6 +151,9 @@ try {
   console.log('Pages WebGL2 smoke test passed');
   await openBattle(strict, verifyBattle);
   console.log('Native module WebGL2 smoke test passed');
+  // The trial cartoon style compiles its own shaders and adds an outline pass.
+  await openBattle(offline, verifyBattle, { query: '?style=cute' });
+  console.log('Cartoon style WebGL2 smoke test passed');
 } finally {
   await browser.close();
 }

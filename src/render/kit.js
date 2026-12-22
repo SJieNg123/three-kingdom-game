@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { TAU, abs, lerp, max, min, pow } from '../core/math.js';
 import { rand } from '../core/random.js';
+import './style.js';
 
 export const $ = (n) => document.getElementById(n),
   V = T.Vector3,
