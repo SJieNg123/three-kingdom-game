@@ -36,6 +36,7 @@
       "src/state/game.js": "多個戰場檔案共同改寫的狀態",
       "src/state/menu.js": "多個選單檔案共同改寫的狀態",
       "src/state/overlay.js": "戰後畫面狀態",
+      "src/render/style.js": "可愛畫風試作",
       "src/combat/fighter.js": "玩家武將的戰鬥狀態",
       "src/combat/rules.js": "戰鬥狀態與轉換規則",
       "src/combat/profiles.js": "角色的時間與格擋參數",

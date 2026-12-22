@@ -32,7 +32,7 @@
 
 ### [kit.js](src/render/kit.js)　Three.js 工具：場景、鏡頭、燈光、材質、幾何與色盤
 
-`fit` L14　·　`canvas` L18　·　`ink` L24　·　`scene` L47　·　`tex` L62　·　`mesh` L68　·　`group` L75　·　`wrapHorizon` L81　·　`armor` L92　·　`rgb` L115　·　`tone` L119　·　`Model` L122　·　`plane` L216
+`fit` L15　·　`canvas` L19　·　`ink` L25　·　`scene` L48　·　`tex` L63　·　`mesh` L69　·　`group` L76　·　`wrapHorizon` L82　·　`armor` L93　·　`rgb` L116　·　`tone` L120　·　`Model` L123　·　`plane` L217
 
 ### [sound.js](src/audio/sound.js)　戰鬥音效與戰鼓
 
@@ -41,6 +41,10 @@
 ### [game.js](src/state/game.js)　多個戰場檔案共同改寫的狀態
 
 `game` L11
+
+### [style.js](src/render/style.js)　可愛畫風試作（`?style=cute`）
+
+`CUTE` L8　·　`cartoonSky` L30　·　`outliner` L44
 
 ### [overlay.js](src/state/overlay.js)　戰場與選單共用的戰後畫面狀態
 
@@ -56,7 +60,7 @@
 
 ### [rendering.js](src/battle/rendering.js)　WebGL 2 渲染器與天空（出戰時建立）
 
-`renderer` L24　·　`sky` L37
+`renderer` L26　·　`sky` L39
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -104,7 +108,7 @@
 
 ### [soldier-stats.js](src/battle/soldier-stats.js)　關卡狀態、兵種數值與近遠程支援
 
-`season` L71　·　`unitStats` L114　·　`dmg` L174　·　`heroAttack` L177　·　`heroDefense` L187　·　`swordModel` L196　·　`shieldModel` L222　·　`archerModel` L249　·　`arrowModel` L273　·　`fireArrow` L288　·　`projectiles` L316　·　`renderArrows` L336　·　`clearSupport` L395　·　`bannerCry` L398　·　`rally` L428　·　`scout` L460　·　`lob` L474　·　`rockStep` L513　·　`supportVisual` L540
+`season` L72　·　`unitStats` L123　·　`dmg` L183　·　`heroAttack` L186　·　`heroDefense` L196　·　`swordModel` L205　·　`shieldModel` L231　·　`archerModel` L258　·　`arrowModel` L282　·　`fireArrow` L297　·　`projectiles` L325　·　`renderArrows` L345　·　`clearSupport` L404　·　`bannerCry` L407　·　`rally` L437　·　`scout` L469　·　`lob` L483　·　`rockStep` L522　·　`supportVisual` L549
 
 ### [soldier-ai.js](src/battle/soldier-ai.js)　特殊兵種、編隊與攻擊行為
 

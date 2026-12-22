@@ -1,4 +1,6 @@
 // Creates the WebGL 2 renderer and the sky when the battle mounts.
+import { CUTE, cartoonSky, outliner } from '../render/style.js';
+
 import { overlay, overlayChanged } from '../state/overlay.js';
 
 import * as T from 'three';
@@ -47,6 +49,13 @@ for (let i = 0; i < 514; i++) {
   sky.geometry.attributes.position.setX(i, 100 * sin(t));
   sky.geometry.attributes.position.setZ(i, -100 * cos(t));
 }
-sky.material.onBeforeCompile = wrapHorizon;
+sky.material.onBeforeCompile = CUTE
+  ? (shader) => {
+      wrapHorizon(shader);
+      cartoonSky(shader);
+    }
+  : wrapHorizon;
+// The cartoon style draws outlines in a second pass; otherwise this is a plain render.
+const present = CUTE ? outliner(renderer) : (scene, camera) => renderer.render(scene, camera);
 
-export { gl, renderer, sky, st };
+export { gl, present, renderer, sky, st };

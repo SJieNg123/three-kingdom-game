@@ -31,9 +31,9 @@ import {
   portal251,
   pose,
   poseOfficer,
+  present,
   renderClashes,
   renderItems,
-  renderer,
   sky,
   townX,
   townZ,
@@ -316,7 +316,7 @@ function draw(dt, realDt = dt) {
   officerLabel();
   effects(dt);
   renderClashes(dt);
-  renderer.render(scene, camera);
+  present(scene, camera);
 }
 
 export {

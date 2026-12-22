@@ -47,6 +47,7 @@ import {
   sprites,
   st,
 } from './index.js';
+import { CUTE } from '../render/style.js';
 
 game.level = 2;
 game.mission = { x: 0, z: 7, goal: 300 };
@@ -82,6 +83,14 @@ function season() {
   scene.fog.near = night ? 18 : 24;
   scene.fog.far = night ? 92 : woods ? 118 : 128;
   ground.material.color.set(night ? 0x8f9bbc : 0xe4c8a9);
+  // The cartoon style: clear pale-blue air, a lighter night and brighter ground.
+  if (CUTE) {
+    scene.fog.color.set(night ? 0x35577e : 0xcfe9ff);
+    scene.fog.near = night ? 30 : 46;
+    scene.fog.far = night ? 120 : 170;
+    ground.material.color.set(night ? 0xa9b8dc : 0xf4e4b8);
+    hemi.intensity = night ? 2.2 : 2.05;
+  }
 }
 // All units use the spear infantry template. Roll each attribute separately on each spawn.
 const SPEAR = 0,
