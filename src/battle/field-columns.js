@@ -4,7 +4,7 @@ import { PI, abs, atan2, cos, dirDistance, hypot, max, min, sin } from '../core/
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
 import { FIGURE, rgb } from '../render/kit.js';
-import { rng } from '../core/random.js';
+import { rand, rng } from '../core/random.js';
 import { sfx } from '../audio/sound.js';
 import {
   COUNT,
@@ -65,7 +65,24 @@ function fieldRanks252(dt) {
     }
     for (let j = 0; j < f.screen252.length; j++) {
       const e = f.screen252[j];
-      if (e.health <= 0 && !e.mode) continue;
+      if (e.health <= 0 && !e.mode) {
+        // A squad brings men up from the back to replace its fallen front rank.
+        if (!f.patrol || f.men <= f.screen252.filter((q) => q.health > 0).length) continue;
+        e.back = (e.back || 0) + dt;
+        if (e.back < 1.6) continue;
+        unitStats(e, j % 3 ? SPEAR : SWORD);
+        Object.assign(e, {
+          back: 0,
+          shown: false,
+          roll: 0,
+          tilt: 0,
+          charge: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+        });
+      }
       if (j >= f.men && !e.mode) continue;
       const a = f.dir,
         x = (j % 2 ? 1 : -1) * (j % 4 < 2 ? 0.78 : 1.18),
@@ -106,21 +123,50 @@ function fieldRanks252(dt) {
       } else {
         e.exposed = max(0, e.exposed - dt);
         const range = dirDistance(e, p);
-        const fight = !f.blue && !contested(game.town) && range < 7 && dirDistance(f, p) < 11;
+        let target =
+          !f.blue && !contested(game.town) && range < 7 && dirDistance(f, p) < 11 ? p : null;
+        // Squads that meet on the road fight the nearest soldier of the other column.
+        if (!target && f.patrol?.foe?.screen252) {
+          let best = 9;
+          for (const q of f.patrol.foe.screen252) {
+            const d = q.health > 0 && !q.mode && q.shown ? dirDistance(e, q) : 99;
+            if (d < best) {
+              best = d;
+              target = q;
+            }
+          }
+        }
+        const fight = !!target;
         if (fight) {
-          tx = p.x;
-          tz = p.z;
+          const reach = dirDistance(e, target);
+          tx = target.x;
+          tz = target.z;
           e.wait -= dt;
           if (e.charge) {
             const prev = e.charge;
             e.charge += dt * e.will;
-            if (prev < 0.47 && e.charge >= 0.47 && range < e.reach + 0.42 && fighter.jumpY < 1.3)
-              hurtHero(e.atk);
+            if (prev < 0.47 && e.charge >= 0.47 && reach < e.reach + 0.42) {
+              if (target === p) {
+                if (fighter.jumpY < 1.3) hurtHero(e.atk);
+              } else {
+                const a = atan2(target.x - e.x, target.z - e.z);
+                Object.assign(target, {
+                  mode: 1,
+                  clock: 0,
+                  vy: 5.2,
+                  vx: sin(a) * 2.6,
+                  vz: cos(a) * 2.6,
+                  spin: -4.2,
+                  twist: 0,
+                  charge: 0,
+                });
+              }
+            }
             if (e.charge > 0.76) {
               e.charge = 0;
-              e.wait = 1.25;
+              e.wait = target === p ? 1.25 : rand(0.9, 1.8);
             }
-          } else if (range < e.reach && e.wait <= 0) e.charge = 0.001;
+          } else if (reach < e.reach && e.wait <= 0) e.charge = 0.001;
         } else e.charge = 0;
         const dx = tx - ox,
           dz = tz - oz,

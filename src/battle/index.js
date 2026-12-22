@@ -36,6 +36,7 @@ export * from './tactics-ui.js';
 export * from './logistics.js';
 export * from './map-icons.js';
 export * from './campaign.js';
+export * from './patrols.js';
 export * from './overview.js';
 export * from './allies.js';
 export * from './council.js';

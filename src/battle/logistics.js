@@ -21,6 +21,7 @@ import {
   news231,
   p,
   paintMap,
+  patrolSetup,
   planGarrison,
   planTrip,
   postNames,
@@ -132,6 +133,7 @@ function warSetup() {
   );
   report(allied22(0) + '軍出擊，進攻' + camps()[0].name, 1);
   report(allied22(1) + '軍開拔，向' + camps()[1].name + '進軍', 1);
+  patrolSetup();
   supplyTick(0);
   $('dispatch').hidden = true;
   $('battleLog').replaceChildren();

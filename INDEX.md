@@ -92,7 +92,7 @@
 
 ### [atmosphere.js](src/battle/atmosphere.js)　批次繪製、天候與落葉
 
-`radial` L8　·　`batch` L27　·　`sprites` L37　·　`put` L55　·　`flush` L64　·　`weather` L72　·　`autumn` L246
+`radial` L8　·　`batch` L27　·　`sprites` L37　·　`put` L55　·　`flush` L64　·　`weather` L72　·　`autumn` L251
 
 ### [hero.js](src/battle/hero.js)　呂布模型、武器與披風
 
@@ -128,7 +128,7 @@
 
 ### [field-columns.js](src/battle/field-columns.js)　野外行軍隊伍與截擊
 
-`fieldRanks252` L32　·　`drawRanks252` L143　·　`fieldFoes252` L193
+`fieldRanks252` L32　·　`drawRanks252` L189　·　`fieldFoes252` L239
 
 ### [animation.js](src/battle/animation.js)　士兵繪製與主角動作
 
@@ -188,7 +188,7 @@
 
 ### [logistics.js](src/battle/logistics.js)　戰役開局、補給網與道路加成
 
-`warSetup` L36　·　`onStation` L139　·　`supplyGraph` L153　·　`connected` L170　·　`roadRate` L173　·　`legCost` L177　·　`knownRoad` L187　·　`supplyCheck` L190　·　`supplyTick` L195　·　`supplyPower` L226　·　`signal` L229　·　`logisticsReset` L232　·　`traveler` L244　·　`logisticsHUD` L280　·　`supplyText` L311　·　`refresh10` L322
+`warSetup` L37　·　`onStation` L141　·　`supplyGraph` L155　·　`connected` L172　·　`roadRate` L175　·　`legCost` L179　·　`knownRoad` L189　·　`supplyCheck` L192　·　`supplyTick` L197　·　`supplyPower` L228　·　`signal` L231　·　`logisticsReset` L234　·　`traveler` L246　·　`logisticsHUD` L282　·　`supplyText` L313　·　`refresh10` L324
 
 ### [map-icons.js](src/battle/map-icons.js)　據點提示與地圖圖示
 
@@ -196,7 +196,12 @@
 
 ### [campaign.js](src/battle/campaign.js)　派兵、行軍、攻防與戰略時鐘
 
-`armyPath` L57　·　`sendTo` L60　·　`deployRaid` L79　·　`retire` L93　·　`takeLoss` L103　·　`nextBlue` L118　·　`invade` L144　·　`march` L206　·　`warFinish` L265　·　`conquered` L273　·　`loseFort` L309　·　`dealFallen` L325　·　`routed` L338　·　`officerLost` L343　·　`sector` L377　·　`campaignStep` L442
+`armyPath` L59　·　`sendTo` L62　·　`deployRaid` L81　·　`retire` L95　·　`takeLoss` L105　·　`nextBlue` L120　·　`invade` L146　·　`march` L208　·　`warFinish` L271　·　`conquered` L279　·　`loseFort` L315　·　`dealFallen` L331　·　`routed` L344　·　`officerLost` L349　·　`sector` L383　·　`campaignStep` L448
+
+
+### [patrols.js](src/battle/patrols.js)　敵我巡邏小隊、途中交戰
+
+`patrolSetup` L33　·　`newPatrol` L36　·　`walkOn` L59　·　`patrolArrive` L78　·　`patrolTick` L87　·　`disband` L148
 
 ### [overview.js](src/battle/overview.js)　俯瞰模式與軍團狀態
 
