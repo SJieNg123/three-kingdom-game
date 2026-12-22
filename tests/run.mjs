@@ -17,6 +17,7 @@ const suites = {
   siege: 73,
   tactics: 61,
   morale: 55,
+  patrols: 25,
 };
 
 // Each test gets a fresh origin and save. No requests may reach a live site.

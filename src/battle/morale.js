@@ -245,7 +245,7 @@ function officerPower231(g) {
 const changeSpirit = shift231;
 // Average morale of one side's armies still in the field, as the top bar shows it.
 function averageSpirit(blue) {
-  const g = game.forces.filter((f) => f.blue === blue && !f.out);
+  const g = game.forces.filter((f) => f.blue === blue && !f.out && !f.patrol);
   return g.length ? g.reduce((n, f) => n + f.spirit, 0) / g.length : 0;
 }
 function report(text, side = 0) {

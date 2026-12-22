@@ -12,6 +12,7 @@
 | 逐幀執行與輸入 | [loop.js](src/battle/loop.js) 的 frame、simulate、fight | [camera.js](src/battle/camera.js) 的 relativeMove、updateOrbit、lens |
 | 地圖、尺寸與道路 | [layouts.js](src/battle/layouts.js) 的 layouts | [terrain.js](src/battle/terrain.js)、[forts.js](src/battle/forts.js) |
 | 據點守軍與敵將撤兵 | [garrison.js](src/battle/garrison.js) 的 planGarrison、routOnDefeat | [logistics.js](src/battle/logistics.js) 的 warSetup、[campaign.js](src/battle/campaign.js) 的 officerLost |
+| 巡邏小隊 | [patrols.js](src/battle/patrols.js) 的 patrolTick | [field-columns.js](src/battle/field-columns.js) 的 fieldRanks252、[tests/patrols.js](tests/patrols.js) |
 | 軍團跨野行軍 | [navigation.js](src/battle/navigation.js) 的 openPath252 | [campaign.js](src/battle/campaign.js) 的 march、[field-columns.js](src/battle/field-columns.js) |
 | 搶門與攻城 | [gates.js](src/battle/gates.js) 的 watch252、collide252、rush252 | [siege.js](src/battle/siege.js) 的 unseal、[wall-battle.js](src/battle/wall-battle.js) 的 inner25 |
 | 戰鬥與技能 | [combat.js](src/battle/combat.js) 的 knock | [combos.js](src/battle/combos.js)、[abilities.js](src/battle/abilities.js)、[riding-combat.js](src/battle/riding-combat.js) |

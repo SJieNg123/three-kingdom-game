@@ -68,7 +68,8 @@
       "tests/terrain.js": "原野與城門測試",
       "tests/siege.js": "攻城測試",
       "tests/morale.js": "士氣測試",
-      "tests/tactics.js": "戰術測試"
+      "tests/tactics.js": "戰術測試",
+      "tests/patrols.js": "巡邏小隊測試"
     }
   }
 }

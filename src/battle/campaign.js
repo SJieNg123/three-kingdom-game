@@ -35,6 +35,8 @@ import {
   openPath252,
   outward,
   p,
+  patrolArrive,
+  patrolTick,
   planTrip,
   report,
   roadRate,
@@ -224,6 +226,10 @@ function march(f, dt) {
   if (f.wait252) Object.assign(f, outward(f.approachGate, 0, f.rushed252 ? -0.3 : lip252 + 0.1));
   let c = camps().find((a) => a.node === n);
   if (!c) return;
+  if (f.patrol) {
+    patrolArrive(f, c);
+    return;
+  }
   if (c !== f.goal && !f.blue && c.owned && c.post && !c.red && f.men > 82) {
     let split = createCorps(c.name, false, c, 46, f.spirit, '突擊');
     split.aux = true;
@@ -470,6 +476,7 @@ function campaignStep(dt) {
     }
   }
   schemes24();
+  patrolTick(0.5);
   // When columns meet on a road they clash, lose troops and break through.
   for (let a of game.blueArmy)
     if (a.goal && live(a)) {
