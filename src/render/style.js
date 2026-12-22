@@ -8,6 +8,12 @@ import * as T from 'three';
 export const CUTE =
   typeof location !== 'undefined' && new URLSearchParams(location.search).get('style') === 'cute';
 
+// Chibi proportions for the player's officer: a bigger head on a smaller body
+// and shorter legs. The scales are uniform, so the animated joints keep their
+// shapes; the weapon keeps its full size, and the officer stands lower so the
+// short legs still reach the ground. Hit ranges and heights do not change.
+export const CHIBI = CUTE ? { head: 1.6, body: 0.85, legs: 0.7, drop: 0.29 } : null;
+
 // Every Lambert and Phong material is compiled from these chunks, so changing
 // them before the first frame changes every lit surface in the battle.
 if (CUTE) {

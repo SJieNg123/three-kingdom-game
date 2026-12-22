@@ -17,6 +17,7 @@ import {
 import { PI, TAU, abs, cos, sin } from '../core/math.js';
 import { rand } from '../core/random.js';
 import { arms, body, brass, halberd, head, hero, legs, plumes, ruby, steel } from './index.js';
+import { CHIBI } from '../render/style.js';
 
 function blade() {
   let b = new Model();
@@ -304,6 +305,12 @@ function buildHero() {
     arms.push({ arm, elbow, s });
   }
   h.add(head, gilt);
+  if (CHIBI) {
+    body.scale.setScalar(CHIBI.body);
+    head.scale.setScalar(CHIBI.head / CHIBI.body);
+    halberd.scale.setScalar(1 / CHIBI.body);
+    for (const { leg } of legs) leg.scale.setScalar(CHIBI.legs);
+  }
 }
 buildHero();
 

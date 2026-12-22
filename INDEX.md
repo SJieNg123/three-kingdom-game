@@ -44,7 +44,7 @@
 
 ### [style.js](src/render/style.js)　可愛畫風試作（`?style=cute`）
 
-`CUTE` L8　·　`cartoonSky` L30　·　`outliner` L44
+`CUTE` L8　·　`CHIBI` L15　·　`cartoonSky` L36　·　`outliner` L50
 
 ### [overlay.js](src/state/overlay.js)　戰場與選單共用的戰後畫面狀態
 
@@ -92,7 +92,7 @@
 
 ### [hero.js](src/battle/hero.js)　呂布模型、武器與披風
 
-`blade` L21　·　`capeTex` L78　·　`buildHero` L154
+`blade` L22　·　`capeTex` L79　·　`buildHero` L155
 
 ### [horses.js](src/battle/horses.js)　坐騎模型、養成效果與步態
 
@@ -128,7 +128,7 @@
 
 ### [animation.js](src/battle/animation.js)　士兵繪製與主角動作
 
-`drawMen` L46　·　`pose` L183　·　`animateRig` L224
+`drawMen` L47　·　`pose` L184　·　`animateRig` L227
 
 ### [camera.js](src/battle/camera.js)　視角、持續橫移與鏡頭避障
 
