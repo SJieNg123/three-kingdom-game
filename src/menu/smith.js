@@ -5,7 +5,6 @@ import {
   badge18,
   book18,
   bus,
-  card19,
   effects19,
   el,
   held19,
@@ -23,11 +22,11 @@ import {
   settle18,
   steps20,
   string,
-  tint19,
   total20,
   weaponLabel19,
 } from './index.js';
 import { changed, ui } from '../state/menu.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 const jobs20 = ['鍛造', '強化', '分解'];
 // The smithy's job (forge, temper or salvage), the weapon or grade picked, the
@@ -280,54 +279,47 @@ function strike20() {
     string(audio.currentTime + 0.12, 81, 0.77, 0.12);
   }
 }
+// Shows the chests won in a battle and opens their appraisal dialog.
 function showDrops19(items, i) {
-  el('loot19').hidden = true;
-  el('drops19').hidden = !items.length;
-  if (!items.length) return;
-  let h = book18.heroes[i];
-  el('chestNote19').textContent =
-    portraits[i][0] +
-    '　・　玄鐵 ' +
-    book18.stock.iron +
-    '　赤炭 ' +
-    book18.stock.coal +
-    '　・　共 ' +
-    items.length +
-    ' 匣　・　' +
-    (h.gear.length > 30
-      ? '武器庫已滿，請前往整理'
-      : local18
-        ? '已存入武器庫'
-        : '已入庫，離開前請匯出存檔');
-  el('boxes19').innerHTML = items
-    .map(
-      ({ item, source }, k) =>
-        '<button style="--metal:' +
-        tint19(item) +
-        ';--delay:' +
-        k * 0.35 +
-        's">' +
-        card19(item, i, source) +
-        '</button>',
-    )
-    .join('');
-  el('boxes19')
-    .querySelectorAll('button')
-    .forEach((b, k) => (b.onclick = () => window.campaign.inspect(items[k].item.id)));
-  el('see19').textContent = '本戰戰利品　× ' + items.length + '　查看鑑定';
-  el('see19').onclick = () => {
-    el('loot19').hidden = false;
-    el('close19').focus();
-  };
-  el('skip19').onclick = () => el('boxes19').classList.add('instant19');
-  el('close19').onclick = () => {
-    el('loot19').hidden = true;
-    el('see19').focus();
-  };
-  el('vault19').onclick = () => window.campaign.inspect(items[0].item.id);
-  el('boxes19').classList.remove('instant19');
-  el('loot19').hidden = false;
-  el('skip19').focus();
+  const h = book18.heroes[i];
+  overlay.drops = items.length
+    ? {
+        items,
+        hero: i,
+        note:
+          portraits[i][0] +
+          '　・　玄鐵 ' +
+          book18.stock.iron +
+          '　赤炭 ' +
+          book18.stock.coal +
+          '　・　共 ' +
+          items.length +
+          ' 匣　・　' +
+          (h.gear.length > 30
+            ? '武器庫已滿，請前往整理'
+            : local18
+              ? '已存入武器庫'
+              : '已入庫，離開前請匯出存檔'),
+      }
+    : null;
+  overlay.loot = !!items.length;
+  overlay.instant = false;
+  overlayChanged();
+  if (items.length) el('skip19').focus();
+}
+function seeLoot19() {
+  overlay.loot = true;
+  overlayChanged();
+  el('close19').focus();
+}
+function skipLoot19() {
+  overlay.instant = true;
+  overlayChanged();
+}
+function closeLoot19() {
+  overlay.loot = false;
+  overlayChanged();
+  el('see19').focus();
 }
 window.career18 = {
   label: weaponLabel19,
@@ -346,6 +338,7 @@ window.career18 = {
 export {
   accept20,
   apply20,
+  closeLoot19,
   closeShop20,
   dismiss20,
   forge20,
@@ -356,7 +349,9 @@ export {
   openShop20,
   openSmith20,
   pickStock20,
+  seeLoot19,
   shopOpen20,
+  skipLoot19,
   switch20,
   tag20,
 };

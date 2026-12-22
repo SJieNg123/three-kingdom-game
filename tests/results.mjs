@@ -78,5 +78,9 @@ export async function results(page) {
   await page.evaluate(() => window.results.defeat());
   await page.waitForTimeout(50);
   await snap('defeat');
+  await click('#quality');
+  await snap('lower quality');
+  await click('#mainMenu');
+  await snap('back to the menu');
   return record;
 }

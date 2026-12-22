@@ -1,4 +1,6 @@
 // Creates the WebGL 2 renderer and the sky when the battle mounts.
+import { overlay, overlayChanged } from '../state/overlay.js';
+
 import * as T from 'three';
 import { $, ink, mesh, scene, wrapHorizon } from '../render/kit.js';
 import { PI, abs, cos, pow, sin } from '../core/math.js';
@@ -11,10 +13,12 @@ const gl = $('view').getContext('webgl2', {
   powerPreference: 'high-performance',
 });
 if (!gl) {
-  $('overlay').hidden = false;
-  if (!$('loot19').hidden) $('skip19').focus();
-  $('result').textContent = '需要 WebGL 2';
-  $('detail').textContent = '請開啟瀏覽器硬體加速，或改用新版 Chrome 或 Edge';
+  Object.assign(overlay, {
+    open: true,
+    title: '需要 WebGL 2',
+    detail: '請開啟瀏覽器硬體加速，或改用新版 Chrome 或 Edge',
+  });
+  overlayChanged();
   throw Error('WebGL 2');
 }
 const renderer = new T.WebGLRenderer({

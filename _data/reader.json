@@ -23,6 +23,7 @@
       "src/app/Settings.jsx": "選項畫面",
       "src/app/Missions.jsx": "選關、難度與載入畫面",
       "src/app/Stable.jsx": "軍馬廄",
+      "src/app/Overlay.jsx": "戰後畫面",
       "src/app/School.jsx": "武將養成",
       "src/app/Armory.jsx": "武器庫",
       "src/app/Shop.jsx": "鐵匠鋪"
@@ -34,6 +35,7 @@
       "src/audio/sound.js": "戰鬥音效與戰鼓",
       "src/state/game.js": "多個戰場檔案共同改寫的狀態",
       "src/state/menu.js": "多個選單檔案共同改寫的狀態",
+      "src/state/overlay.js": "戰後畫面狀態",
       "src/combat/fighter.js": "玩家武將的戰鬥狀態",
       "src/combat/rules.js": "戰鬥狀態與轉換規則",
       "src/combat/profiles.js": "角色的時間與格擋參數",

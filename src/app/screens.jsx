@@ -1,13 +1,16 @@
 // The whole menu, drawn by one React tree inside #front. Each screen is a
 // <section> shown only on its page; #front's data-page and data-hero attributes,
-// which the styles use, are still set by show() and chooseWarrior().
+// which the styles use, are still set by show() and chooseWarrior(). The same
+// tree draws the battle's result screen and relic dialog into their elements.
 import { useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { redrawWith } from '../state/menu.js';
+import { redrawOverlayWith } from '../state/overlay.js';
 import { useMenu } from './store.js';
 import { Heroes } from './Heroes.jsx';
 import { Home } from './Home.jsx';
+import { Overlay, Relic } from './Overlay.jsx';
 import { Difficulty, Loading, Select } from './Missions.jsx';
 import { School } from './School.jsx';
 import { Settings } from './Settings.jsx';
@@ -177,6 +180,8 @@ function Menu() {
       <Screen id="loading">
         <Loading />
       </Screen>
+      {createPortal(<Overlay />, document.getElementById('overlay'))}
+      {createPortal(<Relic />, document.getElementById('unlock201'))}
     </>
   );
 }
@@ -187,4 +192,5 @@ export function mountScreens() {
   const root = createRoot(document.getElementById('front'));
   flushSync(() => root.render(<Menu />));
   redrawWith(flushSync);
+  redrawOverlayWith(flushSync);
 }

@@ -281,5 +281,35 @@
     },
     "disabled": [],
     "focus": ""
+  },
+  {
+    "label": "lower quality",
+    "shown": true,
+    "inert": false,
+    "items": {
+      "result": "兵敗赤霞關",
+      "award18": "敗 戰功 +25 戰評 20 分 偏將 1339 / 1500 ・ 可用 3 點 武將養成 ›",
+      "mark18": "敗",
+      "prize18": "戰功 +25 戰評 20 分",
+      "promotion18": "偏將 1339 / 1500 ・ 可用 3 點",
+      "train18": "武將養成 ›",
+      "booty21": "赤兔 未獲經驗 鑑馬 ›",
+      "earned21": "赤兔 未獲經驗 鑑馬 ›",
+      "detail": "・ 01 : 35 個人擊破 40 友軍擊破 0 奪取據點 0 攻破城池 0 擊退攻城 0 最高連擊 0 陣前決鬥 0 勝 0 敗 友軍衝鋒 0 集結 0 敵軍潰逃 0 完成軍令 0 / 3 施計 0 次 守住據點 0 失守 0 阻止反攻 0 最高連斬 0 段 重擊 0 浮空追擊 0 完美格擋 0 覺醒 0 覺醒絕技 ",
+      "reset": "重新出戰",
+      "quality": "畫質 720p",
+      "levels": "選擇關卡",
+      "mainMenu": "返回選單"
+    },
+    "disabled": [],
+    "focus": "quality"
+  },
+  {
+    "label": "back to the menu",
+    "shown": false,
+    "inert": false,
+    "items": {},
+    "disabled": [],
+    "focus": ""
   }
 ]

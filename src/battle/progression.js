@@ -11,7 +11,6 @@ import {
   guard15,
   gust,
   init19,
-  leave,
   msg,
   p,
   playerId,
@@ -22,6 +21,7 @@ import {
   spirit17,
   trialSnapshot201,
 } from './index.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 let tour18;
 function prepare18() {
@@ -70,21 +70,21 @@ function award18() {
   window.career18.show(result.prizes, playerId());
   endTrial201(snapshot, result);
   window.mount21.report(result.stable);
-  $('award18').hidden = false;
-  $('mark18').textContent = badge || (t.demo ? '演' : '敗');
-  $('prize18').textContent =
-    '戰功 +' + reward + '　' + note + (result.metals ? '　｜　' + result.metals : '');
-  $('promotion18').textContent =
-    (rise ? '晉升　' : '') +
-    title +
-    '　' +
-    xp +
-    (next ? ' / ' + next : '　滿階') +
-    '　・　可用 ' +
-    points +
-    ' 點' +
-    (stored ? '' : '　請匯出存檔');
-  $('train18').hidden = false;
+  overlay.award = {
+    mark: badge || (t.demo ? '演' : '敗'),
+    prize: '戰功 +' + reward + '　' + note + (result.metals ? '　｜　' + result.metals : ''),
+    promotion:
+      (rise ? '晉升　' : '') +
+      title +
+      '　' +
+      xp +
+      (next ? ' / ' + next : '　滿階') +
+      '　・　可用 ' +
+      points +
+      ' 點' +
+      (stored ? '' : '　請匯出存檔'),
+  };
+  overlayChanged();
   if (!game.automatic && rise) {
     noteRise18();
   }
@@ -93,6 +93,5 @@ function noteRise18() {
   for (let i = 0; i < 4; i++)
     note([294, 370, 440, 587][i], [294, 370, 440, 587][i], 0.63, 0.29, 0.125 * i, 0, 'triangle');
 }
-$('train18').onclick = () => leave('school');
 
 export { award18, prepare18, rescue18, skill18, tour18 };

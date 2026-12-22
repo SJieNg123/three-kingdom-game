@@ -42,6 +42,10 @@
 
 `game` L11
 
+### [overlay.js](src/state/overlay.js)　戰場與選單共用的戰後畫面狀態
+
+`overlay` L39　·　`overlayChanged` L40　·　`subscribeOverlay` L46
+
 ### [menu.js](src/state/menu.js)　多個選單檔案共同改寫的狀態與畫面訂閱
 
 `ui` L3　·　`changed` L25　·　`subscribe` L35　·　`currentVersion` L39
@@ -52,7 +56,7 @@
 
 ### [rendering.js](src/battle/rendering.js)　WebGL 2 渲染器與天空（出戰時建立）
 
-`renderer` L20　·　`sky` L33
+`renderer` L24　·　`sky` L37
 
 ### [scenery.js](src/battle/scenery.js)　城樓、旗幟、樹木與火盆
 
@@ -88,7 +92,7 @@
 
 ### [horses.js](src/battle/horses.js)　坐騎模型、養成效果與步態
 
-`redHare` L36　·　`nearTerrain` L172　·　`terrainPiece` L178　·　`prepare21` L224　·　`rideKill21` L237　·　`saddleModel21` L245　·　`post21` L257　·　`pin21` L264　·　`relayHorses` L284　·　`horsePose` L294
+`redHare` L37　·　`nearTerrain` L173　·　`terrainPiece` L179　·　`prepare21` L225　·　`rideKill21` L239　·　`saddleModel21` L247　·　`post21` L259　·　`pin21` L266　·　`relayHorses` L286　·　`horsePose` L296
 
 ### [heroes.js](src/battle/heroes.js)　關羽、諸葛亮與其他武將造型
 
@@ -256,7 +260,7 @@
 
 ### [loop.js](src/battle/loop.js)　戰鬥主迴圈、模擬與畫質
 
-`fight` L105　·　`hud` L446　·　`graphics` L477　·　`simulate` L501　·　`frame` L539
+`fight` L106　·　`hud` L447　·　`graphics` L478　·　`simulate` L503　·　`frame` L541
 
 ### [hud.js](src/battle/hud.js)　目標血條、據點進度與士氣提示
 
@@ -264,7 +268,7 @@
 
 ### [relics.js](src/battle/relics.js)　秘武挑戰、裝備與戰利品
 
-`trialSnapshot201` L44　·　`toggleTrial201` L71　·　`drawTrial201` L81　·　`resetTrial201` L118　·　`endTrial201` L135　·　`armed19` L213　·　`updateChest19` L223　·　`chest19` L227　·　`risk19` L253　·　`abandon19` L256　·　`init19` L269　·　`tintBlade19` L284　·　`echo19` L321　·　`detonate19` L343　·　`clock19` L391
+`trialSnapshot201` L45　·　`toggleTrial201` L72　·　`drawTrial201` L82　·　`resetTrial201` L119　·　`endTrial201` L139　·　`armed19` L217　·　`updateChest19` L227　·　`chest19` L231　·　`risk19` L257　·　`abandon19` L260　·　`init19` L273　·　`tintBlade19` L288　·　`echo19` L325　·　`detonate19` L347　·　`clock19` L395
 
 ### [recovery.js](src/battle/recovery.js)　攻擊轉向、受身與敵將閃避
 
@@ -276,7 +280,7 @@
 
 ### [lifecycle.js](src/battle/lifecycle.js)　暫停、重開、鍵盤事件與戰役入口
 
-`mode` L70　·　`menu` L88　·　`finish` L102　·　`pause` L166　·　`restart` L189　·　`toggleAudio` L251　·　`leave` L531
+`mode` L71　·　`menu` L89　·　`finish` L107　·　`pause` L171　·　`restart` L195　·　`toggleAudio` L260　·　`leave` L538
 
 ## 選單與持久化資料
 
@@ -288,11 +292,11 @@
 
 ### [weapons.js](src/menu/weapons.js)　武將資料、武器與秘武條件
 
-`scroll18` L35　·　`salvage20` L105　·　`battlePay20` L112　·　`verdict201` L221　·　`case201` L295　·　`seek201` L309　·　`discover201` L320　·　`held19` L365　·　`checkGear19` L368　·　`forge19` L405　·　`prize19` L423
+`scroll18` L36　·　`salvage20` L106　·　`battlePay20` L113　·　`verdict201` L222　·　`case201` L296　·　`seek201` L310　·　`discover201` L323　·　`held19` L359　·　`checkGear19` L362　·　`forge19` L399　·　`prize19` L417　·　`continue201` L329
 
 ### [stable.js](src/menu/stable.js)　馬廄、軍馬成長與鑑馬
 
-`yard21` L31　·　`readYard21` L39　·　`horse21` L60　·　`lead21` L150　·　`find21` L153　·　`pay21` L169　·　`badge21` L231　·　`open21` L239　·　`dialog21` L292　·　`keys21` L324　·　`report21` L348　·　`label21` L235　·　`view21` L248　·　`choose21` L260　·　`lock21` L265　·　`equip21` L271　·　`release21` L280　·　`closed21` L301　·　`guide21` L305　·　`leave21` L317　·　`stable21` L322
+`yard21` L32　·　`readYard21` L40　·　`horse21` L61　·　`lead21` L151　·　`find21` L154　·　`pay21` L170　·　`badge21` L232　·　`open21` L240　·　`dialog21` L293　·　`keys21` L325　·　`report21` L350　·　`label21` L236　·　`view21` L249　·　`choose21` L261　·　`lock21` L266　·　`equip21` L272　·　`release21` L281　·　`closed21` L302　·　`guide21` L306　·　`leave21` L318　·　`stable21` L323　·　`appraise21` L364　·　`unappraise21` L370　·　`visitYard21` L375
 
 ### [saves.js](src/menu/saves.js)　存檔解析、匯入匯出與戰後結算
 
@@ -300,15 +304,15 @@
 
 ### [armory.js](src/menu/armory.js)　武器庫與裝備詳情
 
-`artwork19` L26　·　`gradeLabel19` L61　·　`card19` L64　·　`openVault19` L86　·　`canDeploy19` L97　·　`renderVault19` L105　·　`vault19` L116　·　`pick19` L128　·　`lock19` L137　·　`equip19` L144　·　`sort19` L153
+`artwork19` L22　·　`gradeLabel19` L57　·　`openVault19` L60　·　`canDeploy19` L71　·　`renderVault19` L79　·　`vault19` L90　·　`pick19` L102　·　`lock19` L111　·　`equip19` L118　·　`sort19` L127
 
 ### [smith.js](src/menu/smith.js)　鐵匠鋪、鍛造與寶箱
 
-`preview20` L48　·　`openShop20` L87　·　`closeShop20` L96　·　`switch20` L101　·　`render20` L113　·　`dismiss20` L150　·　`keys20` L214　·　`strike20` L241　·　`showDrops19` L283　·　`forge20` L118　·　`pickStock20` L131　·　`mark20` L140　·　`apply20` L155　·　`accept20` L169
+`preview20` L47　·　`openShop20` L86　·　`closeShop20` L95　·　`switch20` L100　·　`render20` L112　·　`dismiss20` L149　·　`keys20` L213　·　`strike20` L240　·　`showDrops19` L283　·　`forge20` L117　·　`pickStock20` L130　·　`mark20` L139　·　`apply20` L154　·　`accept20` L168　·　`seeLoot19` L310　·　`skipLoot19` L315　·　`closeLoot19` L319
 
 ### [selection.js](src/menu/selection.js)　勢力、選將、難度與出戰
 
-`chooseWarrior` L50　·　`pickText` L60　·　`selectStep` L63　·　`stepHouse` L68　·　`stepWarrior` L72　·　`setRank` L79　·　`chooseRank` L83　·　`launch` L87　·　`failure` L111　·　`deploy` L116
+`chooseWarrior` L51　·　`pickText` L61　·　`selectStep` L64　·　`stepHouse` L69　·　`stepWarrior` L73　·　`setRank` L80　·　`chooseRank` L84　·　`launch` L88　·　`failure` L112　·　`deploy` L117
 
 ### [screens.js](src/menu/screens.js)　React 畫面掛載
 
@@ -320,7 +324,7 @@
 
 ### [screens.jsx](src/app/screens.jsx)　整個選單
 
-`Symbols` L27　·　`Sparks` L68　·　`Screen` L90　·　`HeroScreen` L99　·　`Menu` L123　·　`mountScreens` L186
+`Symbols` L30　·　`Sparks` L71　·　`Screen` L93　·　`HeroScreen` L102　·　`Menu` L126　·　`mountScreens` L191
 
 ### [store.js](src/app/store.js)　畫面訂閱選單狀態
 
@@ -348,7 +352,7 @@
 
 ### [Armory.jsx](src/app/Armory.jsx)　武器庫
 
-`Art` L26　·　`RelicCase` L30　·　`WeaponCard` L58　·　`Armory` L82
+`Art` L26　·　`RelicCase` L30　·　`WeaponCard` L83　·　`Armory` L91
 
 ### [School.jsx](src/app/School.jsx)　武將養成
 
@@ -357,6 +361,10 @@
 ### [Shop.jsx](src/app/Shop.jsx)　鐵匠鋪
 
 `Cash` L29　·　`Symbols` L41　·　`Stock` L73　·　`Plan` L114　·　`Blade` L161　·　`Receipt` L187　·　`Shop` L222
+
+### [Overlay.jsx](src/app/Overlay.jsx)　戰場的暫停與戰後畫面、秘武對話框
+
+`Award` L35　·　`Horses` L51　·　`Loot` L123　·　`Overlay` L159　·　`Relic` L228
 
 ### [Missions.jsx](src/app/Missions.jsx)　選關、難度與載入畫面
 

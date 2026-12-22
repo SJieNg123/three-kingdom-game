@@ -14,6 +14,7 @@ import {
   setRank,
 } from './index.js';
 import { ui } from '../state/menu.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 const archive18 = 'chixia.growth.7',
   thresholds18 = [0, 300, 800, 1500, 2400, 3600, 5000];
@@ -317,31 +318,24 @@ function seek201() {
   if (h.equip === RELIC) openShop20(1, RELIC);
   else openVault19(RELIC);
 }
+// Shows the dialog for officer i's relic, just won. It blocks the result screen
+// until it is closed, then the loot dialog opens if chests were won.
 function discover201(i) {
-  const s = secrets[i],
-    w = book18.heroes[i].relic;
-  const d = el('unlock201');
-  el('relicArt201').innerHTML = weaponArt201(i);
-  el('newTitle201').textContent = s[0];
-  el('newOwner201').textContent = portraits[i][0] + '　・　' + clue201(i);
-  el('newMods201').innerHTML =
-    '<b>攻擊 +8%</b>' + w.mods.map((n) => '<span>' + effects19[n][0] + '</span>').join('');
-  el('newTalent201').innerHTML = '<b>' + s[3] + '</b>' + s[4];
-  el('newSave201').textContent = local18
-    ? '已收入秘武珍藏，不占武器庫容量。'
-    : '已收入秘武珍藏。瀏覽器未儲存，離開前請匯出。';
-  el('loot19').hidden = true;
-  el('overlay').inert = true;
-  d.hidden = false;
+  overlay.relic = { hero: i, weapon: book18.heroes[i].relic, saved: local18 };
+  overlay.loot = false;
+  overlayChanged();
   el('continue201').focus({ preventScroll: true });
-  el('continue201').onclick = () => {
-    d.hidden = true;
-    el('overlay').inert = false;
-    if (!el('drops19').hidden) {
-      el('loot19').hidden = false;
-      el('skip19').focus();
-    } else el('train18').focus();
-  };
+}
+function continue201() {
+  overlay.relic = null;
+  if (overlay.drops) {
+    overlay.loot = true;
+    overlayChanged();
+    el('skip19').focus();
+  } else {
+    overlayChanged();
+    el('train18').focus();
+  }
 }
 window.secret201 = {
   verdict: verdict201,
@@ -434,11 +428,12 @@ function prize19(h, r) {
 }
 
 export {
-  case201,
-  seek201,
   archive18,
   battlePay20,
+  case201,
   checkGear19,
+  clue201,
+  continue201,
   effects19,
   grades18,
   held19,
@@ -453,6 +448,8 @@ export {
   salvage20,
   scroll18,
   seals18,
+  secrets,
+  seek201,
   steps20,
   talent201,
   thresholds18,
