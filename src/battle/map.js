@@ -142,7 +142,7 @@ function paintMap() {
       col = c.owned ? '#52bdff' : '#ff6553';
     c.mapX = x;
     c.mapY = y;
-    c.mapW = c.post ? 36 : 44;
+    c.mapW = (c.post ? 36 : 44) * (c.isHome ? 1 : [0.86, 1, 1.15][c.size] || 1);
     drawSite(a, c, x, y, w);
     gateMap252(a, c, x, y);
   }

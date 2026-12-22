@@ -80,6 +80,9 @@ function drawSite(a, c, x, y, w) {
     outer = c === game.town ? '#ffe091' : hue;
   a.save();
   a.translate(x, y);
+  // Small, medium and large strongholds are drawn at different sizes.
+  const k = c.isHome ? 1 : [0.86, 1, 1.15][c.size] || 1;
+  a.scale(k, k);
   if (c.post) {
     let size = game.mapOpen ? 17 : 18;
     a.save();

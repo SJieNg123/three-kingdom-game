@@ -140,10 +140,11 @@ function startField() {
   for (let c of game.atlas.cities) {
     flagColor(c, false);
     let last = c.id === game.atlas.cities.length - 2;
+    // Garrison sizes and officers are set by warSetup.
     Object.assign(c, {
       champion: last ? Math.floor(rand(0, 3)) : null,
-      required: c.post ? Math.floor(rand(32, 55)) : Math.floor(rand(200, 301)),
-      officers: c.post ? 0 : last ? 1 : Math.floor(rand(1, 3)),
+      required: 0,
+      officers: 0,
       fallen: 0,
       duels: 0,
       entry: 1.6,

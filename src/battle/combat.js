@@ -62,6 +62,7 @@ import {
   replace231,
   resistance,
   ringFire,
+  routed,
   routing13,
   school16,
   scout,
@@ -465,6 +466,21 @@ function enemyAI(dt) {
         e.vz = e.escapeZ * 6;
         e.dir = atan2(-e.vx, -e.vz);
         e.run += dt * 16;
+      } else if (e.flee) {
+        // Troops of a fallen officer who chose to leave run out of the stronghold.
+        let a = atan2(e.x - game.town.x, e.z - game.town.z);
+        e.dir = a + PI;
+        e.vx = sin(a) * 4.6;
+        e.vz = cos(a) * 4.6;
+        e.run += dt * 15;
+        if (max(abs(e.x - game.town.x), abs(e.z - game.town.z)) > 20.9 * land251) {
+          e.escaped = true;
+          e.flee = false;
+          e.health = 0;
+          e.mode = 2;
+          e.clock = 0;
+          routed(game.town, 1);
+        }
       } else if (redManeuver13(e, dt)) {
       } else if (
         game.town.red &&

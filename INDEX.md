@@ -70,13 +70,17 @@
 
 `terrain252` L23　·　`onField` L137　·　`expand251` L146
 
+### [garrison.js](src/battle/garrison.js)　據點守軍、武將兵力與敗退撤兵
+
+`planGarrison` L51　·　`moraleBand` L76　·　`routOnDefeat` L83
+
 ### [layouts.js](src/battle/layouts.js)　三關據點、道路與補給資料
 
-`addRoute` L140　·　`trackAt` L176　·　`opposite` L181　·　`waypoints` L184
+`addRoute` L142　·　`trackAt` L178　·　`opposite` L183　·　`waypoints` L186
 
 ### [roads-posts.js](src/battle/roads-posts.js)　道路、驛站與糧倉模型
 
-`routeDecor` L22　·　`makePost` L55　·　`point` L197　·　`layRoad` L205
+`routeDecor` L22　·　`campProps` L58　·　`makePost` L134　·　`point` L277　·　`layRoad` L285
 
 ### [navigation.js](src/battle/navigation.js)　跨野尋路、牆角繞行與進城判斷
 
@@ -84,11 +88,11 @@
 
 ### [forts.js](src/battle/forts.js)　城牆建模、入口配置與場景建立
 
-`makeFort` L63　·　`hideForeground` L198　·　`buildField` L208　·　`world` L302　·　`fieldVisual` L355
+`makeFort` L63　·　`hideForeground` L198　·　`buildField` L208　·　`world` L303　·　`fieldVisual` L356
 
 ### [atmosphere.js](src/battle/atmosphere.js)　批次繪製、天候與落葉
 
-`radial` L8　·　`batch` L27　·　`sprites` L37　·　`put` L55　·　`flush` L64　·　`weather` L72　·　`autumn` L217
+`radial` L8　·　`batch` L27　·　`sprites` L37　·　`put` L55　·　`flush` L64　·　`weather` L72　·　`autumn` L246
 
 ### [hero.js](src/battle/hero.js)　呂布模型、武器與披風
 
@@ -108,7 +112,7 @@
 
 ### [soldier-stats.js](src/battle/soldier-stats.js)　關卡狀態、兵種數值與近遠程支援
 
-`season` L72　·　`unitStats` L123　·　`dmg` L183　·　`heroAttack` L186　·　`heroDefense` L196　·　`swordModel` L205　·　`shieldModel` L231　·　`archerModel` L258　·　`arrowModel` L282　·　`fireArrow` L297　·　`projectiles` L325　·　`renderArrows` L345　·　`clearSupport` L404　·　`bannerCry` L407　·　`rally` L437　·　`scout` L469　·　`lob` L483　·　`rockStep` L522　·　`supportVisual` L549
+`season` L72　·　`unitStats` L123　·　`dmg` L184　·　`heroAttack` L187　·　`heroDefense` L197　·　`swordModel` L206　·　`shieldModel` L232　·　`archerModel` L259　·　`arrowModel` L283　·　`fireArrow` L298　·　`projectiles` L326　·　`renderArrows` L346　·　`clearSupport` L405　·　`bannerCry` L408　·　`rally` L438　·　`scout` L470　·　`lob` L484　·　`rockStep` L523　·　`supportVisual` L550
 
 ### [soldier-ai.js](src/battle/soldier-ai.js)　特殊兵種、編隊與攻擊行為
 
@@ -144,7 +148,7 @@
 
 ### [officers.js](src/battle/officers.js)　敵將生成、決策、武器與傷害
 
-`officerModel` L93　·　`initChampion` L266　·　`championPose` L287　·　`blastPlayer` L345　·　`enemyPulse` L357　·　`rivalAI` L371　·　`poseOfficer` L454　·　`makeOfficer` L538　·　`staggerOfficer` L578　·　`syncKnock` L584　·　`airHeight` L592　·　`officerBody` L596　·　`raiseOfficerGuard` L602　·　`enterOfficer` L606　·　`officerAI` L618　·　`dodge` L727　·　`officerHit` L751
+`officerModel` L94　·　`initChampion` L267　·　`championPose` L288　·　`blastPlayer` L346　·　`enemyPulse` L358　·　`rivalAI` L372　·　`poseOfficer` L455　·　`makeOfficer` L539　·　`staggerOfficer` L579　·　`syncKnock` L585　·　`airHeight` L593　·　`officerBody` L597　·　`raiseOfficerGuard` L603　·　`enterOfficer` L607　·　`officerAI` L621　·　`dodge` L730　·　`officerHit` L754
 
 ### [officer-hud.js](src/battle/officer-hud.js)　敵將提示、運鏡與戰鬥重設
 
@@ -160,7 +164,7 @@
 
 ### [combat.js](src/battle/combat.js)　攻擊命中、連擊與敵兵行為
 
-`range22` L80　·　`attack22` L95　·　`bonus22` L138　·　`lastPulse22` L145　·　`volley22` L159　·　`renderVolley22` L184　·　`impact22` L209　·　`heroFeet` L237　·　`strikeBand` L241　·　`knock` L244　·　`enemyAI` L385
+`range22` L81　·　`attack22` L96　·　`bonus22` L139　·　`lastPulse22` L146　·　`volley22` L160　·　`renderVolley22` L185　·　`impact22` L210　·　`heroFeet` L238　·　`strikeBand` L242　·　`knock` L245　·　`enemyAI` L386
 
 ### [items.js](src/battle/items.js)　掉落道具與增益效果
 
@@ -184,7 +188,7 @@
 
 ### [logistics.js](src/battle/logistics.js)　戰役開局、補給網與道路加成
 
-`warSetup` L32　·　`onStation` L109　·　`supplyGraph` L123　·　`connected` L140　·　`roadRate` L143　·　`legCost` L147　·　`knownRoad` L157　·　`supplyCheck` L160　·　`supplyTick` L165　·　`supplyPower` L196　·　`signal` L199　·　`logisticsReset` L202　·　`traveler` L214　·　`logisticsHUD` L250　·　`supplyText` L281　·　`refresh10` L292
+`warSetup` L36　·　`onStation` L139　·　`supplyGraph` L153　·　`connected` L170　·　`roadRate` L173　·　`legCost` L177　·　`knownRoad` L187　·　`supplyCheck` L190　·　`supplyTick` L195　·　`supplyPower` L226　·　`signal` L229　·　`logisticsReset` L232　·　`traveler` L244　·　`logisticsHUD` L280　·　`supplyText` L311　·　`refresh10` L322
 
 ### [map-icons.js](src/battle/map-icons.js)　據點提示與地圖圖示
 
@@ -192,7 +196,7 @@
 
 ### [campaign.js](src/battle/campaign.js)　派兵、行軍、攻防與戰略時鐘
 
-`armyPath` L54　·　`sendTo` L57　·　`deployRaid` L76　·　`retire` L90　·　`takeLoss` L100　·　`nextBlue` L115　·　`invade` L141　·　`march` L201　·　`warFinish` L260　·　`conquered` L268　·　`loseFort` L304　·　`dealFallen` L320　·　`officerLost` L332　·　`sector` L342　·　`campaignStep` L407
+`armyPath` L57　·　`sendTo` L60　·　`deployRaid` L79　·　`retire` L93　·　`takeLoss` L103　·　`nextBlue` L118　·　`invade` L144　·　`march` L206　·　`warFinish` L265　·　`conquered` L273　·　`loseFort` L309　·　`dealFallen` L325　·　`routed` L338　·　`officerLost` L343　·　`sector` L377　·　`campaignStep` L442
 
 ### [overview.js](src/battle/overview.js)　俯瞰模式與軍團狀態
 
@@ -212,7 +216,7 @@
 
 ### [zones.js](src/battle/zones.js)　戰區切換、戰場重設與占領
 
-`flagColor` L41　·　`moveScenery` L53　·　`changeTown` L64　·　`updateZone` L120　·　`startField` L133　·　`capture` L168　·　`areaTick` L197
+`flagColor` L41　·　`moveScenery` L53　·　`changeTown` L64　·　`updateZone` L120　·　`startField` L133　·　`capture` L169　·　`areaTick` L198
 
 ### [gate-model.js](src/battle/gate-model.js)　城門、攻城器械與雲梯模型
 

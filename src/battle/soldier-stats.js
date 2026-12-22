@@ -132,6 +132,7 @@ function unitStats(e, kind) {
   e.contact = false;
   e.downFor = 0;
   e.escaped = false;
+  e.flee = false;
   e.rockCharge = e.raising = e.buff0 = e.buff1 = e.buff2 = e.roam = 0;
   if (kind === THROWER) e.size *= 1.21;
   e.unhorsed23 = false;
