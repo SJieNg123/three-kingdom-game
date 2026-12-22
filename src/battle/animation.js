@@ -42,6 +42,7 @@ import {
   supportVisual,
   warn23,
 } from './index.js';
+import { CHIBI } from '../render/style.js';
 
 function drawMen() {
   resetBatches23();
@@ -186,6 +187,8 @@ function pose() {
     fighter.jumpY + game.ride * 0.958 + game.rideBob + (onWall25() ? game.climbY : 0),
     p.z,
   );
+  // Chibi legs are shorter, so the officer stands lower, except in the saddle.
+  if (CHIBI) hero.position.y -= CHIBI.drop * (1 - game.ride);
   hero.visible = true;
   if (game.cutTime > 0 && game.cutTime < 2.62 && game.cutTime > 0.47) {
     let xx = camera.position.x - game.general.x,
