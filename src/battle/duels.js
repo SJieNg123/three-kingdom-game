@@ -1,6 +1,6 @@
 // A cloth-and-gold field marking and a cheering crowd reuse the infantry batches.
 import * as T from 'three';
-import { $, camera, canvas, group, mesh, rgb, scene, tex } from '../render/kit.js';
+import { $, FIGURE, camera, canvas, group, mesh, rgb, scene, tex } from '../render/kit.js';
 import {
   PI,
   TAU,
@@ -170,11 +170,11 @@ function crowd12() {
     let blue = sin(a - 0.03) < 0,
       cheer = b.done && blue === (b.done === 'win') ? 1.8 : 1;
     let lift = 0.5 + 0.5 * sin(game.time * 5.7 + floorOffset(k) + sin(a * 4) * 1.76),
-      sc = 0.95 + 0.065 * cos(k * 122);
+      sc = (0.95 + 0.065 * cos(k * 122)) * FIGURE;
     let flag = k % 7 === 3 && k >= 56,
       kind = flag ? (blue ? SPEAR : BANNER) : k % 5 === 0 ? SHIELD : k % 3 === 0 ? SPEAR : SWORD;
     let c = blue ? allyBlue : red12;
-    put(shadows, i + 1, x, 0.024, z, 1.5, 1.14, 1, '#1d0f0c', false, -PI / 2);
+    put(shadows, i + 1, x, 0.024, z, 1.5 * FIGURE, 1.14 * FIGURE, 1, '#1d0f0c', false, -PI / 2);
     put(
       parts[0],
       i,

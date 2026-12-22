@@ -17,7 +17,7 @@ import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
 import { note, sfx } from '../audio/sound.js';
 import { rand } from '../core/random.js';
-import { rgb } from '../render/kit.js';
+import { FIGURE, rgb } from '../render/kit.js';
 import {
   COUNT,
   SHIELD,
@@ -428,10 +428,10 @@ function drawCrew25(s, i) {
   for (let e of s.crew) {
     if (!e.health && !e.fall) continue;
     let stride = e.fall ? 0 : 0.42 * sin(e.run),
-      sc = e.health ? 1 : clamp(e.fall * 4);
+      sc = (e.health ? 1 : clamp(e.fall * 4)) * FIGURE;
     const c = e.charge > 0.21 && e.charge < 0.51 ? rgb('#ff9557') : e.color;
     put(shadows, i + 1, e.x, h + 0.021, e.z, 1.51 * sc, 1.13 * sc, 1, '#201409', false, -PI / 2);
-    put(parts[0], i, e.x, h + 0.79 + e.y, e.z, sc, sc, sc, c, false, e.spin, e.dir, 0);
+    put(parts[0], i, e.x, h + 0.79 * FIGURE + e.y, e.z, sc, sc, sc, c, false, e.spin, e.dir, 0);
     for (let j = 0; j < 2; j++)
       joint(
         parts[1],

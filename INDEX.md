@@ -32,7 +32,7 @@
 
 ### [kit.js](src/render/kit.js)　Three.js 工具：場景、鏡頭、燈光、材質、幾何與色盤
 
-`fit` L15　·　`canvas` L19　·　`ink` L25　·　`scene` L48　·　`tex` L63　·　`mesh` L69　·　`group` L76　·　`wrapHorizon` L82　·　`armor` L93　·　`rgb` L116　·　`tone` L120　·　`Model` L123　·　`plane` L217
+`fit` L15　·　`canvas` L19　·　`ink` L25　·　`scene` L48　·　`tex` L63　·　`mesh` L69　·　`group` L76　·　`wrapHorizon` L82　·　`armor` L93　·　`rgb` L116　·　`tone` L120　·　`Model` L123　·　`plane` L217　·　`FIGURE` L230
 
 ### [sound.js](src/audio/sound.js)　戰鬥音效與戰鼓
 
@@ -100,7 +100,7 @@
 
 ### [heroes.js](src/battle/heroes.js)　關羽、諸葛亮與其他武將造型
 
-`guanModel` L48　·　`scholarlyAttire` L180　·　`rigCopy` L264　·　`dress` L324　·　`specialPose` L358　·　`dress22` L694　·　`motion22` L703
+`guanModel` L49　·　`scholarlyAttire` L181　·　`rigCopy` L265　·　`dress` L325　·　`specialPose` L359　·　`dress22` L695　·　`motion22` L704
 
 ### [hero-effects.js](src/battle/hero-effects.js)　武將外觀、變身與特效
 
@@ -124,11 +124,11 @@
 
 ### [field-columns.js](src/battle/field-columns.js)　野外行軍隊伍與截擊
 
-`fieldRanks252` L32　·　`drawRanks252` L143　·　`fieldFoes252` L167
+`fieldRanks252` L32　·　`drawRanks252` L143　·　`fieldFoes252` L193
 
 ### [animation.js](src/battle/animation.js)　士兵繪製與主角動作
 
-`drawMen` L47　·　`pose` L184　·　`animateRig` L227
+`drawMen` L47　·　`pose` L185　·　`animateRig` L228
 
 ### [camera.js](src/battle/camera.js)　視角、持續橫移與鏡頭避障
 
@@ -240,7 +240,7 @@
 
 ### [siege-view.js](src/battle/siege-view.js)　門扇動畫、攻城部隊與提示
 
-`drawSiege` L59　·　`showSiegeTroops` L217　·　`siegeHUD` L303　·　`fieldHud` L369　·　`stepHaste` L396　·　`windVisual` L459
+`drawSiege` L59　·　`showSiegeTroops` L217　·　`siegeHUD` L330　·　`fieldHud` L396　·　`stepHaste` L423　·　`windVisual` L486
 
 ### [duels.js](src/battle/duels.js)　武將單挑、場地與圍觀軍士
 
@@ -248,7 +248,7 @@
 
 ### [objectives.js](src/battle/objectives.js)　戰場軍令、護送與伏兵
 
-`reset14` L87　·　`alert14` L142　·　`record14` L147　·　`rescue14` L174　·　`saveVanguard14` L189　·　`escort14` L204　·　`finishEscort14` L217　·　`ambush14` L235　·　`enemies14` L279　·　`cartFight14` L282　·　`drive14` L362　·　`raid14` L379　·　`finishRaid14` L387　·　`surprise14` L413　·　`advance14` L430　·　`driveAuto14` L486　·　`cast14` L517　·　`targets14` L579　·　`drawRaiders14` L585　·　`draw14` L702　·　`map14` L846　·　`clock14` L871　·　`guide14` L875　·　`point14` L895　·　`hud14` L928　·　`panel14` L1018　·　`choose14` L1081
+`reset14` L87　·　`alert14` L142　·　`record14` L147　·　`rescue14` L174　·　`saveVanguard14` L189　·　`escort14` L204　·　`finishEscort14` L217　·　`ambush14` L235　·　`enemies14` L279　·　`cartFight14` L282　·　`drive14` L362　·　`raid14` L379　·　`finishRaid14` L387　·　`surprise14` L413　·　`advance14` L430　·　`driveAuto14` L486　·　`cast14` L517　·　`targets14` L579　·　`drawRaiders14` L585　·　`draw14` L728　·　`map14` L872　·　`clock14` L897　·　`guide14` L901　·　`point14` L921　·　`hud14` L954　·　`panel14` L1044　·　`choose14` L1107
 
 ### [defense.js](src/battle/defense.js)　城防部署、守備與反撲
 
@@ -280,7 +280,7 @@
 
 ### [progression.js](src/battle/progression.js)　武將成長、技能與獎勵
 
-`prepare18` L27　·　`skill18` L38　·　`rescue18` L41　·　`award18` L55　·　`noteRise18` L92
+`prepare18` L26　·　`skill18` L37　·　`rescue18` L40　·　`award18` L54　·　`noteRise18` L91
 
 ### [lifecycle.js](src/battle/lifecycle.js)　暫停、重開、鍵盤事件與戰役入口
 

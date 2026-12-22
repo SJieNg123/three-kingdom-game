@@ -3,7 +3,7 @@
 import { PI, abs, atan2, cos, dirDistance, hypot, max, min, sin } from '../core/math.js';
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
-import { rgb } from '../render/kit.js';
+import { FIGURE, rgb } from '../render/kit.js';
 import { rng } from '../core/random.js';
 import { sfx } from '../audio/sound.js';
 import {
@@ -145,8 +145,34 @@ function drawRanks252(i) {
     if (i >= COUNT + 136 || dirDistance(e, p) < 1.08) continue;
     const color = e.band252.blue ? allyBlue : rgb('#ff9273'),
       step = e.mode ? 0 : 0.45 * sin(e.run);
-    put(shadows, i + 1, e.x, 0.022, e.z, 1.55, 1.13, 1, '#130c06', false, -PI / 2);
-    put(parts[0], i, e.x, e.y + 0.79, e.z, 1, 1, 1, color, false, e.tilt, e.dir, e.roll);
+    put(
+      shadows,
+      i + 1,
+      e.x,
+      0.022,
+      e.z,
+      1.55 * FIGURE,
+      1.13 * FIGURE,
+      1,
+      '#130c06',
+      false,
+      -PI / 2,
+    );
+    put(
+      parts[0],
+      i,
+      e.x,
+      e.y + 0.79 * FIGURE,
+      e.z,
+      FIGURE,
+      FIGURE,
+      FIGURE,
+      color,
+      false,
+      e.tilt,
+      e.dir,
+      e.roll,
+    );
     for (let j = 0; j < 2; j++)
       joint(
         parts[1],

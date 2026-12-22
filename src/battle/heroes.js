@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {
+  FIGURE,
   Model,
   armor,
   black,
@@ -342,7 +343,7 @@ function dress(r, id, dark) {
   }
   for (let { elbow } of r.arms)
     elbow.children.find((o) => o.isMesh).material = strategist ? scholarSleeve : gilt;
-  r.hero.scale.set(id === 1 ? 1.084 : 1, 1, id === 1 ? 1.03 : 1);
+  r.hero.scale.set((id === 1 ? 1.084 : 1) * FIGURE, FIGURE, (id === 1 ? 1.03 : 1) * FIGURE);
 }
 const scholarSleeve = new T.MeshLambertMaterial({ color: 0xefe7cd, side: T.DoubleSide });
 for (let r of [playerRig, rivalRig])
@@ -698,7 +699,7 @@ function dress22() {
   for (const o of oldHead) o.visible = false;
   oldBlade.visible = tassel.visible = false;
   cape.material.map = [skyCape, normalCape, greenCape][game.guest - 5];
-  if (game.guest === 6) hero.scale.set(1.18, 1.055, 1.09);
+  if (game.guest === 6) hero.scale.set(1.18 * FIGURE, 1.055 * FIGURE, 1.09 * FIGURE);
 }
 function motion22() {
   if (game.guest < 5 || game.climb || !canAct()) return;

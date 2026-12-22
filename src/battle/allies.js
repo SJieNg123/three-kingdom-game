@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, Model, camera, gold, matte, rgb, v, wood } from '../render/kit.js';
+import { $, FIGURE, Model, camera, gold, matte, rgb, v, wood } from '../render/kit.js';
 import { PI, abs, clamp, cos, dirDistance, hypot, max, min, sin, sqrt } from '../core/math.js';
 import { game } from '../state/game.js';
 import { rand } from '../core/random.js';
@@ -320,7 +320,7 @@ function drawFriends(i) {
       j >= FRIENDS
     )
       return;
-    let sz = leader ? 1.22 : 0.96,
+    let sz = (leader ? 1.22 : 0.96) * FIGURE,
       c = charging13(f) ? allySteel : leader ? allySteel : allyBlue,
       step = 0.47 * sin(run),
       swing = sin(clamp((charge - 0.15) / 0.5) * PI);

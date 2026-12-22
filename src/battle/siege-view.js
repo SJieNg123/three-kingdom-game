@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, Model, camera, rgb, scene, up, v } from '../render/kit.js';
+import { $, FIGURE, Model, camera, rgb, scene, up, v } from '../render/kit.js';
 import { PI, abs, atan2, clamp, cos, dirDistance, lerp, max, sin, smooth } from '../core/math.js';
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
@@ -231,9 +231,36 @@ function showSiegeTroops() {
       return;
     let step = sin(cycle) * 0.4,
       id = i;
-    if (!y) put(shadows, i + 1, q.x, 0.013, q.z, 1.6, 1.12, 1, '#201409', false, -PI / 2);
+    if (!y)
+      put(
+        shadows,
+        i + 1,
+        q.x,
+        0.013,
+        q.z,
+        1.6 * FIGURE,
+        1.12 * FIGURE,
+        1,
+        '#201409',
+        false,
+        -PI / 2,
+      );
     else put(shadows, i + 1, q.x, -0.5, q.z, 0, 0, 0, '#201409', false, -PI / 2);
-    put(parts[0], i, q.x, y + 0.79, q.z, 1, 1, 1, c, false, kind === BOW ? -0.12 : 0, dir, 0);
+    put(
+      parts[0],
+      i,
+      q.x,
+      y + 0.79 * FIGURE,
+      q.z,
+      FIGURE,
+      FIGURE,
+      FIGURE,
+      c,
+      false,
+      kind === BOW ? -0.12 : 0,
+      dir,
+      0,
+    );
     for (let j = 0; j < 2; j++)
       joint(
         parts[1],

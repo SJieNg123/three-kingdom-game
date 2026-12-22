@@ -1,7 +1,7 @@
 // Orders and timed effects share the campaign clock. The duel, council,
 // map and pause screens all suspend it.
 import * as T from 'three';
-import { $, Model, boxG, camera, gold, group, mesh, rgb, scene, v } from '../render/kit.js';
+import { $, FIGURE, Model, boxG, camera, gold, group, mesh, rgb, scene, v } from '../render/kit.js';
 import {
   PI,
   TAU,
@@ -587,8 +587,34 @@ function drawRaiders14(i) {
     if (!e.shown || i >= COUNT + 62 || (game.ult >= 0 && obstruct17(e))) continue;
     let c = e.charge > 0.26 && e.charge < 0.5 ? rgb('#ff5826') : e.color;
     let step = e.mode ? 0 : sin(e.run) * 0.46;
-    put(shadows, i + 1, e.x, 0.023, e.z, 1.55, 1.13, 1, '#130c06', false, -PI / 2);
-    put(parts[0], i, e.x, e.y + 0.79, e.z, 1, 1, 1, c, false, e.tilt, e.dir, e.roll);
+    put(
+      shadows,
+      i + 1,
+      e.x,
+      0.023,
+      e.z,
+      1.55 * FIGURE,
+      1.13 * FIGURE,
+      1,
+      '#130c06',
+      false,
+      -PI / 2,
+    );
+    put(
+      parts[0],
+      i,
+      e.x,
+      e.y + 0.79 * FIGURE,
+      e.z,
+      FIGURE,
+      FIGURE,
+      FIGURE,
+      c,
+      false,
+      e.tilt,
+      e.dir,
+      e.roll,
+    );
     for (let j = 0; j < 2; j++)
       joint(
         parts[1],

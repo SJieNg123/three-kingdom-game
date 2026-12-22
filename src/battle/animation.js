@@ -1,5 +1,5 @@
 import { PI, TAU, abs, clamp, hypot, lerp, max, min, sin, smooth } from '../core/math.js';
-import { camera, rgb, v } from '../render/kit.js';
+import { FIGURE, camera, rgb, v } from '../render/kit.js';
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
 import {
@@ -55,8 +55,8 @@ function drawMen() {
     p.x,
     0.02 + game.climbY,
     p.z,
-    2.4 + game.ride * 0.32,
-    1.62 + game.ride * 3.68,
+    (2.4 + game.ride * 0.32) * FIGURE,
+    (1.62 + game.ride * 3.68) * FIGURE,
     1,
     '#190e0b',
     false,
@@ -69,6 +69,7 @@ function drawMen() {
     if (!e.escaped && !e.mode && e.stage23 && !game.gate) warn23(e);
     if (e.escaped || (game.ult >= 0 && obstruct17(e))) continue;
     let scale =
+      FIGURE *
       (game.gate ? clamp(game.retreatTime * 0.95) : 1) *
       e.size *
       (e.mode === 2 && e.health <= 0 ? clamp((1.36 - e.clock) * 3.6) : 1);
@@ -163,8 +164,8 @@ function drawMen() {
       game.general.x,
       0.023,
       game.general.z,
-      2.3,
-      1.76,
+      2.3 * FIGURE,
+      1.76 * FIGURE,
       1,
       '#130a07',
       false,
@@ -184,11 +185,11 @@ function drawMen() {
 function pose() {
   hero.position.set(
     p.x,
-    fighter.jumpY + game.ride * 0.958 + game.rideBob + (onWall25() ? game.climbY : 0),
+    fighter.jumpY + game.ride * 0.958 * FIGURE + game.rideBob + (onWall25() ? game.climbY : 0),
     p.z,
   );
   // Chibi legs are shorter, so the officer stands lower, except in the saddle.
-  if (CHIBI) hero.position.y -= CHIBI.drop * (1 - game.ride);
+  if (CHIBI) hero.position.y -= CHIBI.drop * FIGURE * (1 - game.ride);
   hero.visible = true;
   if (game.cutTime > 0 && game.cutTime < 2.62 && game.cutTime > 0.47) {
     let xx = camera.position.x - game.general.x,

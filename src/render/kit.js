@@ -225,6 +225,9 @@ export function plane(t, x, y, z, w, h, ry = 0, lit = false) {
   o.rotation.y = ry;
   return o;
 }
+// People and their horses are drawn this much bigger than their footprint in
+// the battle's rules; hit ranges, heights and spacing do not change.
+export const FIGURE = 1.15;
 export const brick = '#675450',
   tile = '#283041',
   rim = '#be803a',

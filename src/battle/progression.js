@@ -1,4 +1,3 @@
-import { $ } from '../render/kit.js';
 import { TAU, cos, max, sin } from '../core/math.js';
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';

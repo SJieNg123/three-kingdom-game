@@ -1,5 +1,5 @@
 // Red Hare. The rider and horse share the ground contact and heading.
-import { $, Model, gilt, gold, group, ivory, matte, rgb, scene, v } from '../render/kit.js';
+import { FIGURE, Model, gilt, gold, group, ivory, matte, rgb, scene, v } from '../render/kit.js';
 import { PI, TAU, abs, cos, lerp, max, min, sin, smooth } from '../core/math.js';
 import { fighter } from '../combat/fighter.js';
 import { game } from '../state/game.js';
@@ -298,7 +298,7 @@ function horsePose() {
   if (!mountRoot.visible) return;
   mountRoot.position.set(p.x, fighter.jumpY - 0.07 * (1 - game.ride), p.z);
   mountRoot.rotation.y = p.dir;
-  mountRoot.scale.setScalar(0.42 + 0.58 * game.ride);
+  mountRoot.scale.setScalar((0.42 + 0.58 * game.ride) * FIGURE);
   horseBack.position.y = game.rideBob;
   horseBack.rotation.x = game.speed * 0.044 * sin(game.strideClock + 0.35);
   neckJoint.rotation.x =
