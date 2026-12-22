@@ -101,6 +101,7 @@ import {
   watch252,
   within12,
 } from './index.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 function fight(dt) {
   const lastX252 = p.x,
@@ -490,10 +491,11 @@ function graphics() {
   scene.traverse((o) => {
     if (o.material) o.material.needsUpdate = true;
   });
-  $('quality').textContent = '畫質 ' + height + 'p';
+  overlay.quality = '畫質 ' + height + 'p';
+  overlayChanged();
   msg('畫質 ' + height + 'p', 1.4);
 }
-$('quality').onclick = graphics;
+overlay.actions.quality = graphics;
 game.last = 0;
 game.ready = false;
 game.fromPhase = '';

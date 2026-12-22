@@ -25,7 +25,7 @@ import {
 } from '../menu/index.js';
 
 // A horse's coat, cut from the coat sprite sheet.
-function Coat({ c }) {
+export function Coat({ c }) {
   return (
     <i
       className="coat21"

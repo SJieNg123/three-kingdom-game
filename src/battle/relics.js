@@ -40,6 +40,7 @@ import {
   titles14,
   tour18,
 } from './index.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 function trialSnapshot201() {
   const t = tour18.challenge;
@@ -130,15 +131,17 @@ function resetTrial201() {
     demon: false,
     missed: false,
   };
-  $('trial201').hidden = $('report201').hidden = $('unlock201').hidden = true;
+  $('trial201').hidden = true;
+  overlay.report = '';
+  overlay.relic = null;
+  overlayChanged();
 }
 function endTrial201(r, result) {
-  const t = tour18.challenge,
-    report = $('report201');
+  const t = tour18.challenge;
   $('trial201').hidden = $('track201').hidden = true;
-  report.hidden = !t.match || t.has;
+  overlay.report = '';
   if (result.found) {
-    report.textContent = '秘武已收入珍藏　・　前往武器庫裝備';
+    overlay.report = '秘武已收入珍藏　・　前往武器庫裝備';
     window.secret201.discover(r.hero);
     for (let i = 0; i < 5; i++)
       note(
@@ -150,11 +153,12 @@ function endTrial201(r, result) {
         0,
         'triangle',
       );
-  } else if (!report.hidden) {
+  } else if (t.match && !t.has) {
     const a = window.secret201.verdict(r);
-    report.textContent =
+    overlay.report =
       '秘武未解封　・　' + (a.invalid || (!r.won ? '戰役失敗　' : '') + (a.ok ? '' : a.reason));
   }
+  overlayChanged();
 }
 const specialWeapon201 = () => war19?.w.tier === 5;
 const relicHues201 = ['#ff3619', '#14fc8c', '#30fbfb', '#388aff', '#ff941c', ...palette22];

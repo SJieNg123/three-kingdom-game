@@ -54,11 +54,11 @@ function RelicCase({ h }) {
   );
 }
 
-// One weapon's card: picture, name, grade, attack and its marks.
-function WeaponCard({ id, w, title }) {
-  const i = ui.chosen;
+// What a weapon card shows: picture, name, grade, attack and its marks. The
+// armory puts it in an article, the battle's loot dialog in a button.
+export function CardContent({ w, i, title }) {
   return (
-    <article id={id} style={{ '--metal': tint19(w) }}>
+    <>
       <header>{title}</header>
       <Art className="art19" svg={isRelic(w) ? weaponArt201(i) : artwork19(i)} />
       <strong>{weaponLabel19(w, i)}</strong>
@@ -67,7 +67,8 @@ function WeaponCard({ id, w, title }) {
         {w.mods.length ? (
           w.mods.map((n) => (
             <div key={n}>
-              <b>{effects19[n][0]}</b> {effects19[n][1]}
+              <b>{effects19[n][0]}</b>
+              {' ' + effects19[n][1]}
             </div>
           ))
         ) : (
@@ -75,6 +76,14 @@ function WeaponCard({ id, w, title }) {
         )}
       </div>
       {w.tier >= 4 && <div className="unique19">{talent201(w, i)}</div>}
+    </>
+  );
+}
+
+function WeaponCard({ id, w, title }) {
+  return (
+    <article id={id} style={{ '--metal': tint19(w) }}>
+      <CardContent w={w} i={ui.chosen} title={title} />
     </article>
   );
 }

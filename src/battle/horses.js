@@ -17,6 +17,7 @@ import {
   smallSparks,
   tour18,
 } from './index.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 game.mounted = false;
 game.ride = 0;
@@ -232,7 +233,8 @@ function prepare21() {
     }
     attr.needsUpdate = true;
   }
-  $('earned21').hidden = true;
+  overlay.horses = null;
+  overlayChanged();
 }
 function rideKill21() {
   if (!game.mounted) return;

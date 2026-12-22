@@ -1,7 +1,6 @@
 import {
   badge18,
   book18,
-  effects19,
   el,
   held19,
   initial19,
@@ -12,11 +11,8 @@ import {
   schoolOf,
   show,
   tab18,
-  talent201,
   tiers19,
-  total20,
   view18,
-  weaponArt201,
   weaponLabel19,
 } from './index.js';
 import { changed, ui } from '../state/menu.js';
@@ -60,28 +56,6 @@ function artwork19(i) {
 }
 function gradeLabel19(w) {
   return tiers19[w.tier] || '初始';
-}
-function card19(w, i, title) {
-  return (
-    '<header>' +
-    title +
-    '</header><div class="art19">' +
-    (isRelic(w) ? weaponArt201(i) : artwork19(i)) +
-    '</div><strong>' +
-    weaponLabel19(w, i) +
-    '</strong><div class="grade19">' +
-    gradeLabel19(w) +
-    '　攻擊 +' +
-    total20(w) +
-    '%</div><div class="mods19">' +
-    (w.mods.length
-      ? w.mods
-          .map((n) => '<div><b>' + effects19[n][0] + '</b> ' + effects19[n][1] + '</div>')
-          .join('')
-      : '<div>無附加詞條</div>') +
-    '</div>' +
-    (w.tier >= 4 ? '<div class="unique19">' + talent201(w, i) + '</div>' : '')
-  );
 }
 function openVault19(id) {
   show('school18');
@@ -159,7 +133,6 @@ function sort19() {
 export {
   artwork19,
   canDeploy19,
-  card19,
   equip19,
   gradeLabel19,
   lock19,

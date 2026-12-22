@@ -24,6 +24,7 @@ import {
   update,
 } from './index.js';
 import { changed, ui } from '../state/menu.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 let loaded = false;
 const realms = [
@@ -127,7 +128,8 @@ window.campaign = {
   home,
   school: enter18,
   inspect: (id) => {
-    el('loot19').hidden = true;
+    overlay.loot = false;
+    overlayChanged();
     window.leave19(id);
   },
   arm: () => openVault19(window.selected19),

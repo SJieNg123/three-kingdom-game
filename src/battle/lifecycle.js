@@ -66,6 +66,7 @@ import {
   warTime,
   world,
 } from './index.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 function mode(auto) {
   if (auto && !abandon19(true)) return;
@@ -86,15 +87,19 @@ function mode(auto) {
   keys.clear();
 }
 function menu(title, info, end) {
-  if (!end) $('drops19').hidden = $('loot19').hidden = true;
-  $('overlay').inert = !$('unlock201').hidden;
-  if (!end) $('earned21').hidden = $('award18').hidden = $('report201').hidden = true;
-  $('nextLevel').hidden = !end || !game.victory || game.level === 2;
-  $('overlay').hidden = false;
-  $('result').textContent = title;
-  $('detail').textContent = info;
-  $('resume').style.display = end ? 'none' : '';
-  $('reset').classList.toggle('active', end);
+  if (!end) {
+    overlay.drops = overlay.horses = overlay.award = null;
+    overlay.loot = false;
+    overlay.report = '';
+  }
+  Object.assign(overlay, {
+    open: true,
+    title,
+    detail: info,
+    end,
+    next: end && game.victory && game.level !== 2,
+  });
+  overlayChanged();
   releaseTechnique();
   keys.clear();
   fighter.jbuf = fighter.kbuf = fighter.jumpBuffer = 0;
@@ -171,7 +176,8 @@ function pause() {
   if (game.phase === 'end') return;
   if (game.phase === 'pause') {
     game.phase = game.fromPhase;
-    $('overlay').hidden = true;
+    overlay.open = false;
+    overlayChanged();
     game.last = performance.now();
     unlock();
     return;
@@ -196,7 +202,9 @@ function restart(auto = false) {
     window.leave19();
     return;
   }
-  $('drops19').hidden = $('loot19').hidden = true;
+  overlay.drops = null;
+  overlay.loot = false;
+  overlayChanged();
   clear12();
   game.wins12 = game.losses12 = 0;
   unlock();
@@ -240,7 +248,8 @@ function restart(auto = false) {
   game.hp = game.energy = 100;
   for (let q of particles) q.life = 0;
   startField();
-  $('overlay').hidden = true;
+  overlay.open = false;
+  overlayChanged();
   resetUI();
   releaseTechnique();
   keys.clear();
@@ -258,8 +267,6 @@ function toggleAudio() {
   $('sound').title = game.muted ? '開啟音效（M）' : '關閉音效（M）';
 }
 $('pause').onclick = pause;
-$('resume').onclick = pause;
-$('reset').onclick = () => restart();
 $('sound').onclick = toggleAudio;
 $('auto').onclick = () => mode(!game.automatic);
 addEventListener('pointerdown', () => {
@@ -276,7 +283,7 @@ addEventListener('keydown', (e) => {
   if (game.phase === 'lobby' || e.repeat || !game.ready || e.ctrlKey || e.altKey || e.metaKey)
     return;
   let k = e.code;
-  if (!$('unlock201').hidden) {
+  if (overlay.relic) {
     e.preventDefault();
     if (['Enter', 'Space', 'Escape'].includes(k)) $('continue201').click();
     return;
@@ -293,7 +300,7 @@ addEventListener('keydown', (e) => {
     toggleTrial201();
     return;
   }
-  if (!$('result21').hidden) {
+  if (overlay.appraise) {
     if (k === 'Escape') $('return21').click();
     if (k === 'Tab') {
       e.preventDefault();
@@ -301,7 +308,7 @@ addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (!$('loot19').hidden) {
+  if (overlay.loot) {
     if (k === 'Escape') $('close19').click();
     if (k === 'Tab') {
       let buttons = [...$('loot19').querySelectorAll('button:not([hidden])')],
@@ -530,19 +537,26 @@ addEventListener('beforeunload', (e) => {
 });
 function leave(to) {
   if (!abandon19()) return;
-  $('loot19').hidden = true;
+  overlay.loot = false;
   game.mapOpen = false;
   game.phase = 'lobby';
   releaseTechnique();
   keys.clear();
   game.automatic = false;
-  $('overlay').hidden = true;
+  overlay.open = false;
+  overlayChanged();
   if (ac && ac.state === 'running') ac.suspend();
   window.campaign[to]();
 }
-$('mainMenu').onclick = () => leave('home');
-$('nextLevel').onclick = () => leave('advance');
-$('levels').onclick = () => leave('select');
+// The result screen's buttons, drawn by the menu's React.
+Object.assign(overlay.actions, {
+  resume: pause,
+  reset: () => restart(),
+  next: () => leave('advance'),
+  levels: () => leave('select'),
+  home: () => leave('home'),
+  train: () => leave('school'),
+});
 window.startMission = (id, data, rank = 1, warrior = 0) => {
   game.guest = warrior >= 3 ? warrior : 0;
   game.scholar = warrior === 2 || warrior === 4;
@@ -553,8 +567,7 @@ window.startMission = (id, data, rank = 1, warrior = 0) => {
   game.mission = data;
   game.GOAL = id === 1 ? Infinity : data.goal;
   $('sub').textContent = data.name;
-  document.querySelector('#overlay .label').textContent =
-    '赤霞關・' + data.name + '　' + rankNames[rank];
+  overlay.label = '赤霞關・' + data.name + '　' + rankNames[rank];
   season();
   restart(false);
   hud();

@@ -1,6 +1,7 @@
 // Pedigree is immutable. A horse's entire growth curve can be recovered from its seed.
 import { book18, el, local18, music, page, save18, show } from './index.js';
 import { changed } from '../state/menu.js';
+import { overlay, overlayChanged } from '../state/overlay.js';
 
 const coats21 = ['赤', '白', '烏', '金', '栗', '青驄'],
   names21 = ['赤兔', '的盧', '絕影', '飛黃', '燎原', '踏雪'];
@@ -345,88 +346,42 @@ function keys21(e, k) {
     el('equip21').click();
   }
 }
+// Shows the lead horse's growth and the horses found after a battle.
 function report21(prize) {
-  const key = el('earned21'),
-    via = el('appraiseLoot21'),
-    box = el('result21');
-  key.hidden = via.hidden = !prize;
-  box.hidden = true;
-  if (!prize) return;
-  const { before, after, points, found, labels } = prize;
-  key.textContent = prize.headline + '　鑑馬 ›';
-  const delta = after.stats.map(
-    (num, i) =>
-      stats21[i] +
-      ' ' +
-      num +
-      (num > before.stats[i] ? ' <em>+' + (num - before.stats[i]) + '</em>' : ''),
-  );
-  const learned = after.learned.slice(before.learned.length).map((k) => arts21[k][0]);
-  if (after.affinity !== before.affinity) learned.unshift(elements21[after.affinity][0] + '屬性');
-  el('growth21').innerHTML =
-    icon21(after.c) +
-    '<div><strong>' +
-    after.name +
-    '　' +
-    (before.lvl === after.lvl ? '' : before.lvl + ' → ') +
-    after.lvl +
-    ' 級</strong>　經驗 +' +
-    points +
-    (learned.length ? '　習得 ' + learned.join('、') : '') +
-    '<p>' +
-    delta.join('　　 ') +
-    '</p></div>';
-  el('results21').innerHTML =
-    found
-      .map((q, j) => {
-        const h = horse21(q);
-        return (
-          '<article style="--delay:' +
-          j * 0.21 +
-          's;--hue:' +
-          hues21[h.c] +
-          '"><header>' +
-          labels[j] +
-          '　・　' +
-          coats21[h.c] +
-          '毛</header>' +
-          icon21(h.c) +
-          '<strong>' +
-          h.name +
-          '</strong><div>' +
-          eyes21[h.eye] +
-          '　' +
-          build21[h.body] +
-          '</div><small>' +
-          stats21.map((n, i) => n + ' ' + h.stats[i]).join('　') +
-          '</small></article>'
-        );
-      })
-      .join('') || '<p>本戰未取得馬鞍，首座城內的金色「鞍」標記可指引你尋馬。</p>';
-  el('room21').textContent =
-    (found.length ? '新馬已入廄　・　' : '') +
-    (window.mount21.full()
-      ? '滿額，出戰前請放歸多出的軍馬'
-      : local18
-        ? '進度已儲存'
-        : '瀏覽器未儲存，離開前請匯出');
-  key.onclick = via.onclick = () => {
-    el('loot19').hidden = true;
-    box.hidden = false;
-    el('return21').focus();
+  overlay.horses = prize && {
+    prize,
+    room:
+      (prize.found.length ? '新馬已入廄　・　' : '') +
+      (window.mount21.full()
+        ? '滿額，出戰前請放歸多出的軍馬'
+        : local18
+          ? '進度已儲存'
+          : '瀏覽器未儲存，離開前請匯出'),
   };
-  el('return21').onclick = () => {
-    box.hidden = true;
-    key.focus();
-  };
-  el('yard21').onclick = () => {
-    box.hidden = true;
-    window.toYard21(found[0]?.id);
-  };
+  overlay.appraise = false;
+  overlayChanged();
+}
+function appraise21() {
+  overlay.loot = false;
+  overlay.appraise = true;
+  overlayChanged();
+  el('return21').focus();
+}
+function unappraise21() {
+  overlay.appraise = false;
+  overlayChanged();
+  el('earned21').focus();
+}
+function visitYard21() {
+  const found = overlay.horses.prize.found;
+  overlay.appraise = false;
+  overlayChanged();
+  window.toYard21(found[0]?.id);
 }
 window.mount21.report = report21;
 
 export {
+  appraise21,
   arts21,
   badge21,
   build21,
@@ -448,9 +403,12 @@ export {
   pay21,
   readYard21,
   release21,
+  report21,
   revealed21,
   stable21,
   stats21,
   steps21,
+  unappraise21,
+  visitYard21,
   yard21,
 };
